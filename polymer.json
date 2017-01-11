@@ -3,8 +3,11 @@
   "shell": "src/gsb-app.html",
   "fragments": [
     "src/gsb-home.html",
+    "src/gsb-profile.html",
     "src/gsb-subjects.html",
     "src/gsb-timetable.html",
+    "src/gsb-deadlines.html",
+    "src/gsb-notices.html",
     "src/gsb-view404.html"
   ],
   "sourceGlobs": [
