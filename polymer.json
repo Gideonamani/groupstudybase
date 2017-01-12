@@ -1,6 +1,6 @@
 {
   "entrypoint": "index.html",
-  "shell": "src/gsb-app.html",
+  "shell": "src/gsb-app1.html",
   "fragments": [
     "src/gsb-home.html",
     "src/gsb-profile.html",
