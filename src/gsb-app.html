@@ -9,6 +9,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 -->
 
 <link rel="import" href="../bower_components/polymer/polymer.html">
+<link rel="import" href="../bower_components/app-layout/polymerfire/fire-app.html">
 <link rel="import" href="../bower_components/app-layout/app-drawer/app-drawer.html">
 <link rel="import" href="../bower_components/app-layout/app-drawer-layout/app-drawer-layout.html">
 <link rel="import" href="../bower_components/app-layout/app-header/app-header.html">
@@ -19,7 +20,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/app-route/app-route.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/iron-selector/iron-selector.html">
+<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="gsb-login.html">
 <link rel="import" href="gsb-icons.html">
 
 <dom-module id="gsb-app">
@@ -38,6 +41,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       }
       app-header paper-icon-button {
         --paper-icon-button-ink-color: white;
+      }
+
+      app-drawer#drawer {
+        --app-drawer-content-container: {
+          background-color: red;
+        };
+        --app-drawer-scrim-background: rgba(128, 0, 128, 0.52);
+      }
+
+      app-drawer#drawer app-toolbar {
+        background-color: yellow;
+        color: #222;
       }
 
       .drawer-list {
@@ -70,12 +85,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       <app-drawer id="drawer">
         <app-toolbar>Menu</app-toolbar>
         <iron-selector selected="[[page]]" attr-for-selected="name" class="drawer-list" role="navigation">
-          <a name="home" href="/home">View One</a>
-          <a name="profile" href="/profile">View Two</a>
-          <a name="subjects" href="/subjects">View Three</a>
-          <a name="timetable" href="/timetable">View Four</a>
-          <a name="deadlines" href="/deadlines">View Five</a>
-          <a name="notices" href="/notices">View Six</a>
+          <a name="home" href="/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
+          <a name="profile" href="/profile"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
+          <a name="subjects" href="/subjects"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
+          <a name="timetable" href="/timetable"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
+          <a name="deadlines" href="/deadlines"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
+          <a name="notices" href="/notices"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
         </iron-selector>
       </app-drawer>
 
