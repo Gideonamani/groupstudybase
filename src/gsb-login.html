@@ -1,0 +1,158 @@
+<link rel="import" href="../bower_components/polymer/polymer.html">
+<link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
+<link rel="import" href="../bower_components/polymerfire/firebase-query.html">
+<link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
+
+<dom-module id="gsb-login">
+  <template>
+	<style>
+        :host {
+            display: inline-block;
+        }
+        div.profile-pic-container {
+          display: block;
+          padding: 0 4px;
+        }
+        div.profile-pic-container iron-icon{
+          padding: 4px 3px;
+        }
+        img#profile-pic {
+          max-width: 100%;
+          border-radius: 10%;
+          height: 50px;
+        }
+        h1 {
+          display: block;
+          font-size: 0.9em;
+          margin: 1px;
+        }
+        h1#ask-sign-in {
+          display: block;
+
+        }
+        paper-button {
+          background: darkorange;
+          font-size: 8pt;
+        }
+	</style>
+
+    <firebase-auth
+      id="auth"
+      user="{{user}}"
+      status-known="{{statusKnown}}">
+    </firebase-auth>
+
+    <firebase-query
+        id="query-user"
+        path="users/[[user.uid]]"
+        data="{{userData}}"
+        disabled="true">
+    </firebase-query>
+
+
+    <template is="dom-if" if="[[user]]">
+      <template is="dom-repeat" items="{{userData}}" as="theUser" filter="byGivenName">
+        <div class="profile-pic-container">
+          <img src="http://onehdwallpaper.com/wp-content/uploads/2015/11/Most-Beautiful-Girl-in-Flowers-Field.jpg" 
+          alt="Your stunning profile picture." id="profile-pic" />
+        </div>
+      </template>
+      <template is="dom-repeat" items="{{userData}}" as="theUser" filter="byGivenName">
+    	  <h1>Welcome <span id="user-name">[[theUser.$val]]</span></h1>
+      </template>
+    </template>
+
+    <template is="dom-if" if="[[!user]]">
+      <div class="profile-pic-container">
+        <iron-icon icon="gsb-icons:mood-bad"></iron-icon>
+      </div>
+      <h1 id="ask-sign-in">You are not signed in.</h1>
+    </template>
+    <paper-button raised on-tap="login" hidden$="[[user]]">Sign in</paper-button>
+    <paper-button raised on-tap="logout" hidden$="[[!user]]">Sign out</paper-button>
+  </template>
+
+  <script>
+    Polymer({
+      is: 'gsb-login',
+      properties: {
+        user: {
+          type: Object,
+          observer: 'userChanged'
+        },
+        statusKnown: {
+          type: Object
+        },
+        userData: {
+              type: Object,
+              observer: 'dataChanged'
+            }
+      },
+      login: function login(){
+        FIREBASE_APIKEY = 'YOURFIREBASE_APIKEY';
+        FIREBASE_AUTH_DOMAIN = 'YOURFIREBASE_AUTH_DOMAIN';
+        FIREBASE_DATABASE_URL = 'YOURFIREBASE_DATABASE_URL';
+        AUTH0_CLIENT_ID = 'YOUR_AUTH0_CLIENT_ID';
+        AUTH0_DOMAIN = 'YOUR_AUTH0_DOMAIN';
+        var lock = new Auth0Lock(AUTH0_CLIENT_ID, AUTH0_DOMAIN);
+        var auth0 = new Auth0({ domain : AUTH0_DOMAIN, clientID: AUTH0_CLIENT_ID });
+
+        lock.show({
+          }, function(err, profile, id_token) {
+            // localStorage.setItem('profile', JSON.stringify(profile));
+            var options = {
+              id_token : id_token,
+              api : 'firebase',
+              scope : 'openid name email displayName',
+              target: AUTH0_CLIENT_ID
+            };
+            auth0.getDelegationToken(options, function(err, result){
+              if(!err){
+                return noIdea.signInWithCustomToken(result.id_token)
+                .then(function(response) {
+                  // optionally handle a successful login
+                  userRef = firebase.database().ref("users").child(profile.user_id);
+                  userRef.set(profile);
+                })
+                .catch(function(error) {
+                  console.log(error);
+                });
+               }
+            });
+
+          }, function() {
+            // Error callback
+          });
+      },
+      logout: function logout(){
+        // localStorage.removeItem('profile');
+        return this.$.auth.signOut().then(function() {
+          // console.log("Signout Successful");
+        }, function(error) {
+          console.log(error);
+        });
+      },
+      userChanged: function(user) {
+        if(user){
+          // console.log("The user has logged in!");
+          this.$$('#query-user').disabled = false;
+        }else{
+          if(this.$$('#query-user')){
+            this.$$('#query-user').disabled = true;
+          }
+        }
+      },
+      dataChanged: function (newData, oldData) {
+        // console.log(newData);
+      },
+      byGivenName: function (item) {
+        return item.$key == "given_name"
+      },
+      ready: function() {
+        noIdea = Polymer.dom(this.root).querySelector('#auth');
+        // console.log(Polymer.dom(this.root).querySelector('#auth'));
+      }
+    });
+  </script>
+</dom-module>
