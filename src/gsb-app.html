@@ -55,6 +55,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         color: #222;
       }
 
+      app-drawer#drawer app-toolbar#profile-bar {
+        background: deeppink;
+        height: 128px;
+      }
+
       .drawer-list {
         margin: 0 20px;
       }
@@ -92,6 +97,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       <!-- Drawer content -->
       <app-drawer id="drawer">
         <app-toolbar>Menu</app-toolbar>
+        <app-toolbar id="profile-bar">
+          <div id="login-container">
+            <gsb-login></gsb-login>
+          </div>
+        </app-toolbar>
         <iron-selector selected="[[page]]" attr-for-selected="name" class="drawer-list" role="navigation">
           <a name="home" href="/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
           <a name="profile" href="/profile"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
