@@ -52,9 +52,9 @@
 
 
     <template is="dom-if" if="[[user]]">
-      <template is="dom-repeat" items="{{userData}}" as="theUser" filter="byGivenName">
+      <template is="dom-repeat" items="{{userData}}" as="theUser" filter="byProfPic">
         <div class="profile-pic-container">
-          <img src="http://onehdwallpaper.com/wp-content/uploads/2015/11/Most-Beautiful-Girl-in-Flowers-Field.jpg" 
+          <img src="[[theUser.$val]]" 
           alt="Your stunning profile picture." id="profile-pic" />
         </div>
       </template>
@@ -148,6 +148,9 @@
       },
       byGivenName: function (item) {
         return item.$key == "given_name"
+      },
+      byProfPic: function (item) {
+        return item.$key == "picture"
       },
       ready: function() {
         noIdea = Polymer.dom(this.root).querySelector('#auth');
