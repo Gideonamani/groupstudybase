@@ -10,6 +10,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <link rel="import" href="../bower_components/polymer/polymer.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-app.html">
+<link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
 <link rel="import" href="../bower_components/app-layout/app-drawer/app-drawer.html">
 <link rel="import" href="../bower_components/app-layout/app-drawer-layout/app-drawer-layout.html">
 <link rel="import" href="../bower_components/app-layout/app-header/app-header.html">
@@ -47,7 +48,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         --app-drawer-content-container: {
           background-color: #eee;
         };
-        --app-drawer-scrim-background: rgba(20, 70, 20, 0.5);
+        --app-drawer-scrim-background: rgba(90, 70, 90, 0.52);
       }
 
       app-drawer#drawer app-toolbar#profile-bar {
@@ -74,20 +75,23 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       }
     </style>
 
+    <firebase-app
+      id="firebase"
+      auth-domain="YOURAUTHDOMAIN"
+      database-url="YOURDATABASEURL"
+      api-key="YOURAPIKEY"
+      messagingSenderId= "YOURMSID">
+    </firebase-app>
+
+    <firebase-auth id="fireAuth" user={{user}} ></firebase-auth>
+
     <app-location route="{{route}}"></app-location>
     <app-route
         route="{{route}}"
         pattern="/:page"
         data="{{routeData}}"
-        tail="{{subroute}}"></app-route>
-
-      <firebase-app
-        id="firebase"
-        auth-domain="YOURAUTHDOMAIN"
-        database-url="YOURDATABASEURL"
-        api-key="YOURAPIKEY"
-        messagingSenderId= "YOURMSID">
-      </firebase-app>
+        tail="{{subroute}}">
+    </app-route>
 
     <app-drawer-layout fullbleed force-narrow="true">
       <!-- Drawer content -->
@@ -145,6 +149,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           reflectToAttribute: true,
           observer: '_pageChanged',
         },
+        user: {
+          type: Object
+        },
       },
 
       observers: [
@@ -161,8 +168,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
       _pageChanged: function(page) {
         // Load page import on demand. Show 404 page if fails
-        var resolvedPageUrl = this.resolveUrl('gsb-' + page + '.html');
-        this.importHref(resolvedPageUrl, null, this._showPage404, true);
+          var resolvedPageUrl = this.resolveUrl('gsb-' + page + '.html');
+          this.importHref(resolvedPageUrl, null, this._showPage404, true);
       },
 
       _showPage404: function() {
