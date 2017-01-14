@@ -29,7 +29,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
   <template>
     <style>
       :host {
-        --app-primary-color: #4285f4;
+        --app-primary-color: #17cc17;
         --app-secondary-color: black;
 
         display: block;
@@ -45,19 +45,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
       app-drawer#drawer {
         --app-drawer-content-container: {
-          background-color: red;
+          background-color: #eee;
         };
-        --app-drawer-scrim-background: rgba(128, 0, 128, 0.52);
-      }
-
-      app-drawer#drawer app-toolbar {
-        background-color: yellow;
-        color: #222;
+        --app-drawer-scrim-background: rgba(20, 70, 20, 0.5);
       }
 
       app-drawer#drawer app-toolbar#profile-bar {
-        background: deeppink;
-        height: 128px;
+        background: rgb(175, 255, 175);
+        height: 138px;
+        color: #222;
       }
 
       .drawer-list {
@@ -96,7 +92,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     <app-drawer-layout fullbleed force-narrow="true">
       <!-- Drawer content -->
       <app-drawer id="drawer" swipe-open="true">
-        <app-toolbar>Menu</app-toolbar>
+        <!--<app-toolbar>Menu</app-toolbar>-->
         <app-toolbar id="profile-bar">
           <div id="login-container">
             <gsb-login></gsb-login>
