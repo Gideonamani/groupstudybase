@@ -88,9 +88,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     <app-location route="{{route}}"></app-location>
     <app-route
         route="{{route}}"
+        pattern="/:groupname"
+        data="{{groupRoute}}"
+        tail="{{groupTail}}">
+    </app-route>
+    <app-route
+        route="{{groupTail}}"
+        pattern="/:semtitle"
+        data="{{semesterData}}"
+        tail="{{semesterTail}}">
+    </app-route>
+    <app-route
+        route="{{semesterTail}}"
         pattern="/:page"
-        data="{{routeData}}"
-        tail="{{subroute}}">
+        data="{{pageData}}"
+        tail="{{pageTail}}">
     </app-route>
 
     <app-drawer-layout fullbleed force-narrow="true">
@@ -102,13 +114,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <gsb-login></gsb-login>
           </div>
         </app-toolbar>
-        <iron-selector selected="[[page]]" attr-for-selected="name" class="drawer-list" role="navigation">
-          <a name="home" href="/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
-          <a name="profile" href="/profile"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
-          <a name="subjects" href="/subjects"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
-          <a name="timetable" href="/timetable"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
-          <a name="deadlines" href="/deadlines"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
-          <a name="notices" href="/notices"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
+        <iron-selector hidden$="[[!user]]" selected="[[page]]" attr-for-selected="name" class="drawer-list" role="navigation">
+          <!--<a name="home" href="/[[groupRoute.groupname]]/[[semesterData.semtitle]]/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>-->
+          <a name="home" href="/" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
+          <a name="profile" href="/[[groupRoute.groupname]]/[[semesterData.semtitle]]/profile"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
+          <a name="subjects" href="/[[groupRoute.groupname]]/[[semesterData.semtitle]]/subjects"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
+          <a name="timetable" href="/[[groupRoute.groupname]]/[[semesterData.semtitle]]/timetable"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
+          <a name="deadlines" href="/[[groupRoute.groupname]]/[[semesterData.semtitle]]/deadlines"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
+          <a name="notices" href="/[[groupRoute.groupname]]/[[semesterData.semtitle]]/notices"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
+          <p>You are a good person for signing up with us.</p>
         </iron-selector>
       </app-drawer>
 
@@ -127,7 +141,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             attr-for-selected="name"
             fallback-selection="view404"
             role="main">
-          <gsb-home name="home"></gsb-home>
+          <gsb-home name="home" groupname="{{groupRoute.groupname}}" semtitle="{{semesterData.semtitle}}"></gsb-home>
           <gsb-profile name="profile"></gsb-profile>
           <gsb-subjects name="subjects"></gsb-subjects>
           <gsb-timetable name="timetable"></gsb-timetable>
@@ -135,6 +149,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           <gsb-notices name="notices"></gsb-notices>
           <gsb-view404 name="view404"></gsb-view404>
         </iron-pages>
+
       </app-header-layout>
     </app-drawer-layout>
   </template>
@@ -155,7 +170,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       },
 
       observers: [
-        '_routePageChanged(routeData.page)',
+        '_routePageChanged(pageData.page)',
       ],
 
       _routePageChanged: function(page) {
@@ -175,6 +190,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       _showPage404: function() {
         this.page = 'view404';
       },
+
+      cd: function () {
+        this.$.drawer.close();
+      }
     });
   </script>
 </dom-module>
