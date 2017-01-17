@@ -8,6 +8,7 @@
     "src/gsb-timetable.html",
     "src/gsb-deadlines.html",
     "src/gsb-notices.html",
+    "src/gsb-info.html",
     "src/gsb-view404.html"
   ],
   "sourceGlobs": [
