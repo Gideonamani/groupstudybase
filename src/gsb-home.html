@@ -10,6 +10,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <link rel="import" href="../bower_components/polymer/polymer.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
+<link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
+<link rel="import" href="../bower_components/app-route/app-location.html">
+<link rel="import" href="../bower_components/app-route/app-route.html">
+<link rel="import" href="../bower_components/neon-animation/neon-animation.html">
+<link rel="import" href="../bower_components/neon-animation/neon-animated-pages.html">
 <link rel="import" href="shared-styles.html">
 
 <dom-module id="gsb-home">
@@ -17,19 +22,55 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     <style include="shared-styles">
       :host {
         display: block;
-
-        padding: 10px;
       }
+      paper-tabs{
+        background-color: mediumaquamarine;
+      }
+      paper-tab a {
+          text-align: center;
+          color: black;
+          font-variant: small-caps;
+          font-weight: bold;
+          line-height: 3.5em;
+      }      
     </style>
+
+    <!--TODO:
+    Look at the url address bar and display pages accordingly with data from the DB
+    - if user is logged out: show splash screen of the app goodies
+    - if just group_name show the available semester cards-->
 
     <fire-auth id="fireAuth" user={{user}}></fire-auth>
 
-    <div class="card">
-      <div class="circle">1</div>
-      <h1>View One</h1>
-      <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-      <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
-    </div>
+    <app-location route="{{route}}"></app-location>
+    <app-route route="{{route}}" pattern="/home/:tabName" data="{{data}}">
+    </app-route>
+
+    <paper-tabs selected='{{data.tabName}}' attr-for-selected='key' fallback-selection="main">
+      <paper-tab key='main'><a href="/home/main">Home where you belong!</a></paper-tab>
+      <paper-tab key='groups'><a href="/home/groups">Your groups</a></paper-tab>
+      <!--<paper-tab key='baz'>Baz!</paper-tab>-->
+    </paper-tabs>
+
+    <neon-animated-pages selected='{{data.tabName}}' attr-for-selected='key'>
+      <neon-animatable key='main'>
+        <div class="card">
+          <div class="circle">1</div>
+          <h1>Animatable One</h1>
+          <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
+          <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
+        </div>
+      </neon-animatable>
+      <neon-animatable key='groups'>
+        <div class="card">
+          <div class="circle">1</div>
+          <h1>Animatable Twoooo</h1>
+          <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
+          <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
+        </div>
+      </neon-animatable>
+    </neon-animated-pages>
+
   </template>
 
   <script>

@@ -88,19 +88,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     <app-location route="{{route}}"></app-location>
     <app-route
         route="{{route}}"
-        pattern="/:groupname"
-        data="{{groupData}}"
-        tail="{{groupTail}}">
-    </app-route>
-    <app-route
-        route="{{groupTail}}"
-        pattern="/:semtitle"
-        data="{{semesterData}}"
-        tail="{{semesterTail}}"
-        active="{{semRouteActive}}">
-    </app-route>
-    <app-route
-        route="{{semesterTail}}"
         pattern="/:page"
         data="{{pageData}}"
         tail="{{pageTail}}">
@@ -115,15 +102,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <gsb-login></gsb-login>
           </div>
         </app-toolbar>
-        <iron-selector hidden$="[[!user]]" selected="[[page]]" attr-for-selected="name" class="drawer-list" role="navigation">
-          <!--<a name="home" href="/[[groupData.groupname]]/[[semesterData.semtitle]]/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>-->
-          <a name="home" href="/the/app/home" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
-          <a name="profile" href="/[[groupData.groupname]]/[[semesterData.semtitle]]/profile"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
-          <a name="subjects" href="/[[groupData.groupname]]/[[semesterData.semtitle]]/subjects"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
-          <a name="timetable" href="/[[groupData.groupname]]/[[semesterData.semtitle]]/timetable"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
-          <a name="deadlines" href="/[[groupData.groupname]]/[[semesterData.semtitle]]/deadlines"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
-          <a name="notices" href="/[[groupData.groupname]]/[[semesterData.semtitle]]/notices"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
-          <a name="info" href="/the/app/info" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Info </a>
+        <iron-selector id="mainIS" hidden$="[[!user]]" selected="[[page]]" attr-for-selected="name" class="drawer-list" role="navigation" fallback-selection="home">
+          <!--<a name="home" href="/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>-->
+          <a name="home" href="/home" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
+          <a name="profile" href="/profile"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
+          <a name="subjects" href="/subjects"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
+          <a name="timetable" href="/timetable"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
+          <a name="deadlines" href="/deadlines"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
+          <a name="notices" href="/notices"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
+          <a name="info" href="/info"> <iron-icon icon="gsb-icons:info-outline"></iron-icon> Info </a>
         </iron-selector>
       </app-drawer>
 
@@ -181,6 +168,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
       _routePageChanged: function(page) {
         this.page = page || 'home';
+        // console.log("The ROUTE got changed to:", page);
 
         if (!this.$.drawer.persistent) {
           this.$.drawer.close();
@@ -190,6 +178,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       _pageChanged: function(page) {
         // Load page import on demand. Show 404 page if fails
         var resolvedPageUrl = this.resolveUrl('gsb-' + page + '.html');
+        // console.log("The page changed to:", page);
         this.importHref(resolvedPageUrl, null, this._showPage404, true);
       },
 
