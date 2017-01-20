@@ -15,6 +15,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/app-route/app-route.html">
 <link rel="import" href="../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../bower_components/neon-animation/neon-animated-pages.html">
+<link rel="import" href="group-pages.html">
 <link rel="import" href="shared-styles.html">
 
 <dom-module id="gsb-home">
@@ -62,12 +63,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </div>
       </neon-animatable>
       <neon-animatable key='groups'>
-        <div class="card">
-          <div class="circle">1</div>
-          <h1>Animatable Twoooo</h1>
-          <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-          <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
-        </div>
+        <group-pages route="{{route}}"></group-pages>
       </neon-animatable>
     </neon-animated-pages>
 
