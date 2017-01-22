@@ -104,9 +104,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </app-toolbar>
         <iron-selector id="mainIS" hidden$="[[!user]]" selected="[[page]]" attr-for-selected="name" class="drawer-list" role="navigation" fallback-selection="home">
           <!--<a name="home" href="/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>-->
-          <a name="home" href="/home" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
+          <a name="home" href="/home/main" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
           <a name="profile" href="/profile"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
-          <a name="subjects" href="/subjects"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
+          <a name="subjects" href="/subjects/{{GrSem.group}}/{{GrSem.semester}}"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
           <a name="timetable" href="/timetable"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
           <a name="deadlines" href="/deadlines"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
           <a name="notices" href="/notices"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
@@ -154,12 +154,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           observer: '_pageChanged',
         },
         user: {
-          type: Object
+          type: Object,
+          observer: 'userReady'
         },
         groupname: {
           type: String,
           reflectToAttribute: true,
         },
+        GrSem: {
+          type: Object
+        }
       },
 
       observers: [
@@ -184,6 +188,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
       _showPage404: function() {
         this.page = 'view404';
+      },
+
+      userReady: function(){
+        //When we have a user get his last sem and group
+        var GrSemRef = firebase.database().ref("notes/GrSem");
+        that = this;
+        GrSemRef.on('value', function(snap){
+          that.changeGrSem(snap.val());
+          console.log(snap.val());
+        });
+      },
+
+      changeGrSem: function(grsemVal) {
+        //Set the GrSem data object to the database object value
+        this.GrSem = grsemVal;
       },
 
       cd: function () {
