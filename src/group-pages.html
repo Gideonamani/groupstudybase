@@ -70,7 +70,9 @@
     Polymer({
       is: 'group-pages',
       observers: [
-        '_lockScroll(isLoading)'
+        '_lockScroll(isLoading)',
+        '_inactivateOthers(grHomeActive, grListActive)',
+        '_inactivateOthers2(semListActive, semHomeActive)'
       ],
       _lockScroll: function(isLoading) {
         if (isLoading) {
@@ -78,7 +80,35 @@
         } else {
           document.body.style.overflow = 'visible';
         }
-      }
+      },
+      _inactivateOthers2: function(semListActive, semHomeActive){
+        if(semHomeActive){
+          this.$.grList.active = false;
+          this.$.grHome.active = false;
+          this.$.semList.active = false;
+          this.$.semHome.active = true;       
+        }else if(semListActive){
+          this.$.grList.active = false;
+          this.$.grHome.active = false;
+          this.$.semHome.active = false;
+          this.$.semList.active = true;          
+        }
+        console.log("The inactivate Others function got run with Sems");
+      },
+      _inactivateOthers: function(grHomeActive, grListActive){
+        if(grHomeActive){
+          this.$.grList.active = false;
+          this.$.semList.active = false;
+          this.$.semHome.active = false;
+          this.$.grHome.active = true;          
+        }else if(grListActive){
+          this.$.grList.active = false;
+          this.$.semList.active = false;
+          this.$.semHome.active = false;
+          this.$.grList.active = true;          
+        }
+        console.log("The inactivate Others function got run with GRs");
+      },          
     });
   </script>
 
