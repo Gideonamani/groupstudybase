@@ -13,6 +13,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="shared-styles.html">
 <link rel="import" href="login-to-view.html">
 
+<link rel="import" href="subject-pages/subject-pages.html">
+
 <dom-module id="gsb-subjects">
   <template>
     <style include="shared-styles">
@@ -29,12 +31,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       <login-to-view></login-to-view>
     </template>
     <template is="dom-if" if="[[user]]">
-      <div class="card">
-        <div class="circle">3</div>
-        <h1>View Three</h1>
-        <p>Ea duis bonorum nec, falli paulo aliquid ei eum.</p>
-        <p>Id nam odio natum malorum, tibique copiosae expetenda mel ea.Detracto suavitate repudiandae no eum. Id adhuc minim soluta nam.Id nam odio natum malorum, tibique copiosae expetenda mel ea.</p>
-      </div>
+      <subject-pages></subject-pages>
     </template>
   </template>
 

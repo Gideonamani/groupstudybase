@@ -1,0 +1,80 @@
+<link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/app-route/app-location.html">
+<link rel="import" href="../../bower_components/app-route/app-route.html">
+<link rel="import" href="../../bower_components/paper-spinner/paper-spinner.html">
+<link rel="import" href="../../bower_components/polymerfire/firebase-auth.html">
+
+<link rel="import" href="subject-list.html">
+<link rel="import" href="lecture-list.html">
+<link rel="import" href="lecture-note.html">
+<link rel="import" href="lecture-edit.html">
+<link rel="import" href="lecture-new.html">
+
+<dom-module id="subject-pages">
+  <template>
+    <style include="shared-styles">
+      :host {
+        display: block;
+
+        padding: 10px;
+      }
+    </style>
+
+      <app-location route="{{route}}"></app-location>
+
+      <app-route route="{{route}}"
+                pattern="/subjects"
+                tail = "{{subjTail}}"></app-route>
+
+      <!--<app-route route="{{route}}"
+                pattern="/home/groups/:groupName"
+                active="{{grHomeActive}}"
+                data="{{groupData}}"
+                tail = "{{groupTail}}"></app-route>
+      
+      <app-route route="{{groupTail}}"
+                pattern="/semesters"
+                active="{{semListActive}}"></app-route>
+      
+      <app-route route="{{groupTail}}"
+                pattern="/semesters/:semName"
+                active="{{semHomeActive}}"
+                data="{{semData}}"></app-route>
+                
+      <group-list id="grList" active={{grListActive}}
+                loading="{{isLoading}}"></group-list>
+
+      <group-list id="grList" active={{grListActive}}
+                loading="{{isLoading}}"></group-list>
+
+      <group-home id="grHome" active="{{grHomeActive}}"
+                loading="{{isLoading}}"></group-home>
+
+      <semester-list id="semList" active={{semListActive}}
+                loading="{{isLoading}}"></semester-list>               
+
+      <semester-home id="semHome" active="{{semHomeActive}}"
+                loading="{{isLoading}}"></semester-home>
+
+      <div class="overlay" hidden$="[[!isLoading]]">
+        <paper-spinner active="[[isLoading]]"></paper-spinner>
+      </div>-->
+  </template>
+
+  <script>
+    Polymer({
+      is: 'subject-pages',
+      observers: [
+        '_lockScroll(isLoading)'
+      ],
+      _lockScroll: function(isLoading) {
+        if (isLoading) {
+          document.body.style.overflow = 'hidden';
+        } else {
+          document.body.style.overflow = 'visible';
+        }
+      },          
+    });
+  </script>
+
+</dom-module>
