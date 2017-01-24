@@ -25,40 +25,62 @@
       <app-route route="{{route}}"
                 pattern="/subjects"
                 tail = "{{subjTail}}"></app-route>
+      
+      <app-route route="{{subjTail}}"
+                pattern="/:groupName"
+                data="{{grNameData}}"
+                tail = "{{grNameTail}}"></app-route>
+      
+      <app-route route="{{grNameTail}}"
+                pattern="/:semName"
+                data="{{semNameData}}"
+                tail = "{{semNameTail}}"></app-route>
 
-      <!--<app-route route="{{route}}"
-                pattern="/home/groups/:groupName"
-                active="{{grHomeActive}}"
-                data="{{groupData}}"
-                tail = "{{groupTail}}"></app-route>
+      <app-route route="{{semNameTail}}"
+                pattern="/list"
+                active="{{subjListActive}}"></app-route>
       
-      <app-route route="{{groupTail}}"
-                pattern="/semesters"
-                active="{{semListActive}}"></app-route>
+      <app-route route="{{semNameTail}}"
+                pattern="/s/:subjName"
+                data="{{subjNameData}}"
+                tail="{{subjNameTail}}"></app-route>
+
+      <app-route route="{{subjNameTail}}"
+                pattern="/lecture_list"
+                active="{{lectureListActive}}"></app-route>
+
+      <app-route route="{{subjNameTail}}"
+                pattern="/new_note"
+                active="{{lecNewActive}}"></app-route>
       
-      <app-route route="{{groupTail}}"
-                pattern="/semesters/:semName"
-                active="{{semHomeActive}}"
-                data="{{semData}}"></app-route>
+      <app-route route="{{subjNameTail}}"
+                pattern="/l/:lectureNote"
+                active="{{lecNoteActive}}"
+                data="{{lecNoteData}}"></app-route>
+
+      <app-route route="{{subjNameTail}}"
+                pattern="/edit/:lectureEdit"
+                active="{{lecEditActive}}"
+                data="{{lecEditData}}"></app-route>                
                 
-      <group-list id="grList" active={{grListActive}}
-                loading="{{isLoading}}"></group-list>
+      <subject-list id="subjList" active={{subjListActive}}
+                loading="{{isLoading}}"></subject-list>
 
-      <group-list id="grList" active={{grListActive}}
-                loading="{{isLoading}}"></group-list>
+      <lecture-list id="lecList" active={{lectureListActive}}
+                loading="{{isLoading}}"></lecture-list>
 
-      <group-home id="grHome" active="{{grHomeActive}}"
-                loading="{{isLoading}}"></group-home>
+      <lecture-note id="lecNote" active="{{lecNoteActive}}"
+                loading="{{isLoading}}"></lecture-note>
 
-      <semester-list id="semList" active={{semListActive}}
-                loading="{{isLoading}}"></semester-list>               
+      <lecture-edit id="lecEdit" active={{lecEditActive}}
+                loading="{{isLoading}}"></lecture-edit>               
 
-      <semester-home id="semHome" active="{{semHomeActive}}"
-                loading="{{isLoading}}"></semester-home>
+      <lecture-new id="lecNew" active="{{lecNewActive}}"
+                loading="{{isLoading}}"></lecture-new>
 
       <div class="overlay" hidden$="[[!isLoading]]">
         <paper-spinner active="[[isLoading]]"></paper-spinner>
-      </div>-->
+      </div>
   </template>
 
   <script>

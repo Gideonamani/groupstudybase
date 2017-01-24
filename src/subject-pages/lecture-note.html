@@ -1,0 +1,46 @@
+<link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../shared-styles.html">
+<link rel="import" href="../login-to-view.html">
+
+<dom-module id="lecture-note">
+  <template>
+    <style include="shared-styles">
+      :host {
+        display: none;
+      }
+      :host([active]) {
+        display: block;
+        padding: 10px;
+      }
+    </style>
+
+    <div class="card">
+        <div class="circle">L Note</div>
+        <h1>This is a view of a lecture note</h1>
+        <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
+        <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, 
+            sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, 
+            sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.
+        </p>
+    </div>
+
+  </template>
+
+  <script>
+    Polymer({
+      is: 'lecture-note',
+      properties: {
+        active: {
+          type: Boolean,
+          value: false,
+          reflectToAttribute: true
+        },
+        loading: {
+          type: Boolean,
+          value: false,
+          notify: true
+        }
+      },
+    });
+  </script>
+</dom-module>
