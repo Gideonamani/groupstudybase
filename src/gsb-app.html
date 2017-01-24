@@ -106,10 +106,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           <!--<a name="home" href="/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>-->
           <a name="home" href="/home/main" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
           <a name="profile" href="/profile"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
-          <a name="subjects" href="/subjects/{{GrSem.group}}/{{GrSem.semester}}"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
-          <a name="timetable" href="/timetable"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
-          <a name="deadlines" href="/deadlines"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
-          <a name="notices" href="/notices"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
+          <a name="subjects" href="/subjects/{{GrSem.group}}/{{GrSem.semester}}/list"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
+          <a name="timetable" href="/timetable/{{GrSem.group}}/{{GrSem.semester}}"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
+          <a name="deadlines" href="/deadlines/{{GrSem.group}}/{{GrSem.semester}}"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
+          <a name="notices" href="/notices/{{GrSem.group}}/{{GrSem.semester}}"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
           <a name="info" href="/info"> <iron-icon icon="gsb-icons:info-outline"></iron-icon> Info </a>
         </iron-selector>
       </app-drawer>
@@ -120,7 +120,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <app-header condenses reveals effects="waterfall">
           <app-toolbar>
             <paper-icon-button icon="gsb-icons:menu" drawer-toggle></paper-icon-button>
-            <div main-title>Group Study Base</div>
+            <div main-title>{{_computeTitle(page)}}</div>
           </app-toolbar>
         </app-header>
 
@@ -129,7 +129,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             attr-for-selected="name"
             fallback-selection="view404"
             role="main">
-          <gsb-home name="home" groupname="{{groupData.groupname}}" semtitle="{{semesterData.semtitle}}"></gsb-home>
+          <gsb-home name="home"></gsb-home>
           <gsb-profile name="profile"></gsb-profile>
           <gsb-subjects name="subjects"></gsb-subjects>
           <gsb-timetable name="timetable"></gsb-timetable>
@@ -156,10 +156,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         user: {
           type: Object,
           observer: 'userReady'
-        },
-        groupname: {
-          type: String,
-          reflectToAttribute: true,
         },
         GrSem: {
           type: Object
@@ -196,7 +192,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         that = this;
         GrSemRef.on('value', function(snap){
           that.changeGrSem(snap.val());
-          console.log(snap.val());
+          // console.log(snap.val());
         });
       },
 
@@ -207,6 +203,24 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
       cd: function () {
         this.$.drawer.close();
+      },
+
+      _computeTitle: function(page) {
+          if (page == 'home') {
+              return 'Home';
+          } else if(page == 'profile'){
+            return 'My Profile';
+          } else if(page == 'subjects'){
+            return 'The Subjects';
+          } else if(page == 'deadlines'){
+            return 'Deadlines';
+          } else if(page == 'notices'){
+            return 'Notices';
+          } else if(page == 'timetable'){
+            return 'Group Timetable';
+          } else if(page == 'info'){
+            return 'App Info';
+          }
       }
     });
   </script>
