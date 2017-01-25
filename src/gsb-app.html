@@ -207,18 +207,25 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
       _computeTitle: function(page) {
           if (page == 'home') {
-              return 'Home';
+            document.title = 'Group Study Base';
+            return 'Home';
           } else if(page == 'profile'){
+            document.title = 'My Profile';
             return 'My Profile';
           } else if(page == 'subjects'){
+            document.title = 'The Subjects';
             return 'The Subjects';
           } else if(page == 'deadlines'){
+            document.title = 'Deadlines';
             return 'Deadlines';
           } else if(page == 'notices'){
+            document.title = 'Notices';
             return 'Notices';
           } else if(page == 'timetable'){
+            document.title = 'Group Timetable';
             return 'Group Timetable';
           } else if(page == 'info'){
+            document.title = 'App Info';
             return 'App Info';
           }
       }
