@@ -3,6 +3,9 @@
 <link rel="import" href="../../bower_components/paper-card/paper-card.html">
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../../bower_components/iron-media-query/iron-media-query.html">
+<link rel="import" href="../gsb-icons.html">
+<link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
+
 
 <dom-module id="group-list">
 
@@ -20,7 +23,6 @@
         color: #ffffff;        
       }
       div.container {
-        background: greenyellow;
         padding: 0 0 0 2.9%;
       }
       paper-card {
@@ -53,6 +55,9 @@
 
     <paper-toolbar>
       <span class="title">Group List</span>
+      <paper-icon-button icon="gsb-icons:library-add" 
+                         on-tap="moreAction"
+                         title="Add New Group"></paper-icon-button>
     </paper-toolbar>
 
     <div class="container">
