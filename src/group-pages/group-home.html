@@ -1,4 +1,7 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/paper-toolbar/paper-toolbar.html">
+<link rel="import" href="../../bower_components/k-avatar/k-avatar.html">
+<link rel="import" href="../gsb-icons.html">
 
 <dom-module id="group-home">
 
@@ -11,30 +14,161 @@
       :host([active]) {
         display: block;
       }
-      .post {
-        position: relative;
-        margin-bottom: 160px;
+      paper-toolbar {
+        background: #55b999;
       }
-      .post a {
-        display: block;
-        text-decoration: none;
-        color: #212121;
+      paper-toolbar a {
+        color: white;
       }
-      p {
-        line-height: 33.18px;
+      paper-toolbar h1.title {
+        text-align: center;
+      }
+      .container-card {
+        width: 100%;
+        max-width: 800px;
+        background: #fdfcfc;
+        margin: 10px auto;
+        border-radius: 2px;
+        box-shadow: #bababa 0px 0px 1px 1px;
+        padding-bottom: 10px;
+        margin-bottom: 5px;      
+      }
+      .info-bar {
+        padding: 10px 20px;
+        border-bottom: solid 2px #4CAF50;
+      }
+      .info-bar h3 { 
+        font-family: Roboto, sans-serif;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-font-smoothing: antialiased;
+        font-size: 0.975rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        line-height: 1.5rem;
+        color: rgba(0, 0, 0, 0.87);
+        color: rgba(0, 0, 0, 0.87);
+        margin: -.063rem 0;
+      }
+      .info-bar h4 {
+        font-family: Roboto, sans-serif;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-font-smoothing: antialiased;
+        font-size: 0.875rem;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        line-height: 1.25rem;
+        color: rgba(0, 0, 0, 0.87);
+        color: rgba(0, 0, 0, 0.87);
+        margin: -.063rem 0;
+      }
+      .desc-bar {
+        /*background: turquoise;*/
+      }
+      .desc-bar p {
+        padding: 10px;
+        font-size: 1.1rem;
+        color: #444;
+      }
+      .main-sections {
+        margin: 4px;
+        margin-bottom: 10px;
+        border: solid #d0d0d0 2px;
+        border-radius: 3px;
+      }
+      .main-sections section.header {
+        background: #c7c7c7;
+        padding: 0 2px;
+        height: 48px;
+        border-radius: 3px 3px 0px 0px;
+      }
+      .main-sections section.header h2 {
+        line-height: 48px;
+        margin: 0;
+      }
+      .main-sections section.content {
+        /*background: yellow;*/
+      }
+      .main-sections section.content .solid-row {
+        background: #2196F3;
+        padding: 5px;
+        height: 50px;
+        border-bottom: solid white 1px;
+      }
+      .members .avatar {
+        position: absolute;
+        background: #bdbdbd;
+        height: 2.5rem;
+        width: 2.5rem;
+        border-radius: 50%;
+      }
+      div.member-name {
+        margin-left: 60px;
+      }
+      .members .solid-row div.member-name h5 {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 50px;        
       }
     </style>
 
+    <paper-toolbar class="tall">
+      <a href="/home/groups">
+        <paper-icon-button icon="gsb-icons:arrow-back" title="Back to Groups"></paper-icon-button>
+      </a>
+      <span class="title"></span>
+      <paper-icon-button icon="gsb-icons:edit"></paper-icon-button>
+      <paper-icon-button icon="gsb-icons:insert-photo"></paper-icon-button>
 
 
-      <div class="post">
-        <a href="#/">
+      <h1 class="bottom title">The Group Name</h1>
+    </paper-toolbar>
 
-          <h2>This is the Group HOMEEE</h2>
-          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-        </a>
+    <div class="container-card">
+      <div class="info-bar">
+        <h3>About Group</h3>
+        <h4>Location, OfGroup </h4>
       </div>
 
+      <div class="desc-bar">
+        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Voluptas ipsam explicabo provident voluptatem 
+          sunt alias accusantium necessitatibus, 
+          voluptatum quia omnis laboriosam labore similique numquam optio qui, illum, mollitia dolores fuga. </p>
+      </div>
+
+      <div class="main-sections">
+        <section class="header">
+          <h2>Semesters</h2>
+        </section>
+        <section class="content">
+          <div class="solid-row">
+          </div>
+          <div class="solid-row">
+          </div>
+          <div class="solid-row">
+          </div>
+        </section>
+      </div>
+
+      <div class="main-sections members">
+        <section class="header">
+          <h2>Members</h2>
+        </section>
+        <section class="content">
+          <div class="solid-row">
+            <k-avatar data-name="Mabina Madogo" class="avatar"></k-avatar>
+            <div class="member-name">
+              <h5>Mabina Madogo</h5>
+            </div>
+          </div>
+          <div class="solid-row">
+            <k-avatar data-name="Hujambo Man" class="avatar"></k-avatar>
+            <div class="member-name">
+              <h5>Hujambo Man</h5>
+            </div>
+          </div>
+        </section>
+      </div>
+    <div>
 
   </template>
 
