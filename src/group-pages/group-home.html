@@ -1,5 +1,6 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
 <link rel="import" href="../../bower_components/paper-toolbar/paper-toolbar.html">
+<link rel="import" href="../../bower_components/iron-collapse/iron-collapse.html">
 <link rel="import" href="../../bower_components/k-avatar/k-avatar.html">
 <link rel="import" href="../gsb-icons.html">
 
@@ -22,6 +23,7 @@
       }
       paper-toolbar h1.title {
         text-align: center;
+        font-size: 1.775rem;
       }
       .container-card {
         width: 100%;
@@ -88,12 +90,25 @@
       .main-sections section.content {
         /*background: yellow;*/
       }
+      .main-sections section.content .row-items {
+        border-bottom: #9E9E9E solid 5px;        
+      }
       .main-sections section.content .solid-row {
-        background: #2196F3;
+        background: #00BCD4;
         padding: 5px;
         height: 50px;
         border-bottom: solid white 1px;
       }
+      .main-sections section.content .solid-row-collapse {
+        background: #fff;
+        padding: 0 5px;
+      }
+      .main-sections section.content .solid-row-collapse p {
+        margin: 0;        
+      }
+      .collapse-content {
+        color: black;
+      }      
       .members .avatar {
         position: absolute;
         background: #bdbdbd;
@@ -140,7 +155,59 @@
           <h2>Semesters</h2>
         </section>
         <section class="content">
-          <div class="solid-row">
+          <div class="row-items">
+            <div class="solid-row" on-tap="toggle">
+              <button on-click="toggle">toggle collapse</button>
+            </div>
+            <div class="solid-row-collapse">
+              <iron-collapse id="collapse">
+                <div class="collapse-content">
+                  <div>Content goes here...
+                    <p>
+                      Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+                      Assumenda repudiandae adipisci ad nesciunt officia doloribus, minus enim esse 
+                      reiciendis quo at impedit laudantium error, excepturi facere! Doloremque quae accusantium, excepturi.
+                    </p>
+                  </div>
+                </div>
+              </iron-collapse>
+            </div>
+          </div>
+          <div class="row-items">
+            <div class="solid-row" on-tap="toggle">
+              <!--<button on-click="toggle">toggle collapse</button>-->
+            </div>
+            <div class="solid-row-collapse">
+              <iron-collapse id="collapse">
+                <div class="collapse-content">
+                  <div>Content goes here...
+                    <p>
+                      Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+                      Assumenda repudiandae adipisci ad nesciunt officia doloribus, minus enim esse 
+                      reiciendis quo at impedit laudantium error, excepturi facere! Doloremque quae accusantium, excepturi.
+                    </p>
+                  </div>
+                </div>
+              </iron-collapse>
+            </div>
+          </div>
+          <div class="row-items">
+            <div class="solid-row" on-tap="toggle">
+              <!--<button on-click="toggle">toggle collapse</button>-->
+            </div>
+            <div class="solid-row-collapse">
+              <iron-collapse id="collapse">
+                <div class="collapse-content">
+                  <div>Content goes here...
+                    <p>
+                      Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+                      Assumenda repudiandae adipisci ad nesciunt officia doloribus, minus enim esse 
+                      reiciendis quo at impedit laudantium error, excepturi facere! Doloremque quae accusantium, excepturi.
+                    </p>
+                  </div>
+                </div>
+              </iron-collapse>
+            </div>
           </div>
           <div class="solid-row">
           </div>
@@ -187,6 +254,9 @@
           notify: true
         }
       },
+      toggle: function() {
+        this.$.collapse.toggle();
+      }     
     });
   </script>
 
