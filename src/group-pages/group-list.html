@@ -47,7 +47,10 @@
       .justified {
         display: flex;
         justify-content: space-between;        
-      }  
+      }
+      paper-button a {
+        color: black;
+      }
     </style>
 
     <iron-media-query query="(min-width: 960px)" query-matches="{{largeScreen}}"></iron-media-query>
@@ -104,7 +107,7 @@
         <div class="card-actions">
           <div class="justified">
             <paper-button>Hello</paper-button>
-            <paper-button>World</paper-button>
+            <paper-button><a href="/home/groups/eighty">GROUP NAME</a></paper-button>
           </div>
         </div>
       </paper-card>
