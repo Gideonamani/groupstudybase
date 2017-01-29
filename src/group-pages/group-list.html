@@ -1,4 +1,8 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/paper-toolbar/paper-toolbar.html">
+<link rel="import" href="../../bower_components/paper-card/paper-card.html">
+<link rel="import" href="../../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../../bower_components/iron-media-query/iron-media-query.html">
 
 <dom-module id="group-list">
 
@@ -11,30 +15,95 @@
       :host([active]) {
         display: block;
       }
-      .post {
-        position: relative;
-        margin-bottom: 160px;
+      paper-toolbar {
+        background: #55b999;
+        color: #ffffff;        
       }
-      .post a {
-        display: block;
-        text-decoration: none;
-        color: #212121;
+      div.container {
+        background: greenyellow;
+        padding: 0 0 0 2.9%;
       }
-      p {
-        line-height: 33.18px;
+      paper-card {
+        box-sizing: border-box;
+        margin: 2px;
       }
+      paper-card.large {
+        width: 32%;
+        margin: 10px 0;
+      }
+      paper-card.medium {
+        width: 48%;
+        margin: 8px 0;
+      }
+      paper-card.small {
+        width: 96%;
+        margin: 6px 0;
+      }
+      .group-title h1 {
+        text-align: center;        
+      }
+      .justified {
+        display: flex;
+        justify-content: space-between;        
+      }  
     </style>
 
+    <iron-media-query query="(min-width: 960px)" query-matches="{{largeScreen}}"></iron-media-query>
+    <iron-media-query query="(min-width: 560px)" query-matches="{{mediumScreen}}"></iron-media-query>
 
+    <paper-toolbar>
+      <span class="title">Group List</span>
+    </paper-toolbar>
 
-      <div class="post">
-        <a href="#/">
+    <div class="container">
+      <paper-card 
+        class$="{{_computedStyle(largeScreen, mediumScreen)}}"
+        image="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcT-8I2md5q3Kj-TxFjmKx5kZ1tu5aAeG8IWVwWCJ8DRs_FDgLxy">
+        <div class="card-content">
+          <div class="group-title">
+            <h1>Mabina Squad</h1>
+          </div>
+        </div>
+        <div class="card-actions">
+          <div class="justified">
+            <paper-button>Hello</paper-button>
+            <paper-button>World</paper-button>
+          </div>
+        </div>
+      </paper-card>
 
-          <h2>This is the Group list</h2>
-          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-        </a>
-      </div>
+      <paper-card 
+        class$="{{_computedStyle(largeScreen, mediumScreen)}}"
+        image="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcT-8I2md5q3Kj-TxFjmKx5kZ1tu5aAeG8IWVwWCJ8DRs_FDgLxy">
+        <div class="card-content">
+          <div class="group-title">
+            <h1>Sitaki Shari</h1>
+          </div>
+        </div>
+        <div class="card-actions">
+          <div class="justified">
+            <paper-button>Hello</paper-button>
+            <paper-button>World</paper-button>
+          </div>
+        </div>
+      </paper-card>
 
+      <paper-card 
+        class$="{{_computedStyle(largeScreen, mediumScreen)}}"
+        image="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcT-8I2md5q3Kj-TxFjmKx5kZ1tu5aAeG8IWVwWCJ8DRs_FDgLxy">
+        <div class="card-content">
+          <div class="group-title">
+            <h1>Utajiju Mob</h1>
+          </div>
+        </div>
+        <div class="card-actions">
+          <div class="justified">
+            <paper-button>Hello</paper-button>
+            <paper-button>World</paper-button>
+          </div>
+        </div>
+      </paper-card>
+    </div>
 
   </template>
 
@@ -53,9 +122,11 @@
           notify: true
         }
       },
-    //   _computeURL: function(category) {
-    //     return `data/list/${category}.json`;
-    //   }
+      _computedStyle: function(largeScreen, mediumScreen) {
+       if (largeScreen){return "large";}
+       else if (mediumScreen) {return "medium";}
+       else {return "small";}
+      }
     });
   </script>
 
