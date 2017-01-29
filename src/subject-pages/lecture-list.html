@@ -1,5 +1,12 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../../bower_components/paper-toolbar/paper-toolbar.html">
+<!--<link rel="import" href="../../bower_components/font-roboto/roboto.html">-->
+<link rel="import" href="../../bower_components/iron-flex-layout/classes/iron-flex-layout.html">
+<link rel="import" href="../../bower_components/iron-media-query/iron-media-query.html">
+<link rel="import" href="../reflow-grid/schedule-grid.html">
 <link rel="import" href="../shared-styles.html">
+<link rel="import" href="../gsb-icons.html">
 <link rel="import" href="../login-to-view.html">
 
 <dom-module id="lecture-list">
@@ -10,19 +17,27 @@
       }
       :host([active]) {
         display: block;
-        padding: 10px;
       }
+      paper-toolbar {
+        background: #55b999;
+      }
+      paper-toolbar a {
+        color: white;
+      }      
     </style>
 
-    <div class="card">
-        <div class="circle">L List</div>
-        <h1>This is the list of all lectures in a subject</h1>
-        <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-        <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, 
-            sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, 
-            sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.
-        </p>
-    </div>
+    <paper-toolbar>
+      <a href="/subjects/834/Sem%20W09/list">
+        <paper-icon-button icon="gsb-icons:arrow-back" title="Back to Groups"></paper-icon-button>
+      </a>
+      <span class="title"></span>
+      <paper-icon-button icon="gsb-icons:search" title="Search through the notes"></paper-icon-button>
+    </paper-toolbar>
+
+
+    <iron-media-query query="(max-width: 643px)" query-matches="{{narrowLayout}}"></iron-media-query>
+    <schedule-grid name="schedule" schedule="{{schedule}}" narrow-layout="{{narrowLayout}}"></schedule-grid>
+    <iron-ajax auto url="../reflow-grid/schedule.json" last-response="{{schedule}}"></iron-ajax>
 
   </template>
 
