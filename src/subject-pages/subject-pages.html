@@ -85,7 +85,8 @@
     Polymer({
       is: 'subject-pages',
       observers: [
-        '_lockScroll(isLoading)'
+        '_lockScroll(isLoading)',
+        '_inactivateOthers(subjListActive, lectureListActive, lecNewActive)',
       ],
       _lockScroll: function(isLoading) {
         if (isLoading) {
@@ -93,7 +94,17 @@
         } else {
           document.body.style.overflow = 'visible';
         }
-      },          
+      },
+       _inactivateOthers: function(subjListActive, lectureListActive, lecNewActive){
+        if(subjListActive){
+          this.$.lecList.active = false;
+          this.$.lecNew.active = false;     
+        }else if (lectureListActive) {
+          console.log("the lecture list is ACTIVE!");
+          this.$.lecList.active = true;
+          this.$.lecNew.active = false;
+        }
+       }          
     });
   </script>
 
