@@ -7,6 +7,7 @@
         "name":"Code Labs",
         "speaker":"",
         "time":"Monday 5pm - 9pm",
+        "url":"/subjects/834/Sem%20W09/s/English/l/blah",
         "desc":"Polymer code labs provide a guided, tutorial, hands-on coding experience. Learn and build elements and applications with the Polymer Team. **BYOL (Bring Your Own Laptop)**"
       }
     ]
@@ -19,6 +20,7 @@
         "name":"Opening Keynote",
         "speaker":"Matthew McNulty & Taylor Savage",
         "time":"Tuesday @ 9:00am",
+        "url":"l/foo",
         "desc":"A warm welcome to the first ever Polymer Summit. We'll talk briefly about how we're thinking about Polymer's past, present, and future, and get the show on the road."
       },
       {

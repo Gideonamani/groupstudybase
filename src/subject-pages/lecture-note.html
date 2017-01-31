@@ -1,7 +1,9 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/juicy-markdown/juicy-markdown.html">
 <link rel="import" href="../../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../shared-styles.html">
 <link rel="import" href="../login-to-view.html">
+<link rel="import" href="summary-previewer.html">
 
 <dom-module id="lecture-note">
   <template>
@@ -62,6 +64,12 @@
 				padding: 0 10px;
 				display: list-item;
 			}
+      .summary-container {
+        background: #fcfcfc;
+        padding: 10px;
+        border-radius: 5px;
+        box-shadow: aliceblue 0px 0px 1px 2px;        
+      }
 			textarea {
 				width: 100%;
 				height: 100px;
@@ -88,9 +96,9 @@
 			}
     </style>
 
-    <iron-ajax auto href="lecnote.json" last-response="{{lecnoteData}}"></iron-ajax>
+    <iron-ajax auto url="lecnote.json" last-response="{{lecnoteData}}"></iron-ajax>
 
-		<div class="container">
+		<!--<div class="container">
 			<div class="lecture-container">
 				<div class="lecture-head">
 					<div>
@@ -102,7 +110,7 @@
 						<h5>EDIT</h5>
 					</div>
 				</div>
-				<!-- This feature should be worked on a bit more -->
+				______This feature should be worked on a bit more_____
 				<div class="lecture-notes-actions">
 					<div>Share</div>
 					<div>edit</div>
@@ -129,6 +137,110 @@
 					<h2>Sumary</h2>
 					<textarea></textarea>
 				</div>
+				<div class="lecture-attachments">
+					<h3>Attachments:</h3>
+				</div>
+				<div class="lecture-comments">
+					<div>
+						<h3>Comments:</h3>
+						<div>
+							<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+							<div>
+								<p> Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+								tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+								quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+								consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+								cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+								proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+							</div>
+						</div>
+						<div>
+							<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+							<div>
+								<p> Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+								tempor incididunt ut labore et dolore magna aliqua. </p>
+							</div>
+						</div>
+						<div>
+							<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+							<div>
+								<p> Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+							</div>
+						</div>
+						<div>
+							<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+							<div>
+								<p> Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+								Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+								tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+								quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+								consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+								cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+								proident, sunt in culpa qui officia deserunt mollit anim id est laborum. \n 
+
+								Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+								tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+								quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+								consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+								cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+								proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+							</div>
+						</div>
+						<div>
+							<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+							<div>
+								<textarea></textarea>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>		
+		</div>-->
+  	<div class="container">
+			<div class="lecture-container">
+				<div class="lecture-head">
+					<div>
+						<h1>[[lecnoteData.main_heading]]</h1>
+						<h3 class="lecture-instructor">Teacher: [[lecnoteData.instructor]]</h3>
+						<span>[[lecnoteData.date]]</span>
+					</div>
+					<div class="edit">
+						<h5>EDIT</h5>
+					</div>
+				</div>
+				<!-- This feature should be worked on a bit more -->
+				<div class="lecture-notes-actions">
+					<div>Share</div>
+					<div>edit</div>
+					<div>report</div>
+				</div>
+				<div class="lecture-engagement">
+					<div class="star-container">
+						<div></div>
+					</div>
+					<div class="contributors">
+						<div></div>
+					</div>
+				</div>
+
+				<div class="lecture-keywords">
+					<h2>Topics/Keywords</h2>
+          <template is="dom-repeat" items="[[lecnoteData.topics]]">
+            <div class="some-topic">
+              <h5> [[item]] </h5>
+            </div>
+          </template>
+				</div>
+
+				<div class="lecture-summary">
+          <h2>Summary</h2>
+          <div class="summary-container">
+            <juicy-markdown value="[[lecnoteData.summary.markdown]]" ghcss="true"></juicy-markdown>
+          
+            <p>[[lecnoteData.summary.text]]</p>
+          </div>
+				</div>
+
 				<div class="lecture-attachments">
 					<h3>Attachments:</h3>
 				</div>
