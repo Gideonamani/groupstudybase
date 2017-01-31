@@ -1,0 +1,40 @@
+{
+    "title":"",
+    "main_heading": "",
+    "instructor": "",
+    "date": "",
+    "topics": [
+        "mabina laboris laboris",
+        "mabinification"
+    ],
+    "summary": {
+        "format": "MD",
+        "text": """
+        fdfdf
+        gdfgdfgd
+        mabina
+        """
+    },
+    "attachments": {
+        "MD": [],
+        "DOC": [],
+        "PDF": [
+            {
+                "url": "",
+                "description": ""
+            },
+            {
+                "url": "",
+                "description": ""
+            }
+        ],
+        "EXCEl": [],
+        "OTHER": [
+            {
+            "type": "HTML",
+            "url": "",
+            "description": ""
+            }
+        ]
+    }
+}
