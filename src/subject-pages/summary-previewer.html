@@ -1,0 +1,83 @@
+<link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/juicy-markdown/juicy-markdown.html">
+<link rel="import" href="../../bower_components/paper-tabs/paper-tabs.html">
+<link rel="import" href="../../bower_components/neon-animation/neon-animation.html">
+<link rel="import" href="../../bower_components/neon-animation/neon-animated-pages.html">
+
+<dom-module id="summary-previewer">
+  <template>
+    <style include="shared-styles">
+      :host {
+        display: block;
+        margin: 10px 0;
+      }
+      paper-tabs {
+          background: #fbfbfb;
+          --paper-tabs-selection-bar: {
+              background-color: greenyellow;
+          };
+      }
+      paper-tab.iron-selected {
+        border: solid #CDDC39 1px;
+        box-shadow: inset #e7f7ff 2px 2px 15px 0px;
+      }
+      .previewer-container neon-animated-pages neon-animatable {
+        position: initial;
+      }
+      neon-animated-pages {
+          margin-top: 2px;
+      }
+      textarea {
+        padding: 5px;
+        width: 99%;
+        height: 350px;
+        resize: vertical;
+        border-radius: 5px;
+        font-size: 1.125rem;
+        font-family: inherit;          
+      }
+      .markdown-container {
+        background: #fcfcfc;
+        min-height: 350px;
+        padding: 10px;
+        border-radius: 5px;
+        border: solid #36a2b2 1px;        
+      }      
+    </style>
+
+    <div class="previewer-container">
+        <paper-tabs selected='{{inpr}}' attr-for-selected='key' fallback-selection="input">
+            <paper-tab key='input'>Note Markdown Input</paper-tab>
+            <paper-tab key='preview'>Preview the Note</paper-tab>
+        </paper-tabs>
+        <neon-animated-pages selected='{{inpr}}' attr-for-selected='key'>
+            <neon-animatable key='input'>
+                <textarea value="{{markdowntext::input}}"></textarea>
+            </neon-animatable>
+            <neon-animatable key='preview'>
+                <div class="markdown-container">
+                    <juicy-markdown value="[[markdowntext]]" ghcss="[[ghcss]]"></juicy-markdown>
+                </div>
+            </neon-animatable>
+        </neon-animated-pages>
+    </div>
+  </template>
+
+  <script>
+    Polymer({
+      is: 'summary-previewer',
+      properties: {
+          markdowntext: {
+              type: String,
+              notify: true,
+              value: ""
+          },
+          ghcss: {
+              type: Boolean,
+              value: false,
+              notify: true
+          }
+      }
+    });
+  </script>
+</dom-module>          
