@@ -1,4 +1,5 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../shared-styles.html">
 <link rel="import" href="../login-to-view.html">
 
@@ -12,17 +13,182 @@
         display: block;
         padding: 10px;
       }
+			.container {
+				margin: 4px;
+				padding: 0;
+			}
+			.lecture-container {
+				box-sizing: border-box;
+				min-width: 300px;
+				max-width: 900px;
+				margin: 0 auto;
+			}
+			.lecture-container .lecture-head {
+				background: aliceblue;
+				display: flex;
+				justify-content: space-between;
+			}
+			.lecture-container .lecture-head div.edit{
+				background: red;
+				display: flex;
+				align-items: center;
+			}
+			.lecture-instructor{
+				margin-bottom: 5px;
+			}
+			.lecture-notes-actions {
+				background: bisque;
+				margin: 8px 0;
+			}
+			div.lecture-notes-actions div {
+				display: inline-block;
+				margin: 0 20px;
+				padding: 4px;
+			}
+			.lecture-engagement {
+			    margin: 10px 0;
+				display: flex;
+				justify-content: space-between;
+			}
+			.star-container, .contributors {
+				box-sizing: border-box;
+				width: 49%;
+				padding: 10px;
+				background-color: orange;
+				display: inline-block;
+			}
+			div.lecture-keywords div.some-topic h5 {
+				margin: 10px;
+				padding: 0 10px;
+				display: list-item;
+			}
+			textarea {
+				width: 100%;
+				height: 100px;
+				resize: none;
+			}
+			.lecture-comments div div{
+				display: flex;
+				justify-content: space-between;
+			}
+			.lecture-comments div div img {
+				max-width: 100%;
+				border-radius: 10%;
+				height: 60px;
+				width: 60px;
+				margin: 1em 0;
+			}
+			.lecture-comments div div div {
+				width: 90%;
+				box-sizing: border-box;
+				margin: 0 10px;
+			}
+			.lecture-comments div div div textarea {
+				margin: 1em 0;
+			}
     </style>
 
-    <div class="card">
-        <div class="circle">L Note</div>
-        <h1>This is a view of a lecture note</h1>
-        <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-        <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, 
-            sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, 
-            sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.
-        </p>
-    </div>
+    <iron-ajax auto href="lecnote.json" last-response="{{lecnoteData}}"></iron-ajax>
+
+		<div class="container">
+			<div class="lecture-container">
+				<div class="lecture-head">
+					<div>
+						<h1>Lecture No. 1</h1>
+						<h3 class="lecture-instructor">Teacher: Something somethingnovic</h3>
+						<span>12.01.2017</span>
+					</div>
+					<div class="edit">
+						<h5>EDIT</h5>
+					</div>
+				</div>
+				<!-- This feature should be worked on a bit more -->
+				<div class="lecture-notes-actions">
+					<div>Share</div>
+					<div>edit</div>
+					<div>report</div>
+				</div>
+				<div class="lecture-engagement">
+					<div class="star-container">
+						<div></div>
+					</div>
+					<div class="contributors">
+						<div></div>
+					</div>
+				</div>
+				<div class="lecture-keywords">
+					<h2>Topics/Keywords</h2>
+					<div class="some-topic">
+						<h5>Mabina laboris laboris </h5>
+					</div>
+					<div class="some-topic">
+						<h5>Mabina laboris laboris </h5>
+					</div>
+				</div>
+				<div class="lecture-summary">
+					<h2>Sumary</h2>
+					<textarea></textarea>
+				</div>
+				<div class="lecture-attachments">
+					<h3>Attachments:</h3>
+				</div>
+				<div class="lecture-comments">
+					<div>
+						<h3>Comments:</h3>
+						<div>
+							<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+							<div>
+								<p> Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+								tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+								quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+								consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+								cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+								proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+							</div>
+						</div>
+						<div>
+							<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+							<div>
+								<p> Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+								tempor incididunt ut labore et dolore magna aliqua. </p>
+							</div>
+						</div>
+						<div>
+							<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+							<div>
+								<p> Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+							</div>
+						</div>
+						<div>
+							<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+							<div>
+								<p> Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+								Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+								tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+								quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+								consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+								cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+								proident, sunt in culpa qui officia deserunt mollit anim id est laborum. \n 
+
+								Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+								tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+								quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+								consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+								cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+								proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+							</div>
+						</div>
+						<div>
+							<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+							<div>
+								<textarea></textarea>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>		
+		</div>
+
 
   </template>
 
