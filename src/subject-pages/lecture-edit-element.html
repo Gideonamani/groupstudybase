@@ -1,6 +1,8 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../shared-styles.html">
 <link rel="import" href="../login-to-view.html">
+<link rel="import" href="../gsb-icons.html">
 <link rel="import" href="summary-previewer.html">
 
 <dom-module id="lecture-edit-element">
@@ -71,6 +73,9 @@
         background-color: orange;
         display: inline-block;
       }
+      .some-topic {
+        display: flex;
+      }
       div.lecture-keywords div.some-topic h5 {
         margin: 10px;
         padding: 0 10px;
@@ -137,8 +142,11 @@
 					<template is="dom-repeat" items="{{lecture.topics}}">
 						<div class="some-topic">
               <input class="lecture-keyword" value="{{item::input}}" type="text"/>
+              <paper-icon-button icon="gsb-icons:close" index="[[index]]" on-tap="removeTopic"></paper-icon-button>
 						</div>
 					</template>
+          <button on-tap="addTopics">Add A Topic</button>
+          <button on-tap="removeTopics">Remove Last Topic</button>
 				</div>
 
 				<div class="lecture-summary">
@@ -182,7 +190,19 @@
         }
       },
       switchToNote: function(){
-          this.switch = "note";
+        this.switch = "note";
+      },
+      addTopics: function(topic){
+        var temp = new String();
+        this.push('lecture.topics', temp);
+      },
+      removeTopics: function(){
+        this.splice('lecture.topics', -1, 1);
+      },
+      removeTopic: function(e){
+        var i = e.currentTarget.index;
+        console.log("This is the I:", i);
+        this.splice("lecture.topics", i, 1);
       }
     });
   </script>
