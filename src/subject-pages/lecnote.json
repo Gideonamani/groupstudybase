@@ -14,9 +14,9 @@
         "markdown": "# I love pancake. \n ### And everyone knows that!!! \n ## Oyooo \n * super chill\n \n \n lorem ipsum"
     },
     "attachments": {
-        "MD": [],
-        "DOC": [],
-        "PDF": [
+        "doc": [],
+        "pdf": [],
+        "web": [
             {
                 "url": "",
                 "description": ""
@@ -26,12 +26,16 @@
                 "description": ""
             }
         ],
-        "EXCEl": [],
-        "OTHER": [
+        "other": [
             {
             "type": "HTML",
-            "url": "",
-            "description": ""
+            "url": "https://en.wikipedia.org/wiki/Emulsion",
+            "description": "Foo bar baz"
+            },
+            {
+            "type": "HTML",
+            "url": "https://en.wikipedia.org/wiki/Vinaigrette",
+            "description": "Hello world"
             }
         ]
     }

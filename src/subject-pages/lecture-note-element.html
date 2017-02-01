@@ -71,6 +71,15 @@
 		height: 100px;
 		resize: none;
 		}
+        div.lecture-attachments {
+            border: aliceblue solid;
+            border-radius: 5px;
+            padding: 5px;
+            margin: 5px 0;
+        }        
+        .lecture-attachments neon-animated-pages neon-animatable.iron-selected {
+            position: relative;
+        }
 		.lecture-comments div div{
 		display: flex;
 		justify-content: space-between;
@@ -136,6 +145,46 @@
 
             <div class="lecture-attachments">
                 <h3>Attachments:</h3>
+                <paper-tabs selected="{{schluss}}" attr-for-selected='schlussel' fallback-selection="doc">
+                    <paper-tab schlussel='pdf'>PDF</paper-tab>
+                    <paper-tab schlussel='doc'>DOC</paper-tab>
+                    <paper-tab schlussel='web'>WEB</paper-tab>
+                    <paper-tab schlussel='other'>OTHER</paper-tab>
+                </paper-tabs> 
+                <neon-animated-pages selected='{{schluss}}' attr-for-selected='schlussel'>
+                    <neon-animatable schlussel='pdf'>
+                        <div class="attachment-page">
+                            <template is="dom-repeat" items="[[lecture.attachments.pdf]]">
+                                <h5> [[item.description]] </h5>
+                                <a href="[[item.url]]"> Check out the Doc </a>
+                            </template>
+                        </div>
+                    </neon-animatable>
+                    <neon-animatable schlussel='doc'>
+                        <div class="attachment-page">
+                            <template is="dom-repeat" items="[[lecture.attachments.doc]]">
+                                <h5> [[item.description]] </h5>
+                                <a href="[[item.url]]"> Check out the Doc </a>
+                            </template>
+                        </div>
+                    </neon-animatable>
+                    <neon-animatable schlussel='web'>
+                        <div class="attachment-page">
+                            <template is="dom-repeat" items="[[lecture.attachments.web]]">
+                                <h5> [[item.description]] </h5>
+                                <a href="[[item.url]]"> Check out the Doc </a>
+                            </template>
+                        </div>
+                    </neon-animatable>
+                    <neon-animatable schlussel='other'>
+                        <div class="attachment-page">
+                            <template is="dom-repeat" items="[[lecture.attachments.other]]">
+                                <h5> [[item.description]] </h5>
+                                <a href="[[item.url]]"> Check out the Doc </a>
+                            </template>
+                        </div>
+                    </neon-animatable>
+                </neon-animated-pages>                              
             </div>
             
             <div class="lecture-comments">
