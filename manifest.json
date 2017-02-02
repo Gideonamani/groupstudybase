@@ -4,7 +4,7 @@
   "description": "Share and discuss lectures and schedules online with all your group members",
   "start_url": "/?homescreen=1",
   "display": "standalone",
-  "theme_color": "turquoise",
+  "theme_color": "#05ff05",
   "background_color": "mediumaquamarine",
   "icons": [
     {
