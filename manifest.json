@@ -1,10 +1,11 @@
 {
-  "name": "My App",
-  "short_name": "My App",
+  "name": "Online base for Study Groups",
+  "short_name": "GroupStudyBase",
+  "description": "Share and discuss lectures and schedules online with all your group members",
   "start_url": "/?homescreen=1",
   "display": "standalone",
-  "theme_color": "#17cc17",
-  "background_color": "#17cc17",
+  "theme_color": "turquoise",
+  "background_color": "mediumaquamarine",
   "icons": [
     {
       "src": "images/manifest/icon-192x192.png",
