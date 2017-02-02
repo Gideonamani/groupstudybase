@@ -1,121 +1,21 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
 <link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
-<link rel="import" href="../shared-styles.html">
+<link rel="import" href="lecnote-styles.html">
 <link rel="import" href="../login-to-view.html">
 <link rel="import" href="../gsb-icons.html">
 <link rel="import" href="summary-previewer.html">
 
 <dom-module id="lecture-edit-element">
   <template>
-    <style include="shared-styles">
+    <style include="lecnote-styles">
       :host {
         display: block;
-        padding: 10px;
       }
-      .container {
-        margin: 4px;
-        padding: 0;
-      }
-      .lecture-container {
-        box-sizing: border-box;
-        min-width: 300px;
-        max-width: 900px;
-        margin: 0 auto;
-      }
-      input, textarea {
-        box-sizing: border-box;
-        width: 100%;
-        padding: 5px;
-        margin: 4px 0;
-        border-radius: 4px;  
-      }
-      .lecture-container .lecture-head {
-        background: aliceblue;
-      }
-      .lecture-head div {
-        padding: 4px;
-        width: 100%;
-        box-sizing: border-box;		
-      }
-      .main-heading {
-        font-size: 1.825rem;        
-      }
-      textarea.main-heading {
-        resize: vertical;
-        height: 50px;
-        font-family: inherit;
-        padding: 0 5px; 
-      }      
-      .lecture-instructor{
-        margin-bottom: 5px;
-        font-size: 1.025rem;
-      }
-      .lecture-notes-actions {
-        background: bisque;
-        margin: 8px 0;
-        display: flex;
-        justify-content: space-between;        
-      }
-      div.lecture-notes-actions div {
-        display: inline-block;
-        margin: 0 20px;
-        padding: 4px;
-      }
-      .lecture-engagement {
-        margin: 10px 0;
-        display: flex;
-        justify-content: space-between;
-      }
-      .star-container, .contributors {
-        box-sizing: border-box;
-        width: 49%;
-        padding: 10px;
-        background-color: orange;
-        display: inline-block;
-      }
-      .some-topic {
-        display: flex;
-      }
-      div.lecture-keywords div.some-topic h5 {
-        margin: 10px;
-        padding: 0 10px;
-        display: list-item;
-      }
-      .summary-container {
-        background: #fcfcfc;
-        padding: 10px;
-        border-radius: 5px;
-        box-shadow: aliceblue 0px 0px 1px 2px;        
-      }      
     </style>
-
-  	<!--<div class="container">
-			<div class="lecture-container">
-				<div class="lecture-head">
-					<div>
-						<textarea class="main-heading" value="{{item}}" type="text"/>
-						</div>
-					</template>
-          <input class="lecture-keyword" value="mabina" type="text"/>
-				</div>
-
-				<div class="lecture-summary">
-					<h2>Summary</h2>
-					<div class="summary-container">
-						<summary-previewer markdowntext="# MABINAAAAAA" ghcss="true"></summary-previewer>
-					</div>
-				</div>
-
-				<div class="lecture-attachments">
-					<h3>Attachments:</h3>
-				</div>
-    
-			</div>
-  	</div>-->
 
     <div class="container">
 			<div class="lecture-container">
-				<div class="lecture-head">
+				<div class="lecture-head main-sec">
 					<div>
 						<textarea class="main-heading" value="{{lecture.main_heading::input}}"></textarea>
 						<input class="lecture-instructor" value="{{lecture.instructor::input}}" type="text"/>
@@ -137,7 +37,7 @@
 					</div>
 				</div>
 
-				<div class="lecture-keywords">
+				<div class="lecture-keywords main-sec">
 					<h2>Topics/Keywords</h2>
 					<template is="dom-repeat" items="{{lecture.topics}}">
 						<div class="some-topic">
@@ -149,14 +49,14 @@
           <button on-tap="removeTopics">Remove Last Topic</button>
 				</div>
 
-				<div class="lecture-summary">
+				<div class="lecture-summary main-sec">
 					<h2>Summary</h2>
 					<div class="summary-container">
 						<summary-previewer markdowntext="{{lecture.summary.markdown}}" ghcss="true"></summary-previewer>
 					</div>
 				</div>
 
-				<div class="lecture-attachments">
+				<div class="lecture-attachments main-sec">
 					<h3>Attachments:</h3>
 				</div>
     
