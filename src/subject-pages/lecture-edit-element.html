@@ -17,54 +17,160 @@
     </style>
 
     <div class="container lecture-edit">
-			<div class="lecture-container">
-				<div class="lecture-head main-sec">
-					<div>
-						<textarea class="main-heading" value="{{lecture.main_heading::input}}"></textarea>
-						<input class="lecture-instructor" value="{{lecture.instructor::input}}" type="text"/>
-						<input class="lecture-date" value="{{lecture.date::input}}" type="date"/>
-					</div>
-				</div>
+      <div class="lecture-container">
+        <div class="lecture-head main-sec">
+          <div>
+            <textarea class="main-heading" value="{{lecture.main_heading::input}}"></textarea>
+            <input class="lecture-instructor" value="{{lecture.instructor::input}}" type="text" />
+            <input class="lecture-date" value="{{lecture.date::input}}" type="date" />
+          </div>
+        </div>
 
-				<div class="lecture-notes-actions">
-					<div on-tap="switchToNote">Share</div>
-					<div>edit</div>
-					<div>report</div>
-				</div>
-				<div class="lecture-engagement">
-					<div class="star-container">
-						<div></div>
-					</div>
-					<div class="contributors">
-						<div></div>
-					</div>
-				</div>
+        <div class="lecture-notes-actions">
+          <div on-tap="switchToNote">Share</div>
+          <div>edit</div>
+          <div>report</div>
+        </div>
+        <div class="lecture-engagement">
+          <div class="star-container">
+            <div></div>
+          </div>
+          <div class="contributors">
+            <div></div>
+          </div>
+        </div>
 
-				<div class="lecture-keywords main-sec">
-					<h2>Topics/Keywords</h2>
-					<template is="dom-repeat" items="{{lecture.topics}}">
-						<div class="some-topic">
-              <input class="lecture-keyword" value="{{item::input}}" type="text"/>
+        <div class="lecture-keywords main-sec">
+          <h2>Topics/Keywords</h2>
+          <template is="dom-repeat" items="{{lecture.topics}}">
+            <div class="some-topic">
+              <input class="lecture-keyword" value="{{item::input}}" type="text" />
               <paper-icon-button icon="gsb-icons:close" index="[[index]]" on-tap="removeTopic"></paper-icon-button>
-						</div>
-					</template>
-          <button on-tap="addTopics">Add A Topic</button>
-          <button on-tap="removeTopics">Remove Last Topic</button>
-				</div>
+            </div>
+          </template>
+          <div class="ar-buttons-div">
+            <button class="gray" on-tap="removeTopics">Remove Last Topic</button>
+            <button class="gray" on-tap="addTopics">Add A Topic</button>
+          </div>
+        </div>
 
-				<div class="lecture-summary main-sec">
-					<h2>Summary</h2>
-					<div class="summary-container">
-						<summary-previewer markdowntext="{{lecture.summary.markdown}}" ghcss="true"></summary-previewer>
-					</div>
-				</div>
+        <div class="lecture-summary main-sec">
+          <h2>Summary</h2>
+          <div class="summary-container">
+            <summary-previewer markdowntext="{{lecture.summary.markdown}}" ghcss="true"></summary-previewer>
+          </div>
+        </div>
 
-				<div class="lecture-attachments main-sec">
-					<h3>Attachments:</h3>
-				</div>
-    
-			</div>
-  	</div>
+        <div class="lecture-attachments main-sec">
+          <h3>Attachments:</h3>
+          <paper-tabs selected="{{schluss}}" attr-for-selected='schlussel' fallback-selection="pdf">
+            <paper-tab schlussel='pdf'> PDF <span class="round-banner">{{pdfAttNumber}}</span> </paper-tab>
+            <paper-tab schlussel='doc'> DOC <span class="round-banner">{{docAttNumber}}</span> </paper-tab>
+            <paper-tab schlussel='web'> WEB <span class="round-banner">{{webAttNumber}}</span> </paper-tab>
+            <paper-tab schlussel='other'> OTHER <span class="round-banner">{{otherAttNumber}}</span> </paper-tab>
+          </paper-tabs>
+          <neon-animated-pages selected='{{schluss}}' attr-for-selected='schlussel'>
+            <neon-animatable schlussel='pdf'>
+              <div class="attachment-page">
+                <template rendered-item-count="{{pdfAttNumber}}" is="dom-repeat" items="{{lecture.attachments.pdf}}">
+                  <div class="attachment-div">
+                    <label for="att-desc-input">
+                      <h5 class="label-text"> Description of attachment </h5>
+                      <input placeholder="What this document is about"
+                          class="att-desc-input" id="att-desc-input" value="{{item.description::input}}" type="text"/>
+                    </label>
+                    <label for="att-desc-input">
+                      <div class="url">
+                        <h5 class="label-text url"> URL: </h5>
+                        <input placeholder="https://www.example.com/some-url-to-a-document"
+                            class="att-desc-input" id="att-desc-input" value="{{item.url::input}}" type="url"/>
+                      </div>
+                    </label>
+                  </div>
+                </template>
+                <div class="ar-buttons-div">
+                  <button class="gray" name='pdf' on-tap="addAttachment">Add </button>
+                  <button class="gray" name='pdf' on-tap="removeAttachment">Remove </button>
+                </div>
+              </div>
+            </neon-animatable>
+            <neon-animatable schlussel='doc'>
+              <div class="attachment-page">
+                <template rendered-item-count="{{docAttNumber}}" is="dom-repeat" items="{{lecture.attachments.doc}}">
+                  <div class="attachment-div">
+                    <label for="att-desc-input">
+                      <h5 class="label-text"> Description of attachment </h5>
+                      <input placeholder="What this document is about"
+                          class="att-desc-input" id="att-desc-input" value="{{item.description::input}}" type="text"/>
+                    </label>
+                    <label for="att-desc-input">
+                      <div class="url">
+                        <h5 class="label-text url"> URL: </h5>
+                        <input placeholder="https://www.example.com/some-url-to-a-document"
+                            class="att-desc-input" id="att-desc-input" value="{{item.url::input}}" type="url"/>
+                      </div>
+                    </label>
+                  </div>
+                </template>
+                <div class="ar-buttons-div">
+                  <button class="gray" name='doc' on-tap="addAttachment">Add </button>
+                  <button class="gray" name='doc' on-tap="removeAttachment">Remove </button>
+                </div>
+              </div>
+            </neon-animatable>
+            <neon-animatable schlussel='web'>
+              <div class="attachment-page">
+                <template rendered-item-count="{{webAttNumber}}" is="dom-repeat" items="{{lecture.attachments.web}}">
+                  <div class="attachment-div">
+                    <label for="att-desc-input">
+                      <h5 class="label-text"> Description of attachment </h5>
+                      <input placeholder="What this document is about"
+                          class="att-desc-input" id="att-desc-input" value="{{item.description::input}}" type="text"/>
+                    </label>
+                    <label for="att-desc-input">
+                      <div class="url">
+                        <h5 class="label-text url"> URL: </h5>
+                        <input placeholder="https://www.example.com/some-url-to-a-document"
+                            class="att-desc-input" id="att-desc-input" value="{{item.url::input}}" type="url"/>
+                      </div>
+                    </label>
+                  </div>
+                </template>
+                <div class="ar-buttons-div">
+                  <button class="gray" name='web' on-tap="addAttachment">Add </button>
+                  <button class="gray" name='web' on-tap="removeAttachment">Remove </button>
+                </div>
+              </div>
+            </neon-animatable>
+            <neon-animatable schlussel='other'>
+              <div class="attachment-page">
+                <template rendered-item-count="{{otherAttNumber}}" is="dom-repeat" items="{{lecture.attachments.other}}">
+                  <div class="attachment-div">
+                    <label for="att-desc-input">
+                      <h5 class="label-text"> Description of attachment </h5>
+                      <input placeholder="What this document is about"
+                          class="att-desc-input" id="att-desc-input" value="{{item.description::input}}" type="text"/>
+                    </label>
+                    <label for="att-desc-input">
+                      <div class="url">
+                        <h5 class="label-text url"> URL: </h5>
+                        <input placeholder="https://www.example.com/some-url-to-a-document"
+                            class="att-desc-input" id="att-desc-input" value="{{item.url::input}}" type="url"/>
+                      </div>
+                    </label>
+                  </div>
+                </template>
+                <div class="ar-buttons-div">
+                  <button class="gray" name='other' on-tap="addAttachment">Add </button>
+                  <button class="gray" name='other' on-tap="removeAttachment">Remove </button>
+                </div>
+              </div>
+            </neon-animatable>
+          </neon-animated-pages>
+        </div>
+
+      </div>
+    </div>
 
   </template>
 
@@ -92,20 +198,32 @@
           notify: true
         }
       },
-      switchToNote: function(){
+      switchToNote: function () {
         this.switch = "note";
       },
-      addTopics: function(topic){
+      addTopics: function (topic) {
         var temp = new String();
         this.push('lecture.topics', temp);
       },
-      removeTopics: function(){
+      removeTopics: function () {
         this.splice('lecture.topics', -1, 1);
       },
-      removeTopic: function(e){
+      removeTopic: function (e) {
         var i = e.currentTarget.index;
-        console.log("This is the I:", i);
         this.splice("lecture.topics", i, 1);
+      },
+      addAttachment: function(e){
+        var key = e.currentTarget.name;
+        var path = ['lecture.attachments', key].join('.');
+        this.push(path, {
+          description: "",
+          url: ""
+        });
+      },
+      removeAttachment: function(e){
+        var key = e.currentTarget.name;
+        var path = ['lecture.attachments', key].join('.');
+        this.splice(path, -1, 1);
       }
     });
   </script>
