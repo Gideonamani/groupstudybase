@@ -1,10 +1,12 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
 <link rel="import" href="../../bower_components/juicy-markdown/juicy-markdown.html">
 <link rel="import" href="../../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animated-pages.html">
 <link rel="import" href="lecnote-styles.html">
+<link rel="import" href="../gsb-icons.html">
 <link rel="import" href="../login-to-view.html">
 
 <dom-module id="lecture-note-element">
@@ -43,7 +45,7 @@
                 <h2>Topics/Keywords</h2>
                 <template is="dom-repeat" items="[[lecture.topics]]">
                     <div class="some-topic">
-                    <h5> [[item]] </h5>
+                    <h4> [[item]] </h4>
                     </div>
                 </template>
             </div>
@@ -60,41 +62,53 @@
             <div class="lecture-attachments main-sec">
                 <h3>Attachments:</h3>
                 <paper-tabs selected="{{schluss}}" attr-for-selected='schlussel' fallback-selection="doc">
-                    <paper-tab schlussel='pdf'>PDF</paper-tab>
-                    <paper-tab schlussel='doc'>DOC</paper-tab>
-                    <paper-tab schlussel='web'>WEB</paper-tab>
-                    <paper-tab schlussel='other'>OTHER</paper-tab>
+                    <paper-tab schlussel='pdf'> PDF <span class="round-banner">{{pdfAttNumber}}</span> </paper-tab>
+                    <paper-tab schlussel='doc'> DOC <span class="round-banner">{{docAttNumber}}</span> </paper-tab>
+                    <paper-tab schlussel='web'> WEB <span class="round-banner">{{webAttNumber}}</span> </paper-tab>
+                    <paper-tab schlussel='other'> OTHER <span class="round-banner">{{otherAttNumber}}</span> </paper-tab>
                 </paper-tabs> 
                 <neon-animated-pages selected='{{schluss}}' attr-for-selected='schlussel'>
                     <neon-animatable schlussel='pdf'>
                         <div class="attachment-page">
-                            <template is="dom-repeat" items="[[lecture.attachments.pdf]]">
-                                <h5> [[item.description]] </h5>
-                                <a href="[[item.url]]"> Check out the Doc </a>
+                            <template rendered-item-count="{{pdfAttNumber}}" is="dom-repeat" items="[[lecture.attachments.pdf]]">
+                                <div class="attachment-div">
+                                    <h6 class="attachment-desc"> [[item.description]] </h6>
+                                    <iron-icon icon="gsb-icons:link"></iron-icon>
+                                    <a class="attachment-url" href="[[item.url]]"> [[item.url]] </a>
+                                </div>
                             </template>
                         </div>
                     </neon-animatable>
                     <neon-animatable schlussel='doc'>
                         <div class="attachment-page">
-                            <template is="dom-repeat" items="[[lecture.attachments.doc]]">
-                                <h5> [[item.description]] </h5>
-                                <a href="[[item.url]]"> Check out the Doc </a>
+                            <template rendered-item-count="{{docAttNumber}}" is="dom-repeat" items="[[lecture.attachments.doc]]">
+                                <div class="attachment-div">
+                                    <h6 class="attachment-desc"> [[item.description]] </h6>
+                                    <iron-icon icon="gsb-icons:link"></iron-icon>
+                                    <a class="attachment-url" href="[[item.url]]"> [[item.url]] </a>
+                                </div>
                             </template>
                         </div>
                     </neon-animatable>
                     <neon-animatable schlussel='web'>
                         <div class="attachment-page">
-                            <template is="dom-repeat" items="[[lecture.attachments.web]]">
-                                <h5> [[item.description]] </h5>
-                                <a href="[[item.url]]"> Check out the Doc </a>
+                            <template rendered-item-count="{{webAttNumber}}" is="dom-repeat" items="[[lecture.attachments.web]]">
+                                <div class="attachment-div">
+                                    <h6 class="attachment-desc"> [[item.description]] </h6>
+                                    <iron-icon icon="gsb-icons:link"></iron-icon>
+                                    <a class="attachment-url" href="[[item.url]]"> [[item.url]] </a>
+                                </div>
                             </template>
                         </div>
                     </neon-animatable>
                     <neon-animatable schlussel='other'>
                         <div class="attachment-page">
-                            <template is="dom-repeat" items="[[lecture.attachments.other]]">
-                                <h5> [[item.description]] </h5>
-                                <a href="[[item.url]]"> Check out the Doc </a>
+                            <template rendered-item-count="{{otherAttNumber}}" is="dom-repeat" items="[[lecture.attachments.other]]">
+                                <div class="attachment-div">
+                                    <h6 class="attachment-desc"> [[item.description]] </h6>
+                                    <iron-icon icon="gsb-icons:link"></iron-icon>
+                                    <a class="attachment-url" href="[[item.url]]"> [[item.url]] </a>
+                                </div>
                             </template>
                         </div>
                     </neon-animatable>
