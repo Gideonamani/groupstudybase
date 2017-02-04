@@ -4,6 +4,12 @@
   },
   "hosting": {
     "public": "build/bundled",
+    "ignore": [
+      "firebase.json",
+      "bower.json",
+      "bower_components/**",
+      "**/.*"
+    ],
     "rewrites": [
       {
         "source": "**",
