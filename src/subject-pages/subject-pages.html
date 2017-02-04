@@ -86,7 +86,7 @@
       is: 'subject-pages',
       observers: [
         '_lockScroll(isLoading)',
-        '_inactivateOthers(subjListActive, lectureListActive, lecNewActive)',
+        '_inactivateOthers(subjListActive, lectureListActive, lecNewActive, lecNoteActive)',
       ],
       _lockScroll: function(isLoading) {
         if (isLoading) {
@@ -95,14 +95,16 @@
           document.body.style.overflow = 'visible';
         }
       },
-       _inactivateOthers: function(subjListActive, lectureListActive, lecNewActive){
+       _inactivateOthers: function(subjListActive, lectureListActive, lecNewActive, lecNoteActive){
         if(subjListActive){
           this.$.lecList.active = false;
-          this.$.lecNew.active = false;     
+          this.$.lecNew.active = false;
+          this.$.lecNote.active = false;     
         }else if (lectureListActive) {
-          console.log("the lecture list is ACTIVE!");
+          // console.log("the lecture list is ACTIVE!");
           this.$.lecList.active = true;
           this.$.lecNew.active = false;
+          this.$.lecNote.active = false;
         }
        }          
     });
