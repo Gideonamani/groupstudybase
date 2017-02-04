@@ -37,7 +37,7 @@
 
     <iron-media-query query="(max-width: 643px)" query-matches="{{narrowLayout}}"></iron-media-query>
     <schedule-grid name="schedule" schedule="{{schedule}}" narrow-layout="{{narrowLayout}}"></schedule-grid>
-    <iron-ajax auto url="../reflow-grid/schedule.json" last-response="{{schedule}}"></iron-ajax>
+    <iron-ajax auto url="/src/reflow-grid/schedule.json" last-response="{{schedule}}"></iron-ajax>
 
   </template>
 
