@@ -1,0 +1,40 @@
+<link rel="import" href="../bower_components/polymer/polymer.html">
+<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="gsb-icons.html">
+
+<dom-module id="gsb-toolbar-icons">
+    <template>
+        <template is="dom-repeat" items="{{contextualButtons}}" as="button" id="buttonsRepeat">
+            <paper-icon-button contextual-action="{{button.action}}" icon="{{button.icon}}" on-tap="onContextualButtonTap"></paper-icon-button>
+        </template>
+    </template>
+
+    <script>
+    Polymer({
+        is: 'gsb-toolbar-icons',
+        properties: {
+            contextualButtons: {
+                type: Array,
+                value: function () {
+                    return [];
+                },
+                notify: true
+            }
+        },
+        ready: function(){
+            //set data just to show an icon
+            this.contextualButtons = [{ icon: 'gsb-icons:person-pin', action: 'new' }, { icon: 'gsb-icons:close', action: 'delete' }, { icon: 'gsb-icons:arrow-drop-up', action: 'update' }, { icon: 'gsb-icons:arrow-forward', action: 'takephoto' }, { icon: 'gsb-icons:search', action: 'search' }];
+        },
+        setData: function (newContextualButtons) {
+            //set data to the array (usage)
+            //var item = document.querySelector("#id-of-this-element")
+            //item.setData(someArrayOfIcons)
+            this.contextualButtons = newContextualButtons;
+        },
+        onContextualButtonTap: function (event) {
+            var item = this.$.buttonsRepeat.itemForElement(event.target);
+            this.fire('customize-listener', item.action);
+        }
+    });
+    </script>
+</dom-module>
