@@ -16,21 +16,18 @@
             iconList: {
                 type: Array,
                 readOnly: false
-            }            
+            },
+            toolbarActions: {
+                type: String,
+                notify: true
+            }         
         },
         onContextualButtonTap: function (event) {
+            this.toolbarActions = '';
             var item = this.$.buttonsRepeat.itemForElement(event.target);
-            this[item.action].call();
-            // this.fire('customize-listener', item.action);
-        },
-        new: function(){
-            console.log("Hakuna jipya!");
-        },
-        delete: function(){
-            console.log("!! Ndiyo tumeshaifuta.");
-        },
-        search: function(){
-            console.log("LETS START SEARCHINGGGGG.");
+            this.toolbarActions = item.action;
+            // this[item.action].call();
+            // this.fire('fire', item.action);
         }
     });
     </script>

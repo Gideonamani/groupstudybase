@@ -24,6 +24,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="gsb-login.html">
+<link rel="import" href="gsb-toolbar-icons.html">
 <link rel="import" href="gsb-icons.html">
 
 <dom-module id="gsb-app">
@@ -105,12 +106,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <iron-selector id="mainIS" hidden$="[[!user]]" selected="[[page]]" attr-for-selected="name" class="drawer-list" role="navigation" fallback-selection="home">
           <!--<a name="home" href="/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>-->
           <a name="home" href="/home/main" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
-          <a name="profile" href="/profile"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
-          <a name="subjects" href="/subjects/{{GrSem.group}}/{{GrSem.semester}}/list"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
-          <a name="timetable" href="/timetable/{{GrSem.group}}/{{GrSem.semester}}"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
-          <a name="deadlines" href="/deadlines/{{GrSem.group}}/{{GrSem.semester}}"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
-          <a name="notices" href="/notices/{{GrSem.group}}/{{GrSem.semester}}"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
-          <a name="info" href="/info"> <iron-icon icon="gsb-icons:info-outline"></iron-icon> Info </a>
+          <a name="profile" href="/profile" on-tap="cd"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
+          <a name="subjects" href="/subjects/{{GrSem.group}}/{{GrSem.semester}}/list" on-tap="cd"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
+          <a name="timetable" href="/timetable/{{GrSem.group}}/{{GrSem.semester}}" on-tap="cd"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
+          <a name="deadlines" href="/deadlines/{{GrSem.group}}/{{GrSem.semester}}" on-tap="cd"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
+          <a name="notices" href="/notices/{{GrSem.group}}/{{GrSem.semester}}" on-tap="cd"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
+          <a name="info" href="/info"> <iron-icon icon="gsb-icons:info-outline" on-tap="cd"></iron-icon> Info </a>
         </iron-selector>
       </app-drawer>
 
@@ -119,8 +120,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <app-header condenses reveals effects="waterfall">
           <app-toolbar>
-            <paper-icon-button icon="gsb-icons:menu" drawer-toggle></paper-icon-button>
+            <!--<paper-icon-button icon="gsb-icons:menu" drawer-toggle></paper-icon-button>-->
+            <gsb-toolbar-icons id="leftToolbarIcons" icon-list="{{toolbarOptions.leftIcons}}"
+                              toolbar-actions={{toolbarActions}}
+                              ></gsb-toolbar-icons>
+
             <div main-title>{{_computeTitle(page)}}</div>
+
+            <gsb-toolbar-icons id="rightToolbarIcons" icon-list="{{toolbarOptions.rightIcons}}"
+                               toolbar-actions={{toolbarActions}}
+                              ></gsb-toolbar-icons>
           </app-toolbar>
         </app-header>
 
@@ -131,7 +140,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             role="main">
           <gsb-home name="home"></gsb-home>
           <gsb-profile name="profile"></gsb-profile>
-          <gsb-subjects name="subjects"></gsb-subjects>
+          <gsb-subjects name="subjects" toolbar-options="{{toolbarOptions}}"></gsb-subjects>
           <gsb-timetable name="timetable"></gsb-timetable>
           <gsb-deadlines name="deadlines"></gsb-deadlines>
           <gsb-notices name="notices"></gsb-notices>
@@ -140,7 +149,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </iron-pages>
 
       </app-header-layout>
-    </app-drawer-layout>
+    </app-drawer-layout>   
+    </script>
   </template>
 
   <script>
@@ -157,13 +167,32 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           type: Object,
           observer: 'userReady'
         },
+        toolbarOptions: {
+          type: Object,
+          notify: true,
+          readOnly:false            
+        },
         GrSem: {
           type: Object
         }
       },
 
+      ready: function(){
+        this.toolbarOptions = {
+            test: "Let's keep testing this",
+            toolbarTitle: "DoORDie",
+            leftIcons: [
+              { icon: 'gsb-icons:menu', action: 'menu' }
+            ],
+            rightIcons : [{ icon: 'gsb-icons:person-pin', action: 'new' }]
+          } 
+        // this.toolbar = this.$$("#my-toolbar-icons");
+        // this.toolbar.setData([{ icon: 'gsb-icons:home', action: 'new' }]);
+      },
+
       observers: [
         '_routePageChanged(pageData.page)',
+        'performToolbarAction(toolbarActions)'
       ],
 
       _routePageChanged: function(page) {
@@ -205,10 +234,42 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         this.$.drawer.close();
       },
 
-      _computeTitle: function(page) {
+      performToolbarAction: function (toolbarAction) {
+        if(toolbarAction != ''){
+          // var toolbarFn = "tFn_"+toolbarAction;
+          // var holder = this;
+          ghgh = this;
+          // console.log("this are equal??", holder == that );
+          // holder["tFn_"+toolbarAction].call(that);
+          this["tFn_"+toolbarAction].call();
+          console.log("this was the selected action", toolbarAction);
+        }
+      },
+
+      tFn_new: function(){
+          console.log("Hakuna jipya!");
+      },
+      tFn_delete: function(){
+          console.log("!! Ndiyo tumeshaifuta.");
+      },
+      tFn_search: function(){
+          console.log("LETS START SEARCHINGGGGG.");
+      },
+      tFn_menu: function(){
+        // this.$.drawer.open();
+        console.log("Otkrivado la menyunoshka", ghgh);
+        ghgh.$.drawer.open();
+      },     
+
+
+      _computeTitle: function(page) { 
+          // After changing the toolbar title, change its Icons
+          this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:menu', action: 'menu' }]);
+          this.notifyPath('toolbarOptions.leftIcons'); 
+
           if (page == 'home') {
             document.title = 'Group Study Base';
-            return 'Home';
+            return 'Home';          
           } else if(page == 'profile'){
             document.title = 'My Profile';
             return 'My Profile';
