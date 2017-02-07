@@ -3,6 +3,7 @@
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../shared-styles.html">
 <link rel="import" href="../login-to-view.html">
+<link rel="import" href="../gsb-toolbar-icons.html">
 
 <dom-module id="subject-list">
   <template>
@@ -186,12 +187,39 @@
           value: false,
           reflectToAttribute: true
         },
+        toolbarOptions: {
+          type: Object,
+          notify: true,
+          readOnly:false
+        },
         loading: {
           type: Boolean,
           value: false,
           notify: true
         }
       },
+      observers: [
+        'changeToolbarIcon(active)'
+      ],      
+      changeToolbarIcon: function(active){
+        if(this.active){
+          this.set('toolbarOptions.rightIcons', [{ icon: 'gsb-icons:close', action: 'delete' }]);
+          this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:search', action: 'search' }]);
+          this.notifyPath('toolbarOptions.rightIcons');
+          this.notifyPath('toolbarOptions.leftIcons');
+        }
+      },
+      doneThis: function(){
+          this.toolbarOptions = {
+            test: "What is happening?",
+            toolbarTitle: "DoORDie",
+            leftIcons: [
+
+            ],
+            rightIcons : [{ icon: 'gsb-icons:close', action: 'delete' }]          
+          }
+          console.log("Yeaaah I've done this!");
+      }
     });
   </script>
 </dom-module>

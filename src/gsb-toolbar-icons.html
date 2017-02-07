@@ -1,74 +1,36 @@
 <link rel="import" href="../bower_components/polymer/polymer.html">
-<link rel="import" href="../bower_components/iron-localstorage/iron-localstorage.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="gsb-icons.html">
 
 <dom-module id="gsb-toolbar-icons">
     <template>
-        <template is="dom-repeat" items="{{alama.contextualButtons}}" as="button" id="buttonsRepeat">
-            <paper-icon-button contextual-action="{{button.action}}" icon="{{button.icon}}" on-tap="onContextualButtonTap"></paper-icon-button>
-        </template>
-        <dom-module id="toobar-localstrorage">
-        <iron-localstorage name="gsb-app-storage"
-            value="{{alama}}"
-            on-iron-localstorage-load-empty="initializeDefaultAlama"
-        ></iron-localstorage>
-        </dom-module>        
+         <template is="dom-repeat" items="{{iconList}}" as="button" id="buttonsRepeat">
+            <paper-icon-button contextual-action="[[button.action]]" icon="[[button.icon]]" on-tap="onContextualButtonTap"></paper-icon-button>
+        </template>  
     </template>
 
     <script>
     Polymer({
         is: 'gsb-toolbar-icons',
         properties: {
-            contextualButtons: {
+            iconList: {
                 type: Array,
-                value: function () {
-                    return [];
-                },
-                notify: true
-            },
-            alama: {
-                type: Object,
-                notify: true
+                readOnly: false
             }            
-        },
-        ready: function(){
-            //set data just to show an icon
-            this.contextualButtons = [{ icon: 'gsb-icons:person-pin', action: 'new' }, { icon: 'gsb-icons:close', action: 'delete' }, { icon: 'gsb-icons:arrow-drop-up', action: 'update' }, { icon: 'gsb-icons:arrow-forward', action: 'takephoto' }, { icon: 'gsb-icons:search', action: 'search' }];
-        },
-        initializeDefaultAlama: function() {
-            this.alama = {
-                name: "Mickey",
-                hasEars: true,
-                contextualButtons: [{ icon: 'gsb-icons:person-pin', action: 'new' }, { icon: 'gsb-icons:close', action: 'delete' }, { icon: 'gsb-icons:arrow-drop-up', action: 'update' }, { icon: 'gsb-icons:arrow-forward', action: 'takephoto' }, { icon: 'gsb-icons:search', action: 'search' }]
-            }
-        },
-        // use path set api to propagate changes to localstorage
-        makeModifications: function() {
-            this.set('alama.name', "Minions");
-            this.set('alama.hasEars', false);
-        },                
-        setData: function (newContextualButtons) {
-            //set data to the array (usage)
-            //var item = document.querySelector("#id-of-this-element")
-            //item.setData(someArrayOfIcons)
-            if(!this.alama) {
-                this.alama = {
-                    name: "Mickey",
-                    hasEars: true,
-                    contextualButtons: [{ icon: 'gsb-icons:person-pin', action: 'new' }, { icon: 'gsb-icons:close', action: 'delete' }, { icon: 'gsb-icons:arrow-drop-up', action: 'update' }, { icon: 'gsb-icons:arrow-forward', action: 'takephoto' }, { icon: 'gsb-icons:search', action: 'search' }]
-                }
-            }
-            this.set('alama.contextualButtons', newContextualButtons); 
         },
         onContextualButtonTap: function (event) {
             var item = this.$.buttonsRepeat.itemForElement(event.target);
-            console.log("The action for this button is:", item.action);
             this[item.action].call();
             // this.fire('customize-listener', item.action);
         },
         new: function(){
             console.log("Hakuna jipya!");
+        },
+        delete: function(){
+            console.log("!! Ndiyo tumeshaifuta.");
+        },
+        search: function(){
+            console.log("LETS START SEARCHINGGGGG.");
         }
     });
     </script>

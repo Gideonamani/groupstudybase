@@ -62,7 +62,7 @@
                 data="{{lecEditData}}"></app-route>                
                 
       <subject-list id="subjList" active={{subjListActive}}
-                loading="{{isLoading}}"></subject-list>
+                loading="{{isLoading}}" toolbar-options="{{toolbarOptions}}"></subject-list>
 
       <lecture-list id="lecList" active={{lectureListActive}}
                 loading="{{isLoading}}"></lecture-list>
@@ -84,6 +84,13 @@
   <script>
     Polymer({
       is: 'subject-pages',
+      properties: {
+        toolbarOptions: {
+          type: Object,
+          notify: true,
+          readOnly:false
+        }
+      },
       observers: [
         '_lockScroll(isLoading)',
         '_inactivateOthers(subjListActive, lectureListActive, lecNewActive, lecNoteActive)',

@@ -29,13 +29,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       <login-to-view></login-to-view>
     </template>
     <template is="dom-if" if="[[user]]">
-      <subject-pages></subject-pages>
+      <subject-pages toolbar-options="{{toolbarOptions}}"></subject-pages>
     </template>
   </template>
 
   <script>
     Polymer({
       is: 'gsb-subjects',
+      properties: {
+        toolbarOptions: {
+          type: Object,
+          notify: true,
+          readOnly:false
+        }
+      }
     });
   </script>
 </dom-module>
