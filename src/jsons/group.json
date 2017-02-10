@@ -1,0 +1,32 @@
+{
+    "name": "",
+    "alias": "",
+    "about": "",
+    "logo": "",
+    "cover_photo": "",
+    "location": "",
+    "address": {
+        "country": "",
+        "city": "",
+        "postal_code": "",
+        "street": ""
+    },
+    "members": {
+        "memUserID1": true,
+        "memUserID2": true,
+        "memUserID3": true,
+        "memUserID4": true,
+        "memUserID5": true,
+        "memUserID6": true,
+        "memUserID7": true
+    },
+    "semesters": {
+        "semPUSHKEY" : true,
+        "semPUSHKEY2" : true
+    },
+    "admins_all_members": true,
+    "admins": {
+        "userID": true,
+        "userID2": true
+    }
+}
