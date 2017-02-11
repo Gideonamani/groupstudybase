@@ -1,0 +1,32 @@
+{
+    "name": "",
+    "full_name": "",
+    "groups": "",
+    "contributions": {
+        "summary_edits": [
+            {
+                "lecnoteID":"",
+                "lines": "",
+                "date_last_contributed": ""
+            },
+            {
+                "lecnoteID":"",
+                "lines": "",
+                "date_last_contributed": ""
+            }
+        ],
+        "attachments" : [
+           {
+                "lecnoteID":"",
+                "type": "",
+                "url": ""
+            } 
+        ]
+    },
+    "bookmarks": [
+
+    ],
+    "liked": [],
+    "disliked": []
+
+}
