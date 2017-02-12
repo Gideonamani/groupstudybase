@@ -15,6 +15,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/app-route/app-route.html">
 <link rel="import" href="../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../bower_components/neon-animation/neon-animated-pages.html">
+<link rel="import" href="helper-components/todays-timetable.html">
 <link rel="import" href="group-pages.html">
 <link rel="import" href="shared-styles.html">
 
@@ -55,11 +56,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
     <neon-animated-pages selected='{{data.tabName}}' attr-for-selected='key'>
       <neon-animatable key='main'>
-        <div class="card">
-          <div class="circle">1</div>
-          <h1>Animatable One</h1>
-          <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-          <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
+        <div class="home-container">
+
+            <!--Today's Timetable Section-->
+            <todays-timetable></todays-timetable>
         </div>
       </neon-animatable>
       <neon-animatable key='groups'>

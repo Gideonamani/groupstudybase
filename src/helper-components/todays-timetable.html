@@ -1,0 +1,118 @@
+<link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/google-apis/google-js-api.html">
+
+<dom-module id="todays-timetable">
+	<template>
+		<style>
+			:host {
+				display: block;
+			}
+            .today-subjects{
+                border: turquoise solid 2px;
+                border-radius: 5px;
+                padding: 5px;         
+            }
+		</style>
+		
+        <google-js-api id="googleApi"></google-js-api>
+        <pre id="content"></pre>
+
+        <div class="today-subjects">
+            <template is="dom-repeat" items={{TodaySubjects}} 
+            as=item index-as=index>
+            <!-- filter="isHandler" sort="sortHandler" observe="itemField1 itemField2"> -->
+            <!-- {{item}} and {{index}} can be used in this binding scope -->
+                <h3>[[item.summary]]</h3>
+            </template> 
+        </div>     
+
+	</template>
+	<script>
+		Polymer({
+			is: 'todays-timetable',
+            properties: {
+                TodaySubjects: {
+                    type: Array,
+                    notify: true
+                }
+            },
+            ready: function(){
+                var that = this;
+                var googleApi = that.$.googleApi;
+                googleApi.addEventListener('js-api-load', function(e) {
+                    // console.log('API loaded', gapi);
+
+                    handleClientLoad();
+
+                    var API_KEY = "AIzaSyAXaWJgQw7TQdSQRQp2gh_hG90Lr5bp4Cc";
+
+                    // Array of API discovery doc URLs for APIs used by the quickstart
+                    var DISCOVERY_DOCS = ["https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest"];
+
+                    function handleClientLoad() {
+                        gapi.load('client', initClient);
+                    }
+
+                    /**
+                    *  Initializes the API client library and sets up sign-in state
+                    *  listeners.
+                    */
+                    function initClient() {
+                        gapi.client.init({
+                        discoveryDocs: DISCOVERY_DOCS,
+                        apiKey: API_KEY
+                        }).then(function () {
+                        listTodaysEvents();
+                        });
+                    }
+
+
+                    function appendPre(message) {
+                        var pre = that.$.content;
+                        var textContent = document.createTextNode(message + '\n');
+                        pre.appendChild(textContent);
+                    }
+
+                    /**
+                    * Print the summary and start datetime/date of the next ten events in
+                    * the authorized user's calendar. If no events are found an
+                    * appropriate message is printed.
+                    */
+                    function listTodaysEvents() {
+                        var date = new Date();
+                        var todaysDate = new Date(date.toISOString().split('T')[0]);
+                        var tomorrowsDate = new Date(todaysDate.valueOf() + 2*24*3600*1000);
+                        // var tomorrowsDate = new Date(todaysDate.valueOf() + 24*3600*1000);
+
+                        gapi.client.calendar.events.list({
+                        'calendarId': '83i9t0d9f2muoo2m460ege50fs@group.calendar.google.com',
+                        'timeMin': todaysDate.toISOString(),
+                        'timeMax': tomorrowsDate.toISOString(),
+                        'showDeleted': false,
+                        'singleEvents': true,
+                        'maxResults': 10,
+                        'orderBy': 'startTime'
+                        }).then(function(response) {
+                        var events = response.result.items;
+                        that.TodaySubjects = events;
+                        // appendPre('Upcoming events:');
+
+                        // if (events.length > 0) {
+                        //     for (i = 0; i < events.length; i++) {
+                        //     var event = events[i];
+                        //     var when = event.start.dateTime;
+                        //     if (!when) {
+                        //         when = event.start.date;
+                        //     }
+                        //     appendPre(event.summary + ' (' + when + ')')
+                        //     }
+                        // } else {
+                        //     appendPre('No upcoming events found.');
+                        // }
+                        });
+                    }                       
+                }); 
+            }
+		});
+	</script>
+</dom-module>
