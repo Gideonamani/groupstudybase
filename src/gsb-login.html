@@ -97,6 +97,7 @@
             }
       },
       login: function login(){
+        var fireyAuth = Polymer.dom(this.root).querySelector('#auth');
         FIREBASE_APIKEY = 'YOURFIREBASE_APIKEY';
         FIREBASE_AUTH_DOMAIN = 'YOURFIREBASE_AUTH_DOMAIN';
         FIREBASE_DATABASE_URL = 'YOURFIREBASE_DATABASE_URL';
@@ -116,7 +117,7 @@
             };
             auth0.getDelegationToken(options, function(err, result){
               if(!err){
-                return noIdea.signInWithCustomToken(result.id_token)
+                return fireyAuth.signInWithCustomToken(result.id_token)
                 .then(function(response) {
                   // optionally handle a successful login
                   userRef = firebase.database().ref("users").child(profile.user_id);
@@ -134,7 +135,7 @@
       },
       logout: function logout(){
         // localStorage.removeItem('profile');
-        return this.$.auth.signOut().then(function() {
+       return this.$.auth.signOut().then(function() {
           // console.log("Signout Successful");
         }, function(error) {
           console.log(error);
@@ -160,7 +161,7 @@
         return item.$key == "picture"
       },
       ready: function() {
-        noIdea = Polymer.dom(this.root).querySelector('#auth');
+        // noIdea = Polymer.dom(this.root).querySelector('#auth');
         // console.log(Polymer.dom(this.root).querySelector('#auth'));
       }
     });
