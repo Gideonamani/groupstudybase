@@ -41,6 +41,11 @@
         width: 96%;
         margin: 6px 0;
       }
+      paper-card {
+        --paper-card-header-image : {
+          height: 262px;
+        };      
+      }
       .group-title h1 {
         text-align: center;        
       }
@@ -52,6 +57,8 @@
         color: black;
       }
     </style>
+
+    <firebase-auth id="fireAuth" user={{user}} ></firebase-auth>
 
     <iron-media-query query="(min-width: 960px)" query-matches="{{largeScreen}}"></iron-media-query>
     <iron-media-query query="(min-width: 560px)" query-matches="{{mediumScreen}}"></iron-media-query>
@@ -111,6 +118,25 @@
           </div>
         </div>
       </paper-card>
+
+      <!--TODO: Make this paper card be filled with data from the database!!!!-->
+      <template is="dom-repeat" items="{{groupMetaArray}}">
+        <paper-card 
+          class$="{{_computedStyle(largeScreen, mediumScreen)}}"
+          image="[[item.logo]]">
+          <div class="card-content">
+            <div class="group-title">
+              <h1>[[item.name]]</h1>
+            </div>
+          </div>
+          <div class="card-actions">
+            <div class="justified">
+              <paper-button on-tap="activateCurrentSem">CURRENT SEMESTER</paper-button>
+              <paper-button><a href="/home/groups/[[item.name]]">GROUP DETAILS</a></paper-button>
+            </div>
+          </div>
+        </paper-card>
+      </template>
     </div>
 
   </template>
@@ -128,6 +154,35 @@
           type: Boolean,
           value: false,
           notify: true
+        },
+        user: {
+          type: Object,
+          notify: true,
+          observer: 'userReady'
+        },
+        groupMetaArray: {
+          type: Array,
+          notify: true,
+          value: []
+        }
+      },
+      userReady: function(){
+        if(this.user){
+          var that = this;
+          //Get the list of groups the user has
+          var userID = this.user.uid;
+          var userGroupsRef = firebase.database().ref("users_groups/"+userID+"/groups");
+          userGroupsRef.on('value', function(snap){
+            var userGroupsIDsArray = Object.keys(snap.val());
+
+            //For each group go fetch their short descriptions and render them on cards
+            userGroupsIDsArray.forEach(function(groupID){
+              var groupShortDescRef = firebase.database().ref("groups/short_desc/"+groupID);
+              groupShortDescRef.on('value', function(snap){
+                that.push("groupMetaArray", snap.val());
+              });
+            });
+          });
         }
       },
       _computedStyle: function(largeScreen, mediumScreen) {
