@@ -44,8 +44,23 @@
       paper-card {
         --paper-card-header-image : {
           height: 262px;
-        };      
+        };
       }
+
+      paper-card#addGroup {
+        background: #e4e4e4;
+        --paper-card-content: {
+           background: #e4e4e4
+        };        
+      }
+
+      paper-card#addGroup paper-button{
+        border: solid #a5a1a1 2.2px;
+        background-color: #15ca90;
+        width: 100%;
+        box-shadow: #7cbba6 2px 2px 1px;
+      }
+
       .group-title h1 {
         text-align: center;        
       }
@@ -137,6 +152,21 @@
           </div>
         </paper-card>
       </template>
+
+      <paper-card id="addGroup"
+        class$="{{_computedStyle(largeScreen, mediumScreen)}}"
+        image="/images/add-circle.svg">
+        <div class="card-content">
+          <div class="group-title">
+            <h1 style="font-style: italic;">New Group Name</h1>
+          </div>
+        </div>
+        <div class="card-actions">
+          <div class="justified">
+            <paper-button>Create A Group</paper-button>
+          </div>
+        </div>
+      </paper-card>
     </div>
 
   </template>
