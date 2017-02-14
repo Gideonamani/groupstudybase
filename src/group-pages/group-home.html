@@ -125,6 +125,13 @@
         line-height: 50px;        
       }
     </style>
+    
+    <app-location route="{{route}}"></app-location>
+    <app-route
+        route="{{route}}"
+        pattern="/home/groups/:grAlias"
+        data="{{urlGroupData}}">
+    </app-route>    
 
     <paper-toolbar class="tall">
       <a href="/home/groups">
@@ -134,14 +141,14 @@
       <paper-icon-button icon="gsb-icons:edit"></paper-icon-button>
       <paper-icon-button icon="gsb-icons:insert-photo"></paper-icon-button>
 
-
-      <h1 class="bottom title">The Group Name</h1>
+      <!--TODO Edit this-->
+      <h1 class="bottom title">[[DBGroupData.name]]</h1> 
     </paper-toolbar>
 
     <div class="container-card">
       <div class="info-bar">
-        <h3>About Group</h3>
-        <h4>Location, OfGroup </h4>
+        <h3>[[DBGroupData.about]]</h3>
+        <h4>[[DBGroupData.location]] </h4>
       </div>
 
       <div class="desc-bar">
@@ -252,11 +259,41 @@
           type: Boolean,
           value: false,
           notify: true
+        },
+        urlGroupData: {
+          type: Object,
+          observer: 'processAlias'
+        },
+        DBGroupData: {
+          type: Object
         }
       },
       toggle: function() {
         this.$.collapse.toggle();
-      }     
+      },
+      processAlias: function(urlGroupData){
+        if(this.urlGroupData.grAlias){
+          // Look up for the groupKey
+          var that = this;
+          console.log(this.urlGroupData.grAlias);
+          var groupAlias = this.urlGroupData.grAlias;
+          var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
+          groupAliasRef.once('value', function(snap){
+            // if the alias exists.. retrieve data from ID
+            var alias = snap.val();
+            if(alias.exists){
+              console.log("This Alias responds to this ID:", alias.ID);
+              var groupDBRef = firebase.database().ref("groups/full_details/"+alias.ID);
+              groupDBRef.once('value', function(snap){
+                console.log("Here is this group's DATA:", snap.val());;
+                that.DBGroupData = snap.val();
+              });
+            }else{
+            // TODO: if the alias doesn't exist show some UI to notify user  
+            }
+          });
+        }
+      }   
     });
   </script>
 
