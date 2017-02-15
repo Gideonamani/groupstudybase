@@ -1,0 +1,88 @@
+{
+    "groups": {
+        "5Bz": {
+            "ID": "groupID1",
+            "exists": true
+        },
+        "Riding24": {
+            "ID": "groupID2",
+            "exists": true
+        },
+        "245": {
+            "ID": "groupID3",
+            "exists": true
+        }
+    },
+    "by_group": {
+        "semesters": {
+            "SS17" : {
+                "ID": "",
+                "exists": true
+            }
+        },
+        "subjects": {
+            "English" : {
+                "ID": "",
+                "exists": true
+            }
+        },
+        "lecture_note": {
+            "En Lecture One" : {
+                "ID": "",
+                "exists": true
+            },
+            "En Lecture Two" : {
+                "ID": "",
+                "exists": true
+            }
+        }
+    },
+    "by_username": {
+        "semesters": {
+            "Winter17" : {
+                "ID": "",
+                "exists": true
+            }
+        },
+        "subjects": {
+            "English" : {
+                "ID": "",
+                "exists": true
+            }
+        },
+        "lecture_note": {
+            "En01" : {
+                "ID": "",
+                "exists": true
+            },
+            "En02" : {
+                "ID": "",
+                "exists": true
+            }
+        }
+    },
+    "global": {
+        "semesters": {
+            "S16" : {
+                "ID": "",
+                "exists": true
+            }
+        },
+        "subjects": {
+            "Eng01" : {
+                "ID": "",
+                "exists": true
+            }
+        },
+        "lecture_note": {
+            "EngS17-01" : {
+                "ID": "",
+                "exists": true
+            },
+            "EngS17-03" : {
+                "ID": "",
+                "exists": true
+            }
+        }        
+    }
+}
