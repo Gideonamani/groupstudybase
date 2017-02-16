@@ -17,6 +17,9 @@
       }
       paper-toolbar {
         background: #55b999;
+        /*background-image: url([[DBGroupData.cover_photo]]);*/
+        background-repeat: no-repeat;
+        background-size: cover;        
       }
       paper-toolbar a {
         color: white;
@@ -38,12 +41,34 @@
       .info-bar {
         padding: 10px 20px;
         border-bottom: solid 2px #4CAF50;
+        position: relative;
+        display: block;
+        height: 100px;
+      }
+      .info-bar .about-location {
+        display: block;
+        margin: 10px;
+        padding: 0 10px;
+        margin-top: 4%;
+        margin-left: 102px;        
+      }
+      .info-bar .avatar {
+        border-radius: 40%;
+        height: 100px;
+        width: 100px;
+        position: absolute;
+        display: inline-block;        
+      }
+      .info-bar .avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: 10%;        
       }
       .info-bar h3 { 
         font-family: Roboto, sans-serif;
         -moz-osx-font-smoothing: grayscale;
         -webkit-font-smoothing: antialiased;
-        font-size: 0.975rem;
+        font-size: 1.5rem;
         font-weight: 500;
         letter-spacing: 0.04em;
         line-height: 1.5rem;
@@ -133,7 +158,8 @@
         data="{{urlGroupData}}">
     </app-route>    
 
-    <paper-toolbar class="tall">
+    <paper-toolbar class="tall" 
+                   style="background-image: url([[DBGroupData.cover_photo]]);">
       <a href="/home/groups">
         <paper-icon-button icon="gsb-icons:arrow-back" title="Back to Groups"></paper-icon-button>
       </a>
@@ -147,14 +173,17 @@
 
     <div class="container-card">
       <div class="info-bar">
-        <h3>[[DBGroupData.about]]</h3>
-        <h4>[[DBGroupData.location]] </h4>
+        <div id="group_logo" class="avatar">
+          <img src="[[DBGroupData.logo]]" alt="Group cover photo">
+        </div>
+        <div class="about-location">
+          <h3>[[DBGroupData.about]]</h3>
+          <h4>[[DBGroupData.location]] </h4>          
+        </div>
       </div>
 
       <div class="desc-bar">
-        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Voluptas ipsam explicabo provident voluptatem 
-          sunt alias accusantium necessitatibus, 
-          voluptatum quia omnis laboriosam labore similique numquam optio qui, illum, mollitia dolores fuga. </p>
+        <p> [[DBGroupData.cover_thought]] </p>
       </div>
 
       <div class="main-sections">
@@ -167,7 +196,7 @@
               <button on-click="toggle">toggle collapse</button>
             </div>
             <div class="solid-row-collapse">
-              <iron-collapse id="collapse">
+              <iron-collapse class="collapse">
                 <div class="collapse-content">
                   <div>Content goes here...
                     <p>
@@ -185,7 +214,7 @@
               <!--<button on-click="toggle">toggle collapse</button>-->
             </div>
             <div class="solid-row-collapse">
-              <iron-collapse id="collapse">
+              <iron-collapse class="collapse">
                 <div class="collapse-content">
                   <div>Content goes here...
                     <p>
@@ -203,7 +232,7 @@
               <!--<button on-click="toggle">toggle collapse</button>-->
             </div>
             <div class="solid-row-collapse">
-              <iron-collapse id="collapse">
+              <iron-collapse class="collapse">
                 <div class="collapse-content">
                   <div>Content goes here...
                     <p>
@@ -268,8 +297,10 @@
           type: Object
         }
       },
-      toggle: function() {
-        this.$.collapse.toggle();
+      toggle: function(e) {
+        var target = e.target;
+        var ic = target.nextElementSibling.querySelector("iron-collapse");
+        ic.toggle();
       },
       processAlias: function(urlGroupData){
         if(this.urlGroupData.grAlias){
