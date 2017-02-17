@@ -2,6 +2,8 @@
 <link rel="import" href="../../bower_components/paper-toolbar/paper-toolbar.html">
 <link rel="import" href="../../bower_components/iron-collapse/iron-collapse.html">
 <link rel="import" href="../../bower_components/k-avatar/k-avatar.html">
+<link rel="import" href="../../bower_components/paper-toggle-button/paper-toggle-button.html">
+<link rel="import" href="../../bower_components/polymerfire/firebase-query.html">
 <link rel="import" href="../gsb-icons.html">
 
 <dom-module id="group-home">
@@ -121,7 +123,7 @@
       .main-sections section.content .solid-row {
         background: #00BCD4;
         padding: 5px;
-        height: 50px;
+        min-height: 50px;
         border-bottom: solid white 1px;
       }
       .main-sections section.content .solid-row-collapse {
@@ -130,6 +132,14 @@
       }
       .main-sections section.content .solid-row-collapse p {
         margin: 0;        
+      }
+      .flex-sb {
+        display: flex;
+        justify-content: space-between;        
+      }
+      .flex-sb div {
+        display: block;
+        position: relative;        
       }
       .collapse-content {
         color: black;
@@ -143,6 +153,7 @@
       }
       div.member-name {
         margin-left: 60px;
+        display: inline-block;
       }
       .members .solid-row div.member-name h5 {
         margin: 0;
@@ -171,6 +182,20 @@
       <h1 class="bottom title">[[DBGroupData.name]]</h1> 
     </paper-toolbar>
 
+    <firebase-query
+        id="groupSemsQuery"
+        disabled="true"
+        path=""
+        data="{{groupSems}}">
+    </firebase-query>
+
+    <!--<firebase-query
+        id="groupMemsQuery"
+        disabled="true"
+        path=""
+        data="{{groupMems}}">
+    </firebase-query>-->
+
     <div class="container-card">
       <div class="info-bar">
         <div id="group_logo" class="avatar">
@@ -186,14 +211,35 @@
         <p> [[DBGroupData.cover_thought]] </p>
       </div>
 
-      <div class="main-sections">
+      <div class="main-sections semesters">
         <section class="header">
           <h2>Semesters</h2>
         </section>
         <section class="content">
+          <template is="dom-repeat" items="{{groupSems}}">
+            <div class="row-items">
+              <div class="solid-row" on-tap="toggle">
+                <h3> [[item.name]] </h3>
+                <h5> [[item.duration]] </h5>
+              </div>
+              <div class="solid-row-collapse">
+                <iron-collapse class="collapse">
+                  <div class="collapse-content">
+                    <div>Content goes here...
+                      <p>
+                        Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+                        Assumenda repudiandae adipisci ad nesciunt officia doloribus, minus enim esse 
+                        reiciendis quo at impedit laudantium error, excepturi facere! Doloremque quae accusantium, excepturi.
+                      </p>
+                    </div>
+                  </div>
+                </iron-collapse>
+              </div>
+            </div>
+          </template>
           <div class="row-items">
             <div class="solid-row" on-tap="toggle">
-              <button on-click="toggle">toggle collapse</button>
+              <!--<button on-click="toggle">toggle collapse</button>-->
             </div>
             <div class="solid-row-collapse">
               <iron-collapse class="collapse">
@@ -226,26 +272,6 @@
                 </div>
               </iron-collapse>
             </div>
-          </div>
-          <div class="row-items">
-            <div class="solid-row" on-tap="toggle">
-              <!--<button on-click="toggle">toggle collapse</button>-->
-            </div>
-            <div class="solid-row-collapse">
-              <iron-collapse class="collapse">
-                <div class="collapse-content">
-                  <div>Content goes here...
-                    <p>
-                      Lorem ipsum dolor sit amet, consectetur adipisicing elit.
-                      Assumenda repudiandae adipisci ad nesciunt officia doloribus, minus enim esse 
-                      reiciendis quo at impedit laudantium error, excepturi facere! Doloremque quae accusantium, excepturi.
-                    </p>
-                  </div>
-                </div>
-              </iron-collapse>
-            </div>
-          </div>
-          <div class="solid-row">
           </div>
           <div class="solid-row">
           </div>
@@ -257,18 +283,18 @@
           <h2>Members</h2>
         </section>
         <section class="content">
-          <div class="solid-row">
-            <k-avatar data-name="Mabina Madogo" class="avatar"></k-avatar>
-            <div class="member-name">
-              <h5>Mabina Madogo</h5>
+          <template is="dom-repeat" items="{{groupMems}}">
+            <div class="solid-row flex-sb">
+              <div>
+                <k-avatar data-name="[[item.given_name]] [[item.family_name]]" class="avatar"></k-avatar>
+                <div class="member-name">
+                  <h5>[[item.given_name]] [[item.family_name]]</h5>
+                </div>
+              </div>
+              <div class="avatar" style="background-image: url([[item.avatar]]); position: relative;">
+              </div>
             </div>
-          </div>
-          <div class="solid-row">
-            <k-avatar data-name="Hujambo Man" class="avatar"></k-avatar>
-            <div class="member-name">
-              <h5>Hujambo Man</h5>
-            </div>
-          </div>
+          </template>
         </section>
       </div>
     <div>
@@ -295,10 +321,18 @@
         },
         DBGroupData: {
           type: Object
+        },
+        groupMems: {
+          type: Array,
+          value: []
         }
       },
       toggle: function(e) {
         var target = e.target;
+        //if target either h3 or h5 then the target will be its parent.
+        if(target.nodeName == "H3" || target.nodeName == "H5"){
+          target = target.parentElement
+        }
         var ic = target.nextElementSibling.querySelector("iron-collapse");
         ic.toggle();
       },
@@ -306,25 +340,53 @@
         if(this.urlGroupData.grAlias){
           // Look up for the groupKey
           var that = this;
-          console.log(this.urlGroupData.grAlias);
+          // console.log(this.urlGroupData.grAlias);
           var groupAlias = this.urlGroupData.grAlias;
           var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
           groupAliasRef.once('value', function(snap){
             // if the alias exists.. retrieve data from ID
             var alias = snap.val();
             if(alias.exists){
-              console.log("This Alias responds to this ID:", alias.ID);
+              that.showSemesters(alias.ID);
+              // console.log("This Alias responds to this ID:", alias.ID);
               var groupDBRef = firebase.database().ref("groups/full_details/"+alias.ID);
               groupDBRef.once('value', function(snap){
-                console.log("Here is this group's DATA:", snap.val());;
+                // console.log("Here is this group's DATA:", snap.val());;
                 that.DBGroupData = snap.val();
+                var groupMemIDs = snap.val().members
+                var groupMemIDsArr = Object.keys(groupMemIDs);
+
+                //TODO: REMOVE THE FOLLOWING ASSIGNMENT IF DOUBLE DATA BINDING IS SOLVED
+                that.groupMems = [];
+                groupMemIDsArr.forEach(function(memID){
+
+                  //TODO: REMOVE THE FOLLOWING IF STATEMENT
+                  if( !memID.startsWith("memUserID") ){
+                    var memRef = firebase.database().ref("users/"+memID);
+                    memRef.once('value', function(snap){
+                      var memData = {
+                        given_name : snap.val().given_name,
+                        family_name : snap.val().family_name,
+                        avatar : snap.val().picture
+                      };
+                      that.push('groupMems', memData );
+                    });
+                  }
+                });
               });
             }else{
-            // TODO: if the alias doesn't exist show some UI to notify user  
+            // TODO: if the alias doesn't exist show some UI to notify user 
             }
           });
         }
-      }   
+      },
+
+      showSemesters: function(groupID) {
+        var groupSemRefPath = "/test/sems"
+        // var groupSemRefPath = ["/groups", groupID, "sems_head_details"].join("/"),
+        this.$.groupSemsQuery.path = groupSemRefPath;
+        this.$.groupSemsQuery.disabled = false;
+      }
     });
   </script>
 
