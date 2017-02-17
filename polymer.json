@@ -3,11 +3,12 @@
   "shell": "src/gsb-app1.html",
   "fragments": [
     "src/gsb-home.html",
+    "src/gsb-feedback.html",
     "src/gsb-profile.html",
-    "src/gsb-subjects.html",
+    "src/gsb-courses.html",
+    "src/gsb-notice-board.html",
     "src/gsb-timetable.html",
     "src/gsb-deadlines.html",
-    "src/gsb-notices.html",
     "src/gsb-info.html",
     "src/gsb-view404.html"
   ],
