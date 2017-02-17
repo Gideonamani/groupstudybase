@@ -5,7 +5,7 @@
 <link rel="import" href="../login-to-view.html">
 <link rel="import" href="../gsb-toolbar-icons.html">
 
-<dom-module id="subject-list">
+<dom-module id="course-list">
   <template>
     <style include="shared-styles">
       :host {
@@ -147,13 +147,13 @@
           <h3 class="mdc-card__subtitle">Subhead</h3>
         </section>
         <section class="mdc-card__media demo-card__16-9-media">
-          <h1 class="mdc-card__maintitle">Subject Name</h1>
+          <h1 class="mdc-card__maintitle">Course Name</h1>
         </section>
         <section class="mdc-card__supporting-text">
           Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor.
         </section>
         <section class="mdc-card__actions">
-          <paper-button ><a href="/subjects/834/Sem%20W09/s/English/lecture_list">Go to Lectures</a></paper-button>
+          <paper-button ><a href="/courses/834/Sem%20W09/s/English/lecture_list">Go to Lectures</a></paper-button>
           <paper-button >Action 2</paper-button>
         </section>
       </div>
@@ -180,7 +180,7 @@
 
   <script>
     Polymer({
-      is: 'subject-list',
+      is: 'course-list',
       properties: {
         active: {
           type: Boolean,

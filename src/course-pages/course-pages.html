@@ -4,13 +4,13 @@
 <link rel="import" href="../../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="../../bower_components/polymerfire/firebase-auth.html">
 
-<link rel="import" href="subject-list.html">
+<link rel="import" href="course-list.html">
 <link rel="import" href="lecture-list.html">
 <link rel="import" href="lecture-note.html">
 <link rel="import" href="lecture-edit.html">
 <link rel="import" href="lecture-new.html">
 
-<dom-module id="subject-pages">
+<dom-module id="course-pages">
   <template>
     <style include="shared-styles">
       :host {
@@ -21,7 +21,7 @@
       <app-location route="{{route}}"></app-location>
 
       <app-route route="{{route}}"
-                pattern="/subjects"
+                pattern="/courses"
                 tail = "{{subjTail}}"></app-route>
       
       <app-route route="{{subjTail}}"
@@ -61,8 +61,8 @@
                 active="{{lecEditActive}}"
                 data="{{lecEditData}}"></app-route>                
                 
-      <subject-list id="subjList" active={{subjListActive}}
-                loading="{{isLoading}}" toolbar-options="{{toolbarOptions}}"></subject-list>
+      <course-list id="subjList" active={{subjListActive}}
+                loading="{{isLoading}}" toolbar-options="{{toolbarOptions}}"></course-list>
 
       <lecture-list id="lecList" active={{lectureListActive}}
                 loading="{{isLoading}}"></lecture-list>
@@ -83,7 +83,7 @@
 
   <script>
     Polymer({
-      is: 'subject-pages',
+      is: 'course-pages',
       properties: {
         toolbarOptions: {
           type: Object,

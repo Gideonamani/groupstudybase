@@ -21,6 +21,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/app-route/app-route.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/iron-selector/iron-selector.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="gsb-login.html">
@@ -86,6 +87,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
     <firebase-auth id="fireAuth" user={{user}} ></firebase-auth>
 
+    <iron-ajax auto url="/src/jsons/user-lastGrSem.json" last-response="{{GrSem}}"></iron-ajax>
+
     <app-location route="{{route}}"></app-location>
     <app-route
         route="{{route}}"
@@ -106,11 +109,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <iron-selector id="mainIS" hidden$="[[!user]]" selected="[[page]]" attr-for-selected="name" class="drawer-list" role="navigation" fallback-selection="home">
           <!--<a name="home" href="/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>-->
           <a name="home" href="/home/main" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
+          <a name="feedback" href="/feedback" on-tap="cd"> <iron-icon icon="gsb-icons:notifications"></iron-icon> Feedback </a>
           <a name="profile" href="/profile" on-tap="cd"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
-          <a name="subjects" href="/subjects/{{GrSem.group}}/{{GrSem.semester}}/list" on-tap="cd"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Subjects </a>
-          <a name="timetable" href="/timetable/{{GrSem.group}}/{{GrSem.semester}}" on-tap="cd"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
-          <a name="deadlines" href="/deadlines/{{GrSem.group}}/{{GrSem.semester}}" on-tap="cd"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
-          <a name="notices" href="/notices/{{GrSem.group}}/{{GrSem.semester}}" on-tap="cd"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notices </a>
+          <a name="courses" href="/courses/{{GrSem.groupName}}/{{GrSem.semesterName}}/list" on-tap="cd"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Courses </a>
+          <a name="notice-board" href="/notice-board/{{GrSem.groupName}}/{{GrSem.semesterName}}" on-tap="cd"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notice Board </a>
+          <a name="timetable" href="/timetable/{{GrSem.groupName}}/{{GrSem.semesterName}}" on-tap="cd"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
+          <a name="deadlines" href="/deadlines/{{GrSem.groupName}}/{{GrSem.semesterName}}" on-tap="cd"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
           <a name="info" href="/info"> <iron-icon icon="gsb-icons:info-outline" on-tap="cd"></iron-icon> Info </a>
         </iron-selector>
       </app-drawer>
@@ -139,11 +143,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             fallback-selection="view404"
             role="main">
           <gsb-home name="home"></gsb-home>
+          <gsb-feedback name="feedback"></gsb-feedback>
           <gsb-profile name="profile"></gsb-profile>
-          <gsb-subjects name="subjects" toolbar-options="{{toolbarOptions}}"></gsb-subjects>
+          <gsb-courses name="courses" toolbar-options="{{toolbarOptions}}"></gsb-courses>
+          <gsb-notice-board name="notice-board"></gsb-notice-board>
           <gsb-timetable name="timetable"></gsb-timetable>
           <gsb-deadlines name="deadlines"></gsb-deadlines>
-          <gsb-notices name="notices"></gsb-notices>
           <gsb-info name="info"></gsb-info>
           <gsb-view404 name="view404"></gsb-view404>
         </iron-pages>
@@ -216,13 +221,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       },
 
       userReady: function(){
-        //When we have a user get his last sem and group
-        var GrSemRef = firebase.database().ref("notes/GrSem");
-        that = this;
-        GrSemRef.on('value', function(snap){
-          that.changeGrSem(snap.val());
-          // console.log(snap.val());
-        });
+        if(this.user){
+          // //When we have a user get his last sem and group
+          // var userID = this.user.uid;
+          // var lastGrSemRef = firebase.database().ref("users_groups/"+userID+"/last_GrSem");
+          // that = this;
+          // lastGrSemRef.on('value', function(snap){
+          //   that.changeGrSem(snap.val());
+          //   // console.log(snap.val());
+          // });
+        }
       },
 
       changeGrSem: function(grsemVal) {
@@ -236,13 +244,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
       performToolbarAction: function (toolbarAction) {
         if(toolbarAction != ''){
-          // var toolbarFn = "tFn_"+toolbarAction;
-          // var holder = this;
           ghgh = this;
-          // console.log("this are equal??", holder == that );
-          // holder["tFn_"+toolbarAction].call(that);
           this["tFn_"+toolbarAction].call();
-          console.log("this was the selected action", toolbarAction);
+          // console.log("this was the selected action", toolbarAction);
         }
       },
 
@@ -273,9 +277,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           } else if(page == 'profile'){
             document.title = 'My Profile';
             return 'My Profile';
-          } else if(page == 'subjects'){
-            document.title = 'The Subjects';
-            return 'The Subjects';
+          } else if(page == 'courses'){
+            document.title = 'The Courses';
+            return 'The Courses';
           } else if(page == 'deadlines'){
             document.title = 'Deadlines';
             return 'Deadlines';

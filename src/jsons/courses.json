@@ -1,0 +1,62 @@
+{
+    "crsPushKey1": {
+        "name": "",
+        "description": "",
+        "teachers": [
+            {
+            "name": "",
+            "surname" : "",
+            "photo": "",
+            "title": "",
+            "role": "",
+            "office": ""
+            },
+            {
+            "name": "",
+            "surname" : "",
+            "photo": "",
+            "title": "",
+            "role": "",
+            "office": ""
+            }
+        ],
+        "auditoriums" :[
+            "",
+            ""
+        ],
+        "lectures": [
+            "lecturePostID1",
+            "lecturePostID2"
+        ]
+    },
+    "crsPushKey2": {
+        "name": "",
+        "description": "",
+        "teachers": [
+            {
+            "name": "",
+            "surname" : "",
+            "photo": "",
+            "title": "",
+            "role": "",
+            "office": ""
+            },
+            {
+            "name": "",
+            "surname" : "",
+            "photo": "",
+            "title": "",
+            "role": "",
+            "office": ""
+            }
+        ],
+        "auditoriums" :[
+            "",
+            ""
+        ],
+        "lectures": [
+            "lecturePostID1",
+            "lecturePostID2"
+        ]
+    }
+}

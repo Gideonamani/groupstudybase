@@ -5,7 +5,7 @@ This code may only be used under the BSD style license found at http://polymer.g
 The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
 The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
 Code distributed by Google as part of the polymer project is also
-subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+course to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
 -->
 
 <link rel="import" href="../bower_components/polymer/polymer.html">
@@ -13,9 +13,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="shared-styles.html">
 <link rel="import" href="login-to-view.html">
 
-<link rel="import" href="subject-pages/subject-pages.html">
+<link rel="import" href="course-pages/course-pages.html">
 
-<dom-module id="gsb-subjects">
+<dom-module id="gsb-courses">
   <template>
     <style include="shared-styles">
       :host {
@@ -29,13 +29,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       <login-to-view></login-to-view>
     </template>
     <template is="dom-if" if="[[user]]">
-      <subject-pages toolbar-options="{{toolbarOptions}}"></subject-pages>
+      <course-pages toolbar-options="{{toolbarOptions}}"></course-pages>
     </template>
   </template>
 
   <script>
     Polymer({
-      is: 'gsb-subjects',
+      is: 'gsb-courses',
       properties: {
         toolbarOptions: {
           type: Object,
