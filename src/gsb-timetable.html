@@ -18,14 +18,23 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     <style include="shared-styles">
       :host {
         display: block;
-
-        padding: 10px;
       }
-      iframe{
+      .card {
+        margin: 4px 4px;
+      }
+      .timetable-container {
+        display: block;
+        width: 100%;
+        max-width: 800px;
+        min-width: 300px;
         border-width: 0;
         margin: 0 auto;
-        width: 800px;
-        display: block;        
+        overflow-x: auto;        
+      }
+      iframe {
+        display: block; 
+        width: 100%;
+        min-width: 550px;      
       }
     </style>
 
@@ -38,7 +47,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       <div class="card">
         <h1>This weeks timetable</h1>
 
-        <iframe src="https://calendar.google.com/calendar/embed?showCalendars=0&amp;showTz=0&amp;mode=WEEK&amp;height=600&amp;wkst=1&amp;bgcolor=%23FFFFFF&amp;src=83i9t0d9f2muoo2m460ege50fs%40group.calendar.google.com&amp;color=%23B1365F&amp;src=en.russian%23holiday%40group.v.calendar.google.com&amp;color=%23125A12&amp;ctz=Europe%2FMoscow" style="border-width:0" width="800" height="600" frameborder="0" scrolling="no"></iframe>
+        <div class="timetable-container">
+          <iframe src="https://calendar.google.com/calendar/embed?showCalendars=0&amp;showTz=0&amp;mode=WEEK&amp;height=600&amp;wkst=1&amp;bgcolor=%23FFFFFF&amp;src=83i9t0d9f2muoo2m460ege50fs%40group.calendar.google.com&amp;color=%23B1365F&amp;src=en.russian%23holiday%40group.v.calendar.google.com&amp;color=%23125A12&amp;ctz=Europe%2FMoscow" style="border-width:0" width="800" height="600" frameborder="0" scrolling="no"></iframe>
+        </div>
       </div>
     </template>
   </template>
