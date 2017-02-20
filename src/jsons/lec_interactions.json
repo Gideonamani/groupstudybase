@@ -1,0 +1,45 @@
+{
+    "lecnoteID": {
+        "shared": 8,
+        "bookmarked": {
+            "userID1" : true,
+            "userID5" : true
+        },
+        "liked": {
+            "userID1" : true,
+            "userID4" : true,
+            "userID3" : true,
+            "userID6" : true,
+            "userID2" : true
+        },
+        "disliked": {
+            "userID1" : true,
+            "userID2" : true
+        },
+        "commentors": {
+            "userID1" : true,
+            "userID2" : true
+        },
+        "contributors": {
+            "summary_edits": {
+                "userID1" : {
+                    "status": true,
+                    "word_count": 4343,
+                    "date_last_contributed": "",
+                    "note_starter": true
+                },
+                "userID2" : {
+                    "status": true,
+                    "word_count": 656,
+                    "date_last_contributed": "",
+                    "note_starter": false
+                }
+            },
+            "attachments" : {
+                "userID2" : {
+                    "status": true
+                }
+            }
+        }
+    }
+}
