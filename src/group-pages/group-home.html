@@ -338,42 +338,16 @@
       },
       processAlias: function(urlGroupData){
         if(this.urlGroupData.grAlias){
-          // Look up for the groupKey
           var that = this;
-          // console.log(this.urlGroupData.grAlias);
+          // Look up for the groupKey
           var groupAlias = this.urlGroupData.grAlias;
           var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
           groupAliasRef.once('value', function(snap){
             // if the alias exists.. retrieve data from ID
-            var alias = snap.val();
-            if(alias.exists){
-              that.showSemesters(alias.ID);
-              // console.log("This Alias responds to this ID:", alias.ID);
-              var groupDBRef = firebase.database().ref("groups/full_details/"+alias.ID);
-              groupDBRef.once('value', function(snap){
-                // console.log("Here is this group's DATA:", snap.val());;
-                that.DBGroupData = snap.val();
-                var groupMemIDs = snap.val().members
-                var groupMemIDsArr = Object.keys(groupMemIDs);
-
-                //TODO: REMOVE THE FOLLOWING ASSIGNMENT IF DOUBLE DATA BINDING IS SOLVED
-                that.groupMems = [];
-                groupMemIDsArr.forEach(function(memID){
-
-                  //TODO: REMOVE THE FOLLOWING IF STATEMENT
-                  if( !memID.startsWith("memUserID") ){
-                    var memRef = firebase.database().ref("users/"+memID);
-                    memRef.once('value', function(snap){
-                      var memData = {
-                        given_name : snap.val().given_name,
-                        family_name : snap.val().family_name,
-                        avatar : snap.val().picture
-                      };
-                      that.push('groupMems', memData );
-                    });
-                  }
-                });
-              });
+            var gAlias = snap.val();
+            if(gAlias.exists){
+              that.showSemesters(gAlias.ID);
+              that.showMembers(gAlias.ID);
             }else{
             // TODO: if the alias doesn't exist show some UI to notify user 
             }
@@ -386,6 +360,35 @@
         // var groupSemRefPath = ["/groups", groupID, "sems_head_details"].join("/"),
         this.$.groupSemsQuery.path = groupSemRefPath;
         this.$.groupSemsQuery.disabled = false;
+      },
+
+      showMembers: function(groupID){
+        var that = this;
+        var groupDBRef = firebase.database().ref("groups/full_details/"+groupID);
+        groupDBRef.once('value', function(snap){
+          // console.log("Here is this group's DATA:", snap.val());;
+          that.DBGroupData = snap.val();
+          var groupMemIDs = snap.val().members
+          var groupMemIDsArr = Object.keys(groupMemIDs);
+
+          //TODO: REMOVE THE FOLLOWING ASSIGNMENT IF DOUBLE DATA BINDING IS SOLVED
+          that.groupMems = [];
+          groupMemIDsArr.forEach(function(memID){
+
+            //TODO: REMOVE THE FOLLOWING IF STATEMENT
+            if( !memID.startsWith("memUserID") ){
+              var memRef = firebase.database().ref("users/"+memID);
+              memRef.once('value', function(snap){
+                var memData = {
+                  given_name : snap.val().given_name,
+                  family_name : snap.val().family_name,
+                  avatar : snap.val().picture
+                };
+                that.push('groupMems', memData );
+              });
+            }
+          });
+        });        
       }
     });
   </script>
