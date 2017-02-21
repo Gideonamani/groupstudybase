@@ -1,6 +1,8 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
 <link rel="import" href="../../bower_components/paper-card/paper-card.html">
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../../bower_components/app-route/app-location.html">
+<link rel="import" href="../../bower_components/polymerfire/firebase-query.html">
 <link rel="import" href="../shared-styles.html">
 <link rel="import" href="../login-to-view.html">
 <link rel="import" href="../gsb-toolbar-icons.html">
@@ -138,6 +140,15 @@
       }
     </style>
 
+    <!--Check the url bar-->
+    <app-location id="currentLocation"></app-location>
+
+    <firebase-query
+        id="coursesHDQuery"
+        disabled="true"
+        path=""
+        data="{{coursesHeadDetails}}">
+    </firebase-query>
 
     <div class="element-container">
       <div class="mdc-card demo-card demo-card--with-avatar">
@@ -158,23 +169,26 @@
         </section>
       </div>
 
-      <div class="mdc-card demo-card demo-card--with-avatar">
-        <section class="mdc-card__primary">
-          <div class="demo-card__avatar"></div>
-          <h2 class="mdc-card__title">Teacher Name</h2>
-          <h3 class="mdc-card__subtitle">Room Number?</h3>
-        </section>
-        <section class="mdc-card__media demo-card__16-9-media">
-          <h1 class="mdc-card__maintitle">English Language</h1>
-        </section>
-        <section class="mdc-card__supporting-text">
-          Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor.
-        </section>
-        <section class="mdc-card__actions">
-          <paper-button >Action 1</paper-button>
-          <paper-button >Action 2</paper-button>
-        </section>
-      </div>
+      <template is="dom-repeat" items="{{coursesHeadDetails}}">
+        <div class="mdc-card demo-card demo-card--with-avatar">
+          <section class="mdc-card__primary">
+            <div class="demo-card__avatar"></div>
+            <h2 class="mdc-card__title">[[item.instructor_name]]</h2>
+            <h3 class="mdc-card__subtitle">[[item.auditorium]]</h3>
+          </section>
+          <section class="mdc-card__media demo-card__16-9-media">
+            <h1 class="mdc-card__maintitle">[[item.name]]</h1>
+          </section>
+          <section class="mdc-card__supporting-text">
+            <p> [[item.little_desc]] </p>
+          </section>
+          <section class="mdc-card__actions">
+            <paper-button >Action 1</paper-button>
+            <paper-button >Action 2</paper-button>
+          </section>
+        </div>
+      </template>
+    
     </div>
   </template>
 
@@ -209,6 +223,35 @@
           this.notifyPath('toolbarOptions.leftIcons');
         }
       },
+      // getGroupSemIDs: function(){
+      ready: function(){
+        var that = this;
+        // var locString = "/courses/834/Semester9/list";
+        var locString = this.$.currentLocation.route.path;
+
+        //Split the location string into parts
+        var locPartsArray = locString.split('/');
+        var groupAlias = locPartsArray[2];
+        var semName = locPartsArray[3];
+
+        // Get the group id from the DB using the alias
+        var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
+        groupAliasRef.once('value', function(snap){
+          var groupID = snap.val().ID;
+          if (groupID){
+            // Get the semester id from the page manager
+            var refArray = ["page_manager", groupID, "sem_names", semName, "id"];
+            var refString = refArray.join("/");
+            var semNameRef = firebase.database().ref(refString);
+            semNameRef.once('value', function(snap){
+              var semID = snap.val();
+              if (semID){
+                that.showCourseHeadDetails(semID);
+              }
+            });
+          }
+        });
+      },
       doneThis: function(){
           this.toolbarOptions = {
             test: "What is happening?",
@@ -219,6 +262,12 @@
             rightIcons : [{ icon: 'gsb-icons:close', action: 'delete' }]          
           }
           console.log("Yeaaah I've done this!");
+      },
+      showCourseHeadDetails: function(semID){
+        // activate firebase query component and get the data from the database;
+        var coursesHDPath = ["/semesters/courses_head_details", semID].join("/");
+        this.$.coursesHDQuery.path = coursesHDPath;
+        this.$.coursesHDQuery.disabled = false;
       }
     });
   </script>
