@@ -1,0 +1,39 @@
+<link rel="import" href="../../bower_components/polymer/polymer.html">
+
+<dom-module id="group-new">
+
+  <template>
+
+    <style>
+      :host {
+        display: none;
+      }
+      :host([active]) {
+        display: block;
+      }
+    </style>
+
+    <div>
+        <h1> Group New For the win!! </h1>
+    </div>
+  </template>
+
+  <script>
+    Polymer({
+      is: 'group-new',
+      properties: {
+        active: {
+          type: Boolean,
+          value: false,
+          reflectToAttribute: true
+        },
+        loading: {
+          type: Boolean,
+          value: false,
+          notify: true
+        },
+      }      
+    });
+  </script>
+
+</dom-module>
