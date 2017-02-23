@@ -1,7 +1,6 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animated-pages.html">
-<link rel="import" href="../../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../shared-styles.html">
 <link rel="import" href="../login-to-view.html">
 <link rel="import" href="lecture-note-element.html">
@@ -19,16 +18,17 @@
 		}
 	  </style>
 
-    <iron-ajax auto url="/src/course-pages/lecnote.json" last-response="{{lecnoteData}}"></iron-ajax>
+
+    <app-location id="currentLocation"></app-location>    
 
     <neon-animated-pages id="pageswitch" selected="{{page}}" attr-for-selected="funguo" fallback-selection="note"
             entry-animation="slide-from-right-animation"
             exit-animation="slide-left-animation">
       <neon-animatable funguo="note">
-        <lecture-note-element lecture="{{lecnoteData}}" switch="{{page}}"></lecture-note-element>
+        <lecture-note-element lecture="{{lecData}}" switch="{{page}}"></lecture-note-element>
       </neon-animatable>
       <neon-animatable funguo="edit">
-        <lecture-edit-element lecture="{{lecnoteData}}" switch="{{page}}"></lecture-edit-element>
+        <lecture-edit-element lecture="{{lecData}}" switch="{{page}}"></lecture-edit-element>
       </neon-animatable>
     </neon-animated-pages>
 
@@ -47,8 +47,54 @@
           type: Boolean,
           value: false,
           notify: true
+        },
+        lecData: {
+          type: Object,
+          value: null,
+          notify: true
         }
       },
+      ready: function(){
+        var that = this;
+        // var locString = "/courses/834/Semester9/s/English/l/foo";
+        var locString = this.$.currentLocation.route.path;
+
+        //Split the location string into parts
+        var locPartsArray = locString.split('/');
+        var groupAlias = locPartsArray[2];
+        var semName = locPartsArray[3];
+        var courseName = locPartsArray[5];
+        var lecName = locPartsArray[7];
+
+        // Get the group id from the DB using the alias
+        var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
+        groupAliasRef.once('value', function(snap){
+          var groupID = snap.val().ID;
+          if (groupID){
+            // Get the course id from the page manager
+            var refArray = ["page_manager", groupID, 
+                            "sem_names", semName,
+                            "course_names", courseName,
+                            "lec_names", lecName,
+                            "id"];
+            var refString = refArray.join("/");
+            var lecNameRef = firebase.database().ref(refString);
+            lecNameRef.once('value', function(snap){
+              var lecID = snap.val();
+              if (lecID){
+                that.displayLecture(lecID);
+              }
+            });
+          }
+        });
+      },
+      displayLecture: function(lecID){
+        var that = this;
+        lecRef = firebase.database().ref('lectures/full_details/'+lecID);
+        lecRef.on('value', function(snap){
+          that.lecData = snap.val();
+        });
+      }
     });
   </script>
 </dom-module>

@@ -1,10 +1,11 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
-<link rel="import" href="../../bower_components/iron-ajax/iron-ajax.html">
+<!--<link rel="import" href="../../bower_components/iron-ajax/iron-ajax.html">-->
 <link rel="import" href="../../bower_components/paper-toolbar/paper-toolbar.html">
-<!--<link rel="import" href="../../bower_components/font-roboto/roboto.html">-->
 <link rel="import" href="../../bower_components/iron-flex-layout/iron-flex-layout-classes.html">
 <link rel="import" href="../../bower_components/iron-media-query/iron-media-query.html">
-<link rel="import" href="../reflow-grid/schedule-grid.html">
+<link rel="import" href="../../bower_components/app-route/app-location.html">
+<link rel="import" href="../../bower_components/polymerfire/firebase-query.html">
+<link rel="import" href="../reflow-grid/lecture-list-grid.html">
 <link rel="import" href="../shared-styles.html">
 <link rel="import" href="../gsb-icons.html">
 <link rel="import" href="../login-to-view.html">
@@ -27,17 +28,24 @@
     </style>
 
     <paper-toolbar>
-      <a href="/courses/834/Sem%20W09/list">
+      <a href="/courses/834/Semester9/list">
         <paper-icon-button icon="gsb-icons:arrow-back" title="Back to Groups"></paper-icon-button>
       </a>
       <span class="title"></span>
       <paper-icon-button icon="gsb-icons:search" title="Search through the notes"></paper-icon-button>
     </paper-toolbar>
 
+    <app-location id="currentLocation"></app-location>
+
+    <firebase-query
+        id="lecturesHDQuery"
+        disabled="true"
+        path=""
+        data="{{lecturesHeadDetails}}">
+    </firebase-query>
 
     <iron-media-query query="(max-width: 643px)" query-matches="{{narrowLayout}}"></iron-media-query>
-    <schedule-grid name="schedule" schedule="{{schedule}}" narrow-layout="{{narrowLayout}}"></schedule-grid>
-    <iron-ajax auto url="/src/reflow-grid/schedule.json" last-response="{{schedule}}"></iron-ajax>
+    <lecture-list-grid name="schedule" list="{{lecturesHeadDetails}}" narrow-layout="{{narrowLayout}}"></lecture-list-grid>
 
   </template>
 
@@ -56,6 +64,41 @@
           notify: true
         }
       },
+      ready: function(){
+        var that = this;
+        // var locString = "/courses/834/Sem%20W09/s/English/lecture_list";
+        var locString = this.$.currentLocation.route.path;
+
+        //Split the location string into parts
+        var locPartsArray = locString.split('/');
+        var groupAlias = locPartsArray[2];
+        var semName = locPartsArray[3];
+        var courseName = locPartsArray[5];
+
+        // Get the group id from the DB using the alias
+        var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
+        groupAliasRef.once('value', function(snap){
+          var groupID = snap.val().ID;
+          if (groupID){
+            // Get the course id from the page manager
+            var refArray = ["page_manager", groupID, "sem_names", semName, "course_names", courseName, "id"];
+            var refString = refArray.join("/");
+            var courseNameRef = firebase.database().ref(refString);
+            courseNameRef.once('value', function(snap){
+              var courseID = snap.val();
+              if (courseID){
+                that.showLecturesHeadDetails(courseID);
+              }
+            });
+          }
+        });
+      },
+      showLecturesHeadDetails: function(courseID) {
+        // activate firebase query component and get the data from the database;
+        var lecturesHDPath = ["/courses/lectures_head_details", courseID].join("/");
+        this.$.lecturesHDQuery.path = lecturesHDPath;
+        this.$.lecturesHDQuery.disabled = false;
+      }    
     });
   </script>
 </dom-module>
