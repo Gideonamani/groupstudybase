@@ -162,12 +162,7 @@
       }
     </style>
     
-    <app-location route="{{route}}"></app-location>
-    <app-route
-        route="{{route}}"
-        pattern="/home/groups/:grAlias"
-        data="{{urlGroupData}}">
-    </app-route>    
+    <app-location id="currentLocation" route={{route}}></app-location>   
 
     <paper-toolbar class="tall" 
                    style="background-image: url([[DBGroupData.cover_photo]]);">
@@ -310,14 +305,13 @@
           value: false,
           reflectToAttribute: true
         },
+        route: {
+          observer: 'inspectRoute'
+        },
         loading: {
           type: Boolean,
           value: false,
           notify: true
-        },
-        urlGroupData: {
-          type: Object,
-          observer: 'processAlias'
         },
         DBGroupData: {
           type: Object
@@ -336,11 +330,26 @@
         var ic = target.nextElementSibling.querySelector("iron-collapse");
         ic.toggle();
       },
-      processAlias: function(urlGroupData){
-        if(this.urlGroupData.grAlias){
+      inspectRoute: function(route){
+        // var locString = "/home/groups/834";
+        var locString = this.$.currentLocation.route.path;
+
+        if( locString.startsWith("/home/groups/") ){
+          //Split the location string into parts
+          var locPartsArray = locString.split('/');
+          var groupAlias = locPartsArray[3];
+        }
+        if(
+          //exclude the new group and manage group
+          locString === "/home/groups/new/group" ||
+          locString.startsWith("/home/groups/manage/")
+        ){
+          groupAlias = null;
+        }
+
+        if(groupAlias){
           var that = this;
           // Look up for the groupKey
-          var groupAlias = this.urlGroupData.grAlias;
           var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
           groupAliasRef.once('value', function(snap){
             // if the alias exists.. retrieve data from ID
