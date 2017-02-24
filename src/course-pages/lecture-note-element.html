@@ -4,6 +4,7 @@
 <link rel="import" href="../../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animation.html">
+<link rel="import" href="../../bower_components/polymerfire/firebase-query.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animated-pages.html">
 <link rel="import" href="lecnote-styles.html">
 <link rel="import" href="../gsb-icons.html">
@@ -16,6 +17,13 @@
 		display: block;
 		}
     </style>
+
+    <firebase-query
+        id="commentsQuery"
+        disabled="true"
+        path=""
+        data="{{commentsThread}}">
+    </firebase-query>
 
     <div class="container lecture-note">
         <div class="lecture-container">
@@ -125,7 +133,9 @@
                             consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
                             cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
                             proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                            
                         </div>
+                        <div class="timestamp"><h6>2017-03-04</h6></div>
                     </div>
                     <div>
                         <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
@@ -133,12 +143,7 @@
                             <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
                             tempor incididunt ut labore et dolore magna aliqua. </p>
                         </div>
-                    </div>
-                    <div>
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
-                        <div>
-                            <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
-                        </div>
+                        <div class="timestamp"><h6>2017-03-04</h6></div>
                     </div>
                     <div>
                         <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
@@ -158,12 +163,28 @@
                             cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
                             proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
                         </div>
+                        <div class="timestamp"><h6>2017-03-04</h6></div>
                     </div>
+                        
+
+                    <template is="dom-repeat" items="{{commentsThread}}">
+                        <div>
+                            <img src="[[item.avatar]]" title="[[item.name]]">
+                            <div>
+                                <p> [[item.text]] </p>
+                            </div>
+                            <div class="timestamp"><h6> [[item.last_edit_time]] </h6></div>
+                        </div>
+                    </template>
+
+
                     <div>
                         <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
-                        <div>
-                            <textarea></textarea>
+                        <div style="padding-bottom: 25px; position: relative;">
+                            <textarea style="resize: vertical" id="comment-textarea"></textarea>
+                            <button class="gray" style="position: absolute; right: 0" on-tap="sendCmtToDB">SEND COMMENT</button>
                         </div>
+                        <div class="timestamp"><h6></h6></div>
                     </div>
                 </div>
             </div>
@@ -188,7 +209,8 @@
         },
         lecture: {
           type: Object,
-          notify: true
+          notify: true,
+          observer: 'fetchCommentThread'
         },
         switch: {
           type: String,
@@ -197,7 +219,23 @@
         }
       },
       switchToEdit: function(){
-          this.switch = "edit";
+        this.switch = "edit";
+      },
+      fetchCommentThread: function(){
+        if(this.lecture){
+            var commentThreadID = this.lecture.comments_id;
+            this.$.commentsQuery.path = "/comments/"+commentThreadID;
+            this.$.commentsQuery.disabled = false;
+        }
+      },
+      sendCmtToDB: function(){
+        var commentText = this.$$('#comment-textarea').value;
+        if(commentText.trim() != "" && this.lecture.comments_id){
+            // if the string is not empty 
+            // AND if we have the lecture comment thread id,
+            // then send it to DB
+            console.log("This is the comment text:", commentText, "\n", "And this is the commentThreadID:", this.lecture.comments_id);
+        }
       }
     });
   </script>
