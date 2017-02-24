@@ -92,7 +92,21 @@
         var that = this;
         lecRef = firebase.database().ref('lectures/full_details/'+lecID);
         lecRef.on('value', function(snap){
-          that.lecData = snap.val();
+          //if attachment array is null, initialize it;
+          var lecData = snap.val();
+          if(!lecData.attachments.doc){
+            lecData.attachments.doc = [];
+          }
+          if(!lecData.attachments.pdf){
+            lecData.attachments.pdf = [];
+          }
+          if(!lecData.attachments.web){
+            lecData.attachments.web = [];
+          }
+          if(!lecData.attachments.other){
+            lecData.attachments.other = [];
+          }
+          that.lecData = lecData;
         });
       }
     });
