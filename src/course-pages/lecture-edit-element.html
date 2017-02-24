@@ -14,6 +14,13 @@
       :host {
         display: block;
       }
+      div.save-lecture button.gray.save-lecture-button {
+        width: 100%;
+        margin: 4px 0;
+        padding: 8px 0;
+        background: turquoise;
+        color: #0c100c;   
+      }
     </style>
 
     <div class="container lecture-edit">
@@ -169,6 +176,10 @@
           </neon-animated-pages>
         </div>
 
+        <div class="save-lecture main-sec">
+          <button class="gray save-lecture-button" on-tap="saveLectureToDB"> SAVE LECTURE </button>
+        </div>
+
       </div>
     </div>
 
@@ -224,6 +235,16 @@
         var key = e.currentTarget.name;
         var path = ['lecture.attachments', key].join('.');
         this.splice(path, -1, 1);
+      },
+      saveLectureToDB: function(){
+        console.log("WHAAAAAAAT");
+        // TODO: Change the comments_id to lecture_id when you update DB structure.
+        var lectureData = this.lecture;
+        if(lectureData.comments_id){
+          var lectureID = lectureData.comments_id;
+          firebase.database().ref("/lectures/full_details/"+lectureID).set(lectureData);
+        }
+        this.switchToNote();
       }
     });
   </script>
