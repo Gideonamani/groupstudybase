@@ -112,6 +112,15 @@
         margin: 2px 4px;
         box-shadow: #afafaf -1px -1px 0.5px 0.5px;      
       }
+      button.gray:active {
+        box-shadow: #42A5F5 1px 1px 0.5px 0.5px;
+        border: #7986CB solid 2px;
+        background: #c3c3c3;
+      }
+      button.gray:focus, button.gray:hover  {
+        box-shadow: #d4d4d4 0px 0px 2px 2px;
+        text-shadow: #c3c3c3 1px 1px 1px;       
+      }
       .some-topic {
         display: flex;
         margin-left: 5px;
@@ -170,24 +179,33 @@
         text-decoration: none;
         padding: 0 4px;
       }
-      .lecture-comments div div{
-        display: flex;
-        justify-content: space-between;
+      .lecture-comments>div>div{
+          border-bottom: solid #E0E0E0 1px;
       }
-      .lecture-comments div div img {
-        max-width: 100%;
-        border-radius: 10%;
-        height: 60px;
-        width: 60px;
-        margin: 1em 0;
+      .lecture-comments>div>div img {
+          max-width: 100%;
+          border-radius: 10%;
+          height: 60px;
+          width: 60px;
+          margin: 1px 0; 
+          float: left;
       }
-      .lecture-comments div div div {
-        width: 90%;
+      .lecture-comments>div>div .timestamp {
+          clear: both;
+          width: 100%;
+          margin: 0;
+      }
+      .timestamp h6 {
+          margin: 0 2px;
+          text-align: right;
+      }
+      .lecture-comments>div>div>div {
         box-sizing: border-box;
-        margin: 0 10px;
+        margin: 10px 0;
+        margin-left: 80px;
       }
       .lecture-comments div div div textarea {
-        margin: 1em 0;
+        height: 60px;
       }           
     </style>
   </template>
