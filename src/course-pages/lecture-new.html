@@ -4,6 +4,7 @@
 <link rel="import" href="../../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animated-pages.html">
 <link rel="import" href="../login-to-view.html">
+<link rel="import" href="../gsb-footer.html">
 <link rel="import" href="../gsb-icons.html">
 <link rel="import" href="lecnote-styles.html">
 <link rel="import" href="summary-previewer.html">
@@ -16,7 +17,6 @@
       }
       :host([active]) {
         display: block;
-        padding: 10px;
       }
     </style>
 
@@ -37,7 +37,7 @@
                         <label for="lec-date">
                         <h5 class="label-text">Date of lecture</h5>
                         <input placeholder="dd-mm-yyyy"
-                            class="lecture-date" id="lec-date" value="{{lecture.date::input}}" type="date"/>
+                            class="lecture-date" id="lec-date" value="{{lecture.lec_date::input}}" type="date"/>
                         </label>
 					</div>
 				</div>
@@ -189,6 +189,8 @@
 			</div>
   	</div>
 
+    <gsb-footer></gsb-footer>
+
   </template>
 
   <script>
@@ -209,27 +211,34 @@
           type: Object,
           notify: true,
           value: {
-            "title":"",
+            "short_name": "",
             "main_heading": "",
             "instructor": "",
-            "date": "",
-            "posted_time": "",
+            "lec_date": "2017-01-12",
             "topics": [
-              ""
+                "Some short phrase describing a topic", 
+                "Place for topic number 2", 
+                "And this can be for another topic", 
+                "Yet another topic here"
             ],
-            "summary": {
-                // "format": "MD",
-                // "text": " dfgdfgdf dfgdfg    ",
-                // "markdown": "# I love pancake. \n ### And everyone knows that!!! \n ## Oyooo \n * super chill\n \n \n lorem ipsum"
-                "markdown": ""
-            },
+            "keywords": ["short", "another", "place", "number"],
+            "last_edit_time": "",
+            "summary": "",
             "attachments": {
                 "doc": [],
                 "pdf": [],
                 "web": [],
                 "other": []
-            }
-
+            },
+            "comments_id": "",
+            "interactions_id": "",
+            "contributions_id": "",
+            "lecture_id": "",
+            "group_id": "",
+            "sem_id": "",
+            "course_id": "",
+            "date_created": "",
+            "access_control": {}            
           }
         }
       },
