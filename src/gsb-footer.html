@@ -1,0 +1,36 @@
+<link rel="import" href="../bower_components/polymer/polymer.html">
+<link rel="import" href="shared-styles.html">
+
+<dom-module id="gsb-footer">
+  <template>
+    <style include="shared-styles">
+      :host {
+        display: block;
+      }
+      footer {
+        height: 50px;
+        line-height: 50px;
+        text-align: center;
+        background-color: white;
+        font-size: 14px;
+      }      
+      .footer-container {
+          background: darkslategray;
+          padding: 10px;
+      } 
+    </style>
+
+    <footer>
+      <div class="footer-container">
+        <div>12</div>
+        <h1>This is the footer</h1>
+      </div>
+    </footer>
+  </template>
+
+  <script>
+    Polymer({
+      is: 'gsb-footer',
+    });
+  </script>
+</dom-module>
