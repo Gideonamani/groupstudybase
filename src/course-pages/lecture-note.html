@@ -1,4 +1,5 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/app-layout/app-scrollpos-control/app-scrollpos-control.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animated-pages.html">
 <link rel="import" href="../shared-styles.html">
@@ -19,7 +20,9 @@
 	  </style>
 
 
-    <app-location id="currentLocation"></app-location>    
+    <app-location id="currentLocation"></app-location> 
+
+    <app-scrollpos-control selected="{{page}}"></app-scrollpos-control>  
 
     <neon-animated-pages id="pageswitch" selected="{{page}}" attr-for-selected="funguo" fallback-selection="note"
             entry-animation="slide-from-right-animation"
