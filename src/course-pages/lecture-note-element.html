@@ -242,14 +242,14 @@
         var commentText = commentTextarea.value;
         var commentThreadID = this.lecture.comments_id;
         if(commentText.trim() != "" && commentThreadID){
-            let nowDate = new Date().toISOString().split('T')[0];
+            var nowDate = new Date().toISOString().split('T')[0];
             var comment_data = {
                 "name": "User Name",
                 "avatar": "https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg",
                 "text": commentText,
                 "last_edit_time" : nowDate
             }
-            let commentsThreadRef = firebase.database().ref("/comments/"+commentThreadID);
+            var commentsThreadRef = firebase.database().ref("/comments/"+commentThreadID);
             commentsThreadRef.push(comment_data);
             commentTextarea.value = "";
             console.log("This is the comment data:", comment_data, "\n", "Has been sent to the commentThreadID:", this.lecture.comments_id);
