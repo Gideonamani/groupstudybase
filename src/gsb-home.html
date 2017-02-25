@@ -35,7 +35,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           font-variant: small-caps;
           font-weight: bold;
           line-height: 3.5em;
-      }      
+      }
+      .home-container {
+          min-height: 500px;        
+      }    
     </style>
 
     <!--TODO:
@@ -58,14 +61,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     <div>
       <neon-animated-pages selected='{{data.tabName}}' attr-for-selected='key'>
         <neon-animatable key='main'>
+
           <div class="home-container">
 
               <!--Today's Timetable Section-->
               <todays-timetable></todays-timetable>
-              <gsb-footer></gsb-footer>
     
           </div>
+          <gsb-footer></gsb-footer>
         </neon-animatable>
+
         <neon-animatable key='groups'>
 
           <group-pages route="{{route}}"></group-pages>
