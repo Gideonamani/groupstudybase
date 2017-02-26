@@ -56,7 +56,15 @@
           notify: true
         }
       },
-      ready: function(){
+      observers: [
+          'activateRequests(active)'
+      ],
+      activateRequests: function(active){
+        if(active){
+            this.confirmUrlPathData();
+        }
+      },
+      confirmUrlPathData: function(){
         var that = this;
         // var locString = "/courses/834/Semester9/s/English/l/foo";
         var locString = this.$.currentLocation.route.path;
@@ -94,8 +102,22 @@
         var that = this;
         lecRef = firebase.database().ref('lectures/full_details/'+lecID);
         lecRef.on('value', function(snap){
-          //if attachment array is null, initialize it;
+          //if array arrays are null, initialize them;
           var lecData = snap.val();
+          if(!lecData.topics){
+            lecData.topics = [];
+          }
+          if(!lecData.keywords){
+            lecData.topics = [];
+          }
+          if(!lecData.attachments){
+            lecData.attachments = {
+                "doc": [],
+                "pdf": [],
+                "web": [],
+                "other": []
+            };
+          }         
           if(!lecData.attachments.doc){
             lecData.attachments.doc = [];
           }
