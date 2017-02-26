@@ -72,7 +72,7 @@
                             <label for="lec-short-name">
                             <h5 class="label-text">Lecture Short Name (Alias) </h5>
                             <input required type="text" placeholder="Here goes the short-name"
-                                class="lecture-instructor" id="lec-short-name" value="{{lecture.short_name::input}}"></textarea>
+                                class="lecture-instructor" id="lec-short-name" value="{{lecture.short_name::input}}"></input>
                             </label>
                             <label for="lec-inst">
                             <h5 class="label-text">Lecture Instructor</h5>
@@ -390,7 +390,7 @@
             var thisLecInCourseLecHeadDetailsRef = DBRoot.child('courses/lecs_head_details/'+pushKey);
             thisLecInCourseLecHeadDetailsRef.set(lectureHeadDetails);
 
-            var refArray = [
+            var pageManagerRefArray = [
                 "page_manager",
                 this.pageMetaData.groupID,
                 "sem_names",
@@ -401,7 +401,7 @@
                 lectureData.short_name
             ];
 
-            var thisLecInPageManagerLecNamesRef = DBRoot.child(refArray.join('/')); //the url name of lecture
+            var thisLecInPageManagerLecNamesRef = DBRoot.child(pageManagerRefArray.join('/')); //the url name of lecture
             thisLecInPageManagerLecNamesRef.set({
                 id: pushKey,
                 exists: true
