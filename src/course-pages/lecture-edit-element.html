@@ -28,6 +28,7 @@
         <div class="lecture-head main-sec">
           <div>
             <textarea class="main-heading" value="{{lecture.main_heading::input}}"></textarea>
+            <input class="lecture-instructor" value="{{lecture.short_name::input}}" type="text" required></input>
             <input class="lecture-instructor" value="{{lecture.instructor::input}}" type="text" />
             <input class="lecture-date" value="{{lecture.lec_date::input}}" type="date" />
           </div>
@@ -199,6 +200,10 @@
         loading: {
           type: Boolean,
           value: false,
+          notify: true
+        },
+        pageMetaData: {
+          type: Object,
           notify: true
         },
         lecture: {

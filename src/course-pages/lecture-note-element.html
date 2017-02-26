@@ -210,6 +210,10 @@
           value: false,
           notify: true
         },
+        pageMetaData: {
+          type: Object,
+          notify: true
+        },
         lecture: {
           type: Object,
           notify: true,
@@ -255,7 +259,7 @@
             var commentsThreadRef = firebase.database().ref("/comments/"+commentThreadID);
             commentsThreadRef.push(comment_data);
             commentTextarea.value = "";
-            console.log("This is the comment data:", comment_data, "\n", "Has been sent to the commentThreadID:", this.lecture.comments_id);
+            // console.log("This is the comment data:", comment_data, "\n", "Has been sent to the commentThreadID:", this.lecture.comments_id);
         }
       }
     });

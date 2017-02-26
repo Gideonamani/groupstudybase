@@ -27,10 +27,10 @@
             entry-animation="slide-from-right-animation"
             exit-animation="slide-left-animation">
       <neon-animatable funguo="note">
-        <lecture-note-element lecture="{{lecData}}" switch="{{page}}"></lecture-note-element>
+        <lecture-note-element page-meta-data="{{pageMetaData}}" lecture="{{lecData}}" switch="{{page}}"></lecture-note-element>
       </neon-animatable>
       <neon-animatable funguo="edit">
-        <lecture-edit-element lecture="{{lecData}}" switch="{{page}}"></lecture-edit-element>
+        <lecture-edit-element page-meta-data="{{pageMetaData}}" lecture="{{lecData}}" switch="{{page}}"></lecture-edit-element>
       </neon-animatable>
     </neon-animated-pages>
 
@@ -54,6 +54,20 @@
           type: Object,
           value: null,
           notify: true
+        },
+        pageMetaData: {
+          type: Object,
+          value: {
+              groupAlias: null,
+              groupID: null,
+              semName: null,
+              semID: null,
+              courseName: null,
+              courseID: null,
+              lecName: null,
+              lecID: null
+          },
+          notify: true
         }
       },
       observers: [
@@ -76,11 +90,18 @@
         var courseName = locPartsArray[5];
         var lecName = locPartsArray[7];
 
+        //set data to the pageMetaData
+        this.pageMetaData.groupAlias = groupAlias;
+        this.pageMetaData.semName = semName;
+        this.pageMetaData.courseName = courseName;
+        this.pageMetaData.lecName = lecName;
+
         // Get the group id from the DB using the alias
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
         groupAliasRef.once('value', function(snap){
           var groupID = snap.val().ID;
           if (groupID){
+            that.pageMetaData.groupID = groupID;
             // Get the course id from the page manager
             var refArray = ["page_manager", groupID, 
                             "sem_names", semName,
