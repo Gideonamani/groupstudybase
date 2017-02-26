@@ -18,101 +18,122 @@
       :host([active]) {
         display: block;
       }
+      input + p.invalid-remarks {
+        display: none;
+      }
+      .form-feedback-ui input:required:invalid {
+        box-shadow: 2px 2px 12px rgba(200, 0, 0, 0.85);
+      }
+      .form-feedback-ui textarea:required:invalid {
+        box-shadow: 2px 2px 12px rgba(200, 0, 0, 0.85);
+      }
+      .form-feedback-ui input:required:invalid + p.invalid-remarks {
+        display: block;
+        margin-top: 12px;
+        padding-left: 4px;
+        font-size: 0.95rem;
+        color: #FF5722;
+      }
+      .form-feedback-ui input:required:valid:focus {
+        border: solid rgba(0, 200, 0, 0.85) 2px;
+        box-shadow: 2px 2px 10px rgba(0, 200, 0, 0.85);
+      }
+      .form-feedback-ui input:required:valid {
+        border: solid rgba(0, 200, 0, 0.85) 2px;
+      }      
+      div.save-lecture button.gray.save-lecture-button {
+        width: 100%;
+        margin: 4px 0;
+        padding: 8px 0;
+        background: turquoise;
+        color: #0c100c;   
+      }
+     .red-info {
+        background: red;
+        padding: 6px;
+        color: white;
+        font-size: 1.125rem;
+        text-align: center;
+      }
     </style>
+
+    <app-location id="currentLocation"></app-location>     
 
     <div class="container lecture-edit">
 			<div class="lecture-container">
-				<div class="lecture-head main-sec">
-					<div>
-                        <label for="lec-title">
-                        <h5 class="label-text">Lecture Titlte</h5>
-                        <textarea placeholder="Here goes the title"
-                            class="main-heading" id="lec-title" value="{{lecture.main_heading::input}}"></textarea>
-                        </label>
-                        <label for="lec-inst">
-                        <h5 class="label-text">Lecture Instructor</h5>
-                        <input placeholder="Professor/Teacher's name"
-                            class="lecture-instructor" id="lec-inst" value="{{lecture.instructor::input}}" type="text"/>
-                        </label>
-                        <label for="lec-date">
-                        <h5 class="label-text">Date of lecture</h5>
-                        <input placeholder="dd-mm-yyyy"
-                            class="lecture-date" id="lec-date" value="{{lecture.lec_date::input}}" type="date"/>
-                        </label>
-					</div>
-				</div>
-
-				<div class="lecture-notes-actions">
-					<div>Share</div>
-					<div>edit</div>
-					<div>report</div>
-				</div>
-				<div class="lecture-engagement">
-					<div class="star-container">
-						<div></div>
-					</div>
-					<div class="contributors">
-						<div></div>
-					</div>
-				</div>
-
-				<div class="lecture-keywords main-sec">
-					<h2>Topics/Keywords</h2>
-					<template is="dom-repeat" items="{{lecture.topics}}">
-						<div class="some-topic">
-                            <input placeholder="Topic Name" class="lecture-keyword" value="{{item::input}}" type="text"/>
-                            <paper-icon-button icon="gsb-icons:close" index="[[index]]" on-tap="removeTopic"></paper-icon-button>
-						</div>
-					</template>
-                    <div class="ar-buttons-div">
-                        <button class="gray" on-tap="addTopics">Add A Topic</button>
-                        <button class="gray" on-tap="removeTopics">Remove Last Topic</button>
+                <form id="newLectureForm" onsubmit="return false">
+                    <div class="lecture-head main-sec">
+                        <div>
+                            <label for="lec-title">
+                            <h5 class="label-text">Lecture Titlte</h5>
+                            <textarea required placeholder="Here goes the title"
+                                class="main-heading" id="lec-title" value="{{lecture.main_heading::input}}"></textarea>
+                            </label>
+                            <label for="lec-short-name">
+                            <h5 class="label-text">Lecture Short Name (Alias) </h5>
+                            <input required type="text" placeholder="Here goes the short-name"
+                                class="lecture-instructor" id="lec-short-name" value="{{lecture.short_name::input}}"></textarea>
+                            </label>
+                            <label for="lec-inst">
+                            <h5 class="label-text">Lecture Instructor</h5>
+                            <input required placeholder="Professor/Teacher's name"
+                                class="lecture-instructor" id="lec-inst" value="{{lecture.instructor::input}}" type="text"/>
+                            </label>
+                            <label for="lec-date">
+                            <h5 class="label-text">Date of lecture</h5>
+                            <input placeholder="dd-mm-yyyy"
+                                class="lecture-date" id="lec-date" value="{{lecture.lec_date::input}}" type="date"/>
+                            </label>
+                        </div>
                     </div>
-				</div>
 
-				<div class="lecture-summary main-sec">
-					<h2>Summary</h2>
-					<div class="summary-container">
-						<summary-previewer markdowntext="{{lecture.summary.markdown}}" ghcss="true"></summary-previewer>
-					</div>
-				</div>
+                    <div class="lecture-notes-actions">
+                        <div>Share</div>
+                        <div>edit</div>
+                        <div>report</div>
+                    </div>
+                    <div class="lecture-engagement">
+                        <div class="star-container">
+                            <div></div>
+                        </div>
+                        <div class="contributors">
+                            <div></div>
+                        </div>
+                    </div>
 
-                <div class="lecture-attachments main-sec">
-                    <h3>Attachments:</h3>
-                    <paper-tabs selected="{{schluss}}" attr-for-selected='schlussel' fallback-selection="pdf">
-                        <paper-tab schlussel='pdf'> PDF <span class="round-banner">{{pdfAttNumber}}</span> </paper-tab>
-                        <paper-tab schlussel='doc'> DOC <span class="round-banner">{{docAttNumber}}</span> </paper-tab>
-                        <paper-tab schlussel='web'> WEB <span class="round-banner">{{webAttNumber}}</span> </paper-tab>
-                        <paper-tab schlussel='other'> OTHER <span class="round-banner">{{otherAttNumber}}</span> </paper-tab>
-                    </paper-tabs>
-                    <neon-animated-pages selected='{{schluss}}' attr-for-selected='schlussel'>
-                        <neon-animatable schlussel='pdf'>
-                            <div class="attachment-page">
-                                <template rendered-item-count="{{pdfAttNumber}}" is="dom-repeat" items="{{lecture.attachments.pdf}}">
-                                <div class="attachment-div">
-                                    <label for="att-desc-input">
-                                    <h5 class="label-text"> Description of attachment </h5>
-                                    <input placeholder="What this document is about"
-                                        class="att-desc-input" id="att-desc-input" value="{{item.description::input}}" type="text"/>
-                                    </label>
-                                    <label for="att-desc-input">
-                                    <div class="url">
-                                        <h5 class="label-text url"> URL: </h5>
-                                        <input placeholder="https://www.example.com/some-url-to-a-document"
-                                            class="att-desc-input" id="att-desc-input" value="{{item.url::input}}" type="url"/>
-                                    </div>
-                                    </label>
-                                </div>
-                                </template>
-                                <div class="ar-buttons-div">
-                                    <button class="gray" name='pdf' on-tap="addAttachment">Add </button>
-                                    <button class="gray" name='pdf' on-tap="removeAttachment">Remove </button>
-                                </div>
+                    <div class="lecture-keywords main-sec">
+                        <h2>Topics/Keywords</h2>
+                        <template is="dom-repeat" items="{{lecture.topics}}">
+                            <div class="some-topic">
+                                <input placeholder="Topic Name" class="lecture-keyword" value="{{item::input}}" type="text"/>
+                                <paper-icon-button icon="gsb-icons:close" index="[[index]]" on-tap="removeTopic"></paper-icon-button>
                             </div>
-                            </neon-animatable>
-                            <neon-animatable schlussel='doc'>
+                        </template>
+                        <div class="ar-buttons-div">
+                            <button class="gray" on-tap="addTopics">Add A Topic</button>
+                            <button class="gray" on-tap="removeTopics">Remove Last Topic</button>
+                        </div>
+                    </div>
+
+                    <div class="lecture-summary main-sec">
+                        <h2>Summary</h2>
+                        <div class="summary-container">
+                            <summary-previewer markdowntext="{{lecture.summary}}" ghcss="true"></summary-previewer>
+                        </div>
+                    </div>
+
+                    <div class="lecture-attachments main-sec">
+                        <h3>Attachments:</h3>
+                        <paper-tabs selected="{{schluss}}" attr-for-selected='schlussel' fallback-selection="pdf">
+                            <paper-tab schlussel='pdf'> PDF <span class="round-banner">{{pdfAttNumber}}</span> </paper-tab>
+                            <paper-tab schlussel='doc'> DOC <span class="round-banner">{{docAttNumber}}</span> </paper-tab>
+                            <paper-tab schlussel='web'> WEB <span class="round-banner">{{webAttNumber}}</span> </paper-tab>
+                            <paper-tab schlussel='other'> OTHER <span class="round-banner">{{otherAttNumber}}</span> </paper-tab>
+                        </paper-tabs>
+                        <neon-animated-pages selected='{{schluss}}' attr-for-selected='schlussel'>
+                            <neon-animatable schlussel='pdf'>
                                 <div class="attachment-page">
-                                    <template rendered-item-count="{{docAttNumber}}" is="dom-repeat" items="{{lecture.attachments.doc}}">
+                                    <template rendered-item-count="{{pdfAttNumber}}" is="dom-repeat" items="{{lecture.attachments.pdf}}">
                                     <div class="attachment-div">
                                         <label for="att-desc-input">
                                         <h5 class="label-text"> Description of attachment </h5>
@@ -129,64 +150,95 @@
                                     </div>
                                     </template>
                                     <div class="ar-buttons-div">
-                                        <button class="gray" name='doc' on-tap="addAttachment">Add </button>
-                                        <button class="gray" name='doc' on-tap="removeAttachment">Remove </button>
+                                        <button class="gray" name='pdf' on-tap="addAttachment">Add </button>
+                                        <button class="gray" name='pdf' on-tap="removeAttachment">Remove </button>
+                                    </div>
+                                </div>
+                                </neon-animatable>
+                                <neon-animatable schlussel='doc'>
+                                    <div class="attachment-page">
+                                        <template rendered-item-count="{{docAttNumber}}" is="dom-repeat" items="{{lecture.attachments.doc}}">
+                                        <div class="attachment-div">
+                                            <label for="att-desc-input">
+                                            <h5 class="label-text"> Description of attachment </h5>
+                                            <input placeholder="What this document is about"
+                                                class="att-desc-input" id="att-desc-input" value="{{item.description::input}}" type="text"/>
+                                            </label>
+                                            <label for="att-desc-input">
+                                            <div class="url">
+                                                <h5 class="label-text url"> URL: </h5>
+                                                <input placeholder="https://www.example.com/some-url-to-a-document"
+                                                    class="att-desc-input" id="att-desc-input" value="{{item.url::input}}" type="url"/>
+                                            </div>
+                                            </label>
+                                        </div>
+                                        </template>
+                                        <div class="ar-buttons-div">
+                                            <button class="gray" name='doc' on-tap="addAttachment">Add </button>
+                                            <button class="gray" name='doc' on-tap="removeAttachment">Remove </button>
+                                        </div>
+                                    </div>
+                                </neon-animatable>
+                                <neon-animatable schlussel='web'>
+                                <div class="attachment-page">
+                                    <template rendered-item-count="{{webAttNumber}}" is="dom-repeat" items="{{lecture.attachments.web}}">
+                                    <div class="attachment-div">
+                                        <label for="att-desc-input">
+                                        <h5 class="label-text"> Description of attachment </h5>
+                                        <input placeholder="What this document is about"
+                                            class="att-desc-input" id="att-desc-input" value="{{item.description::input}}" type="text"/>
+                                        </label>
+                                        <label for="att-desc-input">
+                                        <div class="url">
+                                            <h5 class="label-text url"> URL: </h5>
+                                            <input placeholder="https://www.example.com/some-url-to-a-document"
+                                                class="att-desc-input" id="att-desc-input" value="{{item.url::input}}" type="url"/>
+                                        </div>
+                                        </label>
+                                    </div>
+                                    </template>
+                                    <div class="ar-buttons-div">
+                                        <button class="gray" name='web' on-tap="addAttachment">Add </button>
+                                        <button class="gray" name='web' on-tap="removeAttachment">Remove </button>
                                     </div>
                                 </div>
                             </neon-animatable>
-                            <neon-animatable schlussel='web'>
-                            <div class="attachment-page">
-                                <template rendered-item-count="{{webAttNumber}}" is="dom-repeat" items="{{lecture.attachments.web}}">
-                                <div class="attachment-div">
-                                    <label for="att-desc-input">
-                                    <h5 class="label-text"> Description of attachment </h5>
-                                    <input placeholder="What this document is about"
-                                        class="att-desc-input" id="att-desc-input" value="{{item.description::input}}" type="text"/>
-                                    </label>
-                                    <label for="att-desc-input">
-                                    <div class="url">
-                                        <h5 class="label-text url"> URL: </h5>
-                                        <input placeholder="https://www.example.com/some-url-to-a-document"
-                                            class="att-desc-input" id="att-desc-input" value="{{item.url::input}}" type="url"/>
+                            <neon-animatable schlussel='other'>
+                                <div class="attachment-page">
+                                    <template rendered-item-count="{{otherAttNumber}}" is="dom-repeat" items="{{lecture.attachments.other}}">
+                                    <div class="attachment-div">
+                                        <label for="att-desc-input">
+                                        <h5 class="label-text"> Description of attachment </h5>
+                                        <input placeholder="What this document is about"
+                                            class="att-desc-input" id="att-desc-input" value="{{item.description::input}}" type="text"/>
+                                        </label>
+                                        <label for="att-desc-input">
+                                        <div class="url">
+                                            <h5 class="label-text url"> URL: </h5>
+                                            <input placeholder="https://www.example.com/some-url-to-a-document"
+                                                class="att-desc-input" id="att-desc-input" value="{{item.url::input}}" type="url"/>
+                                        </div>
+                                        </label>
                                     </div>
-                                    </label>
-                                </div>
-                                </template>
-                                <div class="ar-buttons-div">
-                                    <button class="gray" name='web' on-tap="addAttachment">Add </button>
-                                    <button class="gray" name='web' on-tap="removeAttachment">Remove </button>
-                                </div>
-                            </div>
-                        </neon-animatable>
-                        <neon-animatable schlussel='other'>
-                            <div class="attachment-page">
-                                <template rendered-item-count="{{otherAttNumber}}" is="dom-repeat" items="{{lecture.attachments.other}}">
-                                <div class="attachment-div">
-                                    <label for="att-desc-input">
-                                    <h5 class="label-text"> Description of attachment </h5>
-                                    <input placeholder="What this document is about"
-                                        class="att-desc-input" id="att-desc-input" value="{{item.description::input}}" type="text"/>
-                                    </label>
-                                    <label for="att-desc-input">
-                                    <div class="url">
-                                        <h5 class="label-text url"> URL: </h5>
-                                        <input placeholder="https://www.example.com/some-url-to-a-document"
-                                            class="att-desc-input" id="att-desc-input" value="{{item.url::input}}" type="url"/>
+                                    </template>
+                                    <div class="ar-buttons-div">
+                                        <button class="gray" name='other' on-tap="addAttachment">Add </button>
+                                        <button class="gray" name='other' on-tap="removeAttachment">Remove </button>
                                     </div>
-                                    </label>
                                 </div>
-                                </template>
-                                <div class="ar-buttons-div">
-                                    <button class="gray" name='other' on-tap="addAttachment">Add </button>
-                                    <button class="gray" name='other' on-tap="removeAttachment">Remove </button>
-                                </div>
-                            </div>
-                        </neon-animatable>
-                    </neon-animated-pages>
-                </div>
+                            </neon-animatable>
+                        </neon-animated-pages>
+                    </div>
 
+                    <div class="save-lecture main-sec">
+                        <button hidden id="pushButton" class="gray save-lecture-button" on-tap="pushLectureToDB"> ADD LECTURE </button>
+                        <p hidden id="redInfo" class="red-info" >
+                            Sorry it looks like this subject doesn't exist!!!
+                        </p>
+                    </div>
     
-			</div>
+                </form>
+            </div>
   	</div>
 
     <gsb-footer></gsb-footer>
@@ -202,6 +254,19 @@
           value: false,
           reflectToAttribute: true
         },
+        pageMetaData: {
+            type: Object,
+            value: {
+                groupAlias: null,
+                groupID: null,
+                semName: null,
+                semID: null,
+                courseName: null,
+                courseID: null,
+                lecName: null,
+                lecID: null
+            }
+        },
         loading: {
           type: Boolean,
           value: false,
@@ -214,14 +279,9 @@
             "short_name": "",
             "main_heading": "",
             "instructor": "",
-            "lec_date": "2017-01-12",
-            "topics": [
-                "Some short phrase describing a topic", 
-                "Place for topic number 2", 
-                "And this can be for another topic", 
-                "Yet another topic here"
-            ],
-            "keywords": ["short", "another", "place", "number"],
+            "lec_date": "",
+            "topics": [],
+            "keywords": [],
             "last_edit_time": "",
             "summary": "",
             "attachments": {
@@ -235,13 +295,15 @@
             "contributions_id": "",
             "lecture_id": "",
             "group_id": "",
-            "sem_id": "",
             "course_id": "",
             "date_created": "",
             "access_control": {}            
           }
         }
       },
+      observers: [
+          'activatePage(active)'
+      ],
       addTopics: function(topic){
         var temp = new String();
         this.push('lecture.topics', temp);
@@ -251,7 +313,6 @@
       },
       removeTopic: function(e){
         var i = e.currentTarget.index;
-        console.log("This is the I:", i);
         this.splice("lecture.topics", i, 1);
       },
       addAttachment: function(e){
@@ -266,6 +327,142 @@
         var key = e.currentTarget.name;
         var path = ['lecture.attachments', key].join('.');
         this.splice(path, -1, 1);
+      },
+      activatePage: function(active){
+        if(active){
+            this.confirmUrlPathData();
+        }
+      },
+      updateUI: function(){
+        if( this.pageMetaData.courseID ){
+            this.$.pushButton.hidden = false;
+        }else{
+            this.$.redInfo.hidden = false;
+        }
+      },
+      pushLectureToDB: function(){
+        // TODO: 
+
+        // 0) Inform user of the validity of the data;
+        var form = this.$.newLectureForm;
+        form.classList.add("form-feedback-ui");             
+
+        // 1) get the id of the course
+        var courseID = this.pageMetaData.courseID;
+
+        if( this.$$("#newLectureForm:valid") && courseID ){
+            console.log("Yeap this course EXISTS", courseID);
+
+            // 2) send the data to the database
+            //      + First get a push key, then set data:
+            //          - to lecture full_details
+            //          - to lecture head_details
+            //          - to COURSE head_details
+            //          - to Page Manager
+            //          - to Alias (if any exists)
+            
+            var DBRoot = firebase.database().ref();
+            var pushKey = DBRoot.push().key;
+
+            var lectureData = this.lecture;
+            lectureData.lecture_id = pushKey;
+            lectureData.comments_id = pushKey;
+            lectureData.interactions_id = pushKey;
+            lectureData.group_id = this.pageMetaData.groupID;
+            lectureData.course_id = courseID;
+
+            var lectureHeadDetails = {
+                "short_name": lectureData.short_name,
+                "main_heading": lectureData.main_heading,
+                "instructor": lectureData.instructor,
+                "lec_date": lectureData.lec_date,
+                "topics": lectureData.topics,
+                "keywords": lectureData.keywords,
+                "last_edit_time": lectureData.last_edit_time,                
+            }
+
+            var thisLecInLecFullDetailsRef = DBRoot.child('lectures/full_details/'+pushKey);
+            thisLecInLecFullDetailsRef.set(lectureData);
+
+            var thisLecInLecHeadDetailsRef = DBRoot.child('lectures/head_details/'+pushKey);
+            thisLecInLecHeadDetailsRef.set(lectureHeadDetails);
+
+            var thisLecInCourseLecHeadDetailsRef = DBRoot.child('courses/lecs_head_details/'+pushKey);
+            thisLecInCourseLecHeadDetailsRef.set(lectureHeadDetails);
+
+            var refArray = [
+                "page_manager",
+                this.pageMetaData.groupID,
+                "sem_names",
+                this.pageMetaData.semName,
+                "course_names",
+                this.pageMetaData.courseName,
+                "lec_names",
+                lectureData.short_name
+            ];
+
+            var thisLecInPageManagerLecNamesRef = DBRoot.child(refArray.join('/')); //the url name of lecture
+            thisLecInPageManagerLecNamesRef.set({
+                id: pushKey,
+                exists: true
+            });
+
+
+
+            console.info("WOHOOOO!!! DATA SENT");
+
+
+            // var lectureData = this.lecture;
+            // if(lectureData.comments_id){
+            //     var lectureID = lectureData.comments_id;
+            //     firebase.database().ref("/lectures/full_details/"+lectureID).set(lectureData);
+            // }
+
+
+
+            // 3) Notify user that the lecture was successfully added
+
+            // 4) Show options for futher navigation
+        }
+      },
+      confirmUrlPathData: function(){
+        var that = this;
+        // var locString = "/courses/834/Semester9/s/English/new_lecture";
+        var locString = this.$.currentLocation.route.path;
+
+        //Split the location string into parts
+        var locPartsArray = locString.split('/');
+        var groupAlias = locPartsArray[2];
+        var semName = locPartsArray[3];
+        var courseName = locPartsArray[5];
+
+        //set data to the pageMetaData
+        this.pageMetaData.groupAlias = groupAlias;
+        this.pageMetaData.semName = semName;
+        this.pageMetaData.courseName = courseName;
+
+        // Get the group id from the DB using the alias
+        var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
+        groupAliasRef.once('value', function(snap){
+          var groupID = snap.val().ID;
+          if (groupID){
+            that.pageMetaData.groupID = groupID;
+            // Get the course id from the page manager
+            var refArray = ["page_manager", groupID, 
+                            "sem_names", semName,
+                            "course_names", courseName,
+                            "id"];
+            var refString = refArray.join("/");
+            var courseNameRef = firebase.database().ref(refString);
+            courseNameRef.once('value', function(snap){
+              var courseID = snap.val();
+              if (courseID){
+                   that.pageMetaData.courseID = courseID;
+              }
+              that.updateUI();
+            });
+          }
+        });
       }
     });
   </script>
