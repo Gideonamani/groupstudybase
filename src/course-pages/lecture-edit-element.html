@@ -1,5 +1,6 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
 <link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../../bower_components/paper-tags/paper-tags-input.html">
 <link rel="import" href="../../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animated-pages.html">
@@ -49,7 +50,7 @@
         </div>
 
         <div class="lecture-keywords main-sec">
-          <h2>Topics/Keywords</h2>
+          <h2>Topics &amp; Keywords</h2>
           <template is="dom-repeat" items="{{lecture.topics}}">
             <div class="some-topic">
               <input class="lecture-keyword" value="{{item::input}}" type="text" />
@@ -59,6 +60,10 @@
           <div class="ar-buttons-div">
             <button class="gray" on-tap="removeTopics">Remove Last Topic</button>
             <button class="gray" on-tap="addTopics">Add A Topic</button>
+          </div>
+
+          <div class="keywords">
+            <paper-tags-input label="Keywords entry" items="{{lecture.keywords}}"></paper-tags-input>
           </div>
         </div>
 

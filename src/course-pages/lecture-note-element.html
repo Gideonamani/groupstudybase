@@ -14,8 +14,8 @@
   <template>
     <style include="lecnote-styles">
 		:host {
-		display: block;
-		}
+		    display: block;
+		}   
     </style>
 
     <firebase-query
@@ -51,12 +51,21 @@
             </div>
 
             <div class="lecture-keywords main-sec">
-                <h2>Topics/Keywords</h2>
-                <template is="dom-repeat" items="[[lecture.topics]]">
-                    <div class="some-topic">
-                    <h4> [[item]] </h4>
-                    </div>
-                </template>
+                <h2>Topics &amp; Keywords</h2>
+                <div class="topics">
+                    <template is="dom-repeat" items="[[lecture.topics]]">
+                        <div class="some-topic">
+                            <h4> [[item]] </h4>
+                        </div>
+                    </template>
+                </div>
+                <div class="keywords">
+                    <template is="dom-repeat" items="[[lecture.keywords]]">
+                        <div class="some-keyword">
+                            <p> [[item]] </p>
+                        </div>
+                    </template>
+                </div>
             </div>
 
             <div class="lecture-summary main-sec">
