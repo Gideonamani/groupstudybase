@@ -13,6 +13,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="../bower_components/app-route/app-location.html">
 <link rel="import" href="../bower_components/app-route/app-route.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../bower_components/neon-animation/neon-animated-pages.html">
 <link rel="import" href="helper-components/todays-timetable.html">
@@ -37,8 +38,26 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           line-height: 3.5em;
       }
       .home-container {
-          min-height: 500px;        
-      }    
+          box-sizing: border-box;
+          min-width: 300px;
+          max-width: 900px;
+          margin: 10px auto;
+          border-radius: 5px;
+          box-shadow: #dedcdc 0px 0px 2px 1px;
+          padding: 2px 2px;
+          background: #fafafa;                 
+      }
+      div.notice-board-feed {
+        background: yellow;
+        color: red;
+        padding: 10px;
+      }
+      div.lecture-feed {
+        background: pink;
+        color: hotpink;
+        padding: 10px;
+        margin: 15px;
+      }  
     </style>
 
     <!--TODO:
@@ -52,6 +71,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     <app-route route="{{route}}" pattern="/home/:tabName" data="{{data}}">
     </app-route>
 
+    <iron-ajax
+        id="homefeedAJAX"
+        auto
+        url="/src/jsons/homefeed.json"
+        handle-as="json"
+        on-response="changeToArray"
+        ></iron-ajax>    
+
     <paper-tabs selected='{{data.tabName}}' attr-for-selected='key' fallback-selection="main">
       <paper-tab key='main'><a href="/home/main">Home where you belong!</a></paper-tab>
       <paper-tab key='groups'><a href="/home/groups">Your groups</a></paper-tab>
@@ -63,6 +90,26 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <neon-animatable key='main'>
 
           <div class="home-container">
+
+              <template is="dom-repeat" items="{{homefeed}}">
+                <template is="dom-if" if="{{item.type === lecture}}">
+                  <div class="lecture-feed">
+                    <h3> This is a lecture </h3>
+                    <p> [[item.data.description]] </p>
+                    <h4> [[item.data.lec_name]] </h4>
+                    <h5> [[item.data.lec_date]] </h5>
+                    <h6> [[item.data.creation_time]] </h6>
+                  </div>
+                </template >
+                <template is="dom-if" if="{{item.notice_board}}">
+                  <div class="notice-board-feed">
+                    <h3> This is a notice-board </h3>
+                    <h2> [[item.data.description]] </h2>
+                    <h5> [[item.data.notice_id]] </h5>
+                    <h6> [[item.data.creation_time]] </h6>
+                  </div>
+                </template >
+              </template>
 
               <!--Today's Timetable Section-->
               <todays-timetable></todays-timetable>
@@ -86,6 +133,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
   <script>
     Polymer({
       is: 'gsb-home',
+      properties: {
+        homefeed : {
+          type: Array,
+          value: [],
+          notify: true
+        }
+      },
+      ready: function(){
+        console.log("%cKaribu SANA!!!\n%cApp has deployed successfully and is ready for action\n%c #SoCool","font-size:1.5em;color:#4558c9;","color:#d61a7f;font-size:1em;","color:#56faaf;font-size:1.2em;");
+      },
+      changeToArray: function(data){
+        var response = this.$.homefeedAJAX.lastResponse;
+        this.homefeed = Object.values(response);
+      }
     });
   </script>
 </dom-module>
