@@ -40,10 +40,13 @@
           justify-content: flex-end;
           padding: 0;
           box-sizing: border-box;
-          background: #f4f4f4;
+          background: rgb(255, 255, 255);
+          /*background: #f4f4f4;*/
           border-radius: 4px;
       }
-
+      span.bold-title {
+          text-shadow: #8e8e8e 0px 0px 1px;
+      }
       .demo-card--with-avatar .mdc-card__primary {
           position: relative;
       }
@@ -55,8 +58,13 @@
       .demo-card--with-avatar .demo-card__avatar {
           position: absolute;
           background: #bdbdbd;
+          background-repeat: no-repeat;
+          background-size: cover;
           height: 2.5rem;
           width: 2.5rem;
+          border: solid #e0e0e0 1px;
+          box-shadow: #e4e4e4 0px 0px 0.4px 0.4px;
+          box-sizing: border-box;
           border-radius: 50%;
       }
 
@@ -91,7 +99,8 @@
       }
 
       .demo-card__16-9-media {
-          background-image: url(https://placehold.it/350x150/11FA6A/000000);
+          /*background-image: url(https://placehold.it/350x150/11FA6A/000000);*/
+          background: turquoise;
           background-size: cover;
           background-repeat: no-repeat;
           height: 12.313rem;
@@ -156,6 +165,11 @@
           <h2 class="mdc-card__title">Title</h2>
           <h3 class="mdc-card__subtitle">Subhead</h3>
         </section>
+        <section class="mdc-card__primary">
+          <div class="demo-card__avatar"></div>
+          <h2 class="mdc-card__title">Another Title</h2>
+          <h3 class="mdc-card__subtitle">Another Subhead</h3>
+        </section>
         <section class="mdc-card__media demo-card__16-9-media">
           <h1 class="mdc-card__maintitle">Course Name</h1>
         </section>
@@ -170,11 +184,19 @@
 
       <template is="dom-repeat" items="{{coursesHeadDetails}}">
         <div class="mdc-card demo-card demo-card--with-avatar">
-          <section class="mdc-card__primary">
-            <div class="demo-card__avatar"></div>
-            <h2 class="mdc-card__title">[[item.instructor_name]]</h2>
-            <h3 class="mdc-card__subtitle">[[item.auditorium]]</h3>
-          </section>
+
+
+          <template is="dom-repeat" items="[[item.instructors]]">
+            <section class="mdc-card__primary">
+              <div class="demo-card__avatar" style="background-image: url([[item.photo]]);"></div>
+              <h2 class="mdc-card__title"> <span class="bold-title"> [[item.title]] </span> [[item.name]]</h2>
+              <h3 class="mdc-card__subtitle"> Office: [[item.office]]</h3>
+              <h3 class="mdc-card__subtitle"> Role: [[item.role]] </h3>
+            </section>
+          </template>
+
+
+
           <section class="mdc-card__media demo-card__16-9-media">
             <h1 class="mdc-card__maintitle">[[item.name]]</h1>
           </section>
