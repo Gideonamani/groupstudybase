@@ -1,0 +1,70 @@
+{
+    "blahdfasdkjKEY1": {
+        "type": "lecture",
+        "data": {
+            "lec_name": "Lecture_12",
+            "description": "The difference between water and wat'er",
+            "lec_date": "2017-02-28",
+            "creation_time": "2017-02-28"
+        },
+        "lecture": true
+    },
+    "blahdfasdkjKEY2": {
+        "type": "lecture",
+        "data": {
+            "lec_name": "Session_Two",
+            "description": "Does it get colder or hotter at temperatures < -273K",
+            "lec_date": "2017-02-25",
+            "creation_time": "2017-02-27"
+        },
+        "lecture": true
+    },
+    "blahdfasdkjKEY3": {
+        "type": "lecture",
+        "data": {
+            "lec_name": "Intro",
+            "description": "Conditional templates",
+            "lec_date": "2017-02-22",
+            "creation_time": "2017-02-22"
+        },
+        "lecture": true
+    },
+    "blahdfasdkjKEY4": {
+        "type": "lecture",
+        "data": {
+            "lec_name": "Random_Class_1",
+            "description": "Elements can be conditionally stamped based on a boolean property",
+            "lec_date": "2017-02-11",
+            "creation_time": "2017-02-21"
+        },
+        "lecture": true
+    },
+    "blahdfasdkjKEY5": {
+        "type": "notice_board",
+        "data": {
+            "notice_id": "43",
+            "description": "Hockey Tournament starts NEXT MONTH. Get ready!!",
+            "creation_time": "2017-02-21"
+        },
+        "notice_board": true
+    },
+    "blahdfasdkjKEY6": {
+        "type": "lecture",
+        "data": {
+            "lec_name": "First_lecture",
+            "description": "With auto set to true, the element performs a request.",
+            "lec_date": "",
+            "creation_time": "2017-02-20"
+        },
+        "lecture": true
+    },
+    "blahdfasdkjKEY7": {
+        "type": "notice_board",
+        "data": {
+            "notice_id": "8574",
+            "description": "Tomorrow the first class has been CANCELED",
+            "creation_time": "2017-02-18"
+        },
+        "notice_board": true
+    }
+}
