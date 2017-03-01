@@ -277,6 +277,18 @@
           value: false,
           notify: true
         },
+        group: {
+          type: String
+        },
+        semester: {
+          type: String
+        },
+        course: {
+          type: String
+        },
+        lectureName: {
+          type: String
+        },
         lecture: {
           type: Object,
           notify: true,
@@ -432,14 +444,9 @@
       },
       confirmUrlPathData: function(){
         var that = this;
-        // var locString = "/courses/834/Semester9/s/English/new_lecture";
-        var locString = this.$.currentLocation.route.path;
-
-        //Split the location string into parts
-        var locPartsArray = locString.split('/');
-        var groupAlias = locPartsArray[2];
-        var semName = locPartsArray[3];
-        var courseName = locPartsArray[5];
+        var groupAlias = this.group;
+        var semName = this.semester;
+        var courseName = this.course;
 
         //set data to the pageMetaData
         this.pageMetaData.groupAlias = groupAlias;

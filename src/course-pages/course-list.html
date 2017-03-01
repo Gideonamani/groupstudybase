@@ -148,8 +148,6 @@
       }
     </style>
 
-    <!--Check the url bar-->
-    <app-location id="currentLocation"></app-location>
 
     <firebase-query
         id="coursesHDQuery"
@@ -234,7 +232,13 @@
           type: Boolean,
           value: false,
           notify: true
-        }
+        },
+        group: {
+          type: String
+        },
+        semester: {
+          type: String
+        },
       },
       observers: [
         'changeToolbarIcon(active)'
@@ -251,13 +255,8 @@
       // getGroupSemIDs: function(){
       confirmUrlPathData: function(){
         var that = this;
-        // var locString = "/courses/834/Semester9/list";
-        var locString = this.$.currentLocation.route.path;
-
-        //Split the location string into parts
-        var locPartsArray = locString.split('/');
-        var groupAlias = locPartsArray[2];
-        var semName = locPartsArray[3];
+        var groupAlias = this.group;
+        var semName = this.semester;
 
         // Get the group id from the DB using the alias
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);

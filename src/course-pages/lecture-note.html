@@ -19,8 +19,6 @@
 	  </style>
 
 
-    <app-location id="currentLocation"></app-location> 
-
     <app-scrollpos-control selected="{{page}}"></app-scrollpos-control>  
 
     <neon-animated-pages id="pageswitch" selected="{{page}}" attr-for-selected="funguo" fallback-selection="note"
@@ -49,6 +47,18 @@
           type: Boolean,
           value: false,
           notify: true
+        },
+        group: {
+          type: String
+        },
+        semester: {
+          type: String
+        },
+        course: {
+          type: String
+        },
+        lectureName: {
+          type: String
         },
         lecData: {
           type: Object,
@@ -80,15 +90,10 @@
       },
       confirmUrlPathData: function(){
         var that = this;
-        // var locString = "/courses/834/Semester9/s/English/l/foo";
-        var locString = this.$.currentLocation.route.path;
-
-        //Split the location string into parts
-        var locPartsArray = locString.split('/');
-        var groupAlias = locPartsArray[2];
-        var semName = locPartsArray[3];
-        var courseName = locPartsArray[5];
-        var lecName = locPartsArray[7];
+        var groupAlias = this.group;
+        var semName = this.semester;
+        var courseName = this.course;
+        var lecName = this.lectureName;
 
         //set data to the pageMetaData
         this.pageMetaData.groupAlias = groupAlias;

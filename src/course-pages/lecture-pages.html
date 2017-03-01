@@ -1,0 +1,118 @@
+<link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/app-route/app-location.html">
+<link rel="import" href="../../bower_components/app-route/app-route.html">
+<link rel="import" href="../../bower_components/paper-spinner/paper-spinner.html">
+
+<link rel="import" href="lecture-list.html">
+<link rel="import" href="lecture-note.html">
+<link rel="import" href="lecture-edit.html">
+<link rel="import" href="lecture-new.html">
+
+<dom-module id="lecture-pages">
+  <template>
+    <style include="shared-styles">
+      :host {
+        display: none;
+      }
+
+      :host([active]) {
+        display: block;
+      }      
+    </style> 
+     
+      <app-route route="{{courseNameTail}}"
+                pattern="/lecture_list"
+                active="{{lectureListActive}}"></app-route>
+
+      <app-route route="{{courseNameTail}}"
+                pattern="/new_lecture"
+                active="{{lecNewActive}}"></app-route>
+      
+      <app-route route="{{courseNameTail}}"
+                pattern="/l/:lecName"
+                active="{{lecNoteActive}}"
+                data="{{lecNameData}}"></app-route>
+
+      <app-route route="{{courseNameTail}}"
+                pattern="/edit_lecture/:lecture"
+                active="{{lecEditActive}}"
+                data="{{lecEditData}}"></app-route>
+
+
+
+      <lecture-list id="lecList" active="{{lectureListActive}}"
+                group="[[groupNameData.groupName]]"
+                semester="[[semNameData.semName]]"
+                course="[[courseNameData.courseName]]"
+                loading="{{isLoading}}"></lecture-list>
+
+      <lecture-note id="lecNote" active="{{lecNoteActive}}"
+                group="[[groupNameData.groupName]]"
+                semester="[[semNameData.semName]]"
+                course="[[courseNameData.courseName]]"
+                lecture-name="[[lecNameData.lecName]]"
+                loading="{{isLoading}}"></lecture-note>
+
+      <lecture-edit id="lecEdit" active="{{lecEditActive}}"
+                group="[[groupNameData.groupName]]"
+                semester="[[semNameData.semName]]"
+                course="[[courseNameData.courseName]]"
+                lecture-name="[[lecEditData.lecture]]"
+                loading="{{isLoading}}"></lecture-edit>               
+
+      <lecture-new id="lecNew" active="{{lecNewActive}}"
+                group="[[groupNameData.groupName]]"
+                semester="[[semNameData.semName]]"
+                course="[[courseNameData.courseName]]"
+                loading="{{isLoading}}"></lecture-new>
+
+      <div class="overlay" hidden$="[[!isLoading]]">
+        <paper-spinner active="[[isLoading]]"></paper-spinner>
+      </div>
+    </template>
+
+  <script>
+    Polymer({
+      is: 'lecture-pages',
+      properties: {
+        active: {
+          type: Boolean,
+          value: false,
+          reflectToAttribute: true
+        },
+        toolbarOptions: {
+          type: Object,
+          notify: true,
+          readOnly:false
+        },
+        courseNameTail: {
+          type: String
+        },
+        courseNameData: {
+          type: Object
+        },
+        groupNameData: {
+          type: Object
+        },
+        semNameData: {
+          type: Object
+        }
+      },
+      observers: [
+        '_updateScroll(route)',
+        '_lockScroll(isLoading)',
+      ],
+      _updateScroll: function() {
+        window.scroll(0, 0);
+      },  
+      _lockScroll: function(isLoading) {
+        if (isLoading) {
+          document.body.style.overflow = 'hidden';
+        } else {
+          document.body.style.overflow = 'visible';
+        }
+       },       
+    });
+  </script>
+
+</dom-module>      

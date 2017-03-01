@@ -28,7 +28,7 @@
     </style>
 
     <paper-toolbar>
-      <a href="/courses/834/Semester9/list">
+      <a href="/courses/834/Semester9/course_list">
         <paper-icon-button icon="gsb-icons:arrow-back" title="Back to Groups"></paper-icon-button>
       </a>
       <span class="title"></span>
@@ -65,34 +65,53 @@
           type: Boolean,
           value: false,
           notify: true
+        },
+        group: {
+          type: String
+        },
+        semester: {
+          type: String
+        },
+        course: {
+          type: String
+        },
+        lectureName: {
+          type: String
+        },
+      },
+      observers: [
+          'activateRequests(active)'
+      ],
+      activateRequests: function(active){
+        if(active){
+            this.confirmUrlPathData();
         }
       },
-      ready: function(){
+      confirmUrlPathData: function(){
         var that = this;
-        // var locString = "/courses/834/Sem%20W09/s/English/lecture_list";
-        var locString = this.$.currentLocation.route.path;
-
-        //Split the location string into parts
-        var locPartsArray = locString.split('/');
-        var groupAlias = locPartsArray[2];
-        var semName = locPartsArray[3];
-        var courseName = locPartsArray[5];
+        var groupAlias = this.group;
+        var semName = this.semester;
+        var courseName = this.course;
 
         // Get the group id from the DB using the alias
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
         groupAliasRef.once('value', function(snap){
-          var groupID = snap.val().ID;
-          if (groupID){
-            // Get the course id from the page manager
-            var refArray = ["page_manager", groupID, "sem_names", semName, "course_names", courseName, "id"];
-            var refString = refArray.join("/");
-            var courseNameRef = firebase.database().ref(refString);
-            courseNameRef.once('value', function(snap){
-              var courseID = snap.val();
-              if (courseID){
-                that.showLecturesHeadDetails(courseID);
-              }
-            });
+          // if our query yield some kind of data and if the data contains id key
+          var someGroupData = snap.val();
+          if(someGroupData){ 
+            var groupID = someGroupData.ID ;
+            if (groupID){
+              // Get the course id from the page manager
+              var refArray = ["page_manager", groupID, "sem_names", semName, "course_names", courseName, "id"];
+              var refString = refArray.join("/");
+              var courseNameRef = firebase.database().ref(refString);
+              courseNameRef.once('value', function(snap){
+                var courseID = snap.val();
+                if (courseID){
+                  that.showLecturesHeadDetails(courseID);
+                }
+              });
+            }
           }
         });
       },

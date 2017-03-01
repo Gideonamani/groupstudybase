@@ -5,10 +5,10 @@
 <link rel="import" href="../../bower_components/polymerfire/firebase-auth.html">
 
 <link rel="import" href="course-list.html">
-<link rel="import" href="lecture-list.html">
-<link rel="import" href="lecture-note.html">
-<link rel="import" href="lecture-edit.html">
-<link rel="import" href="lecture-new.html">
+<link rel="import" href="course-page.html">
+<link rel="import" href="course-edit.html">
+<link rel="import" href="course-new.html">
+<link rel="import" href="lecture-pages.html">
 
 <dom-module id="course-pages">
   <template>
@@ -22,9 +22,9 @@
 
       <app-route route="{{route}}"
                 pattern="/courses"
-                tail = "{{subjTail}}"></app-route>
+                tail = "{{courseTail}}"></app-route>
       
-      <app-route route="{{subjTail}}"
+      <app-route route="{{courseTail}}"
                 pattern="/:groupName"
                 data="{{grNameData}}"
                 tail = "{{grNameTail}}"></app-route>
@@ -35,46 +35,68 @@
                 tail = "{{semNameTail}}"></app-route>
 
       <app-route route="{{semNameTail}}"
-                pattern="/list"
-                active="{{subjListActive}}"></app-route>
+                pattern="/course_list"
+                active="{{courseListActive}}"></app-route>
+
+      <app-route route="{{semNameTail}}"
+                pattern="/new_course"
+                active="{{courseNewActive}}"></app-route>
       
       <app-route route="{{semNameTail}}"
-                pattern="/s/:subjName"
-                data="{{subjNameData}}"
-                tail="{{subjNameTail}}"></app-route>
-
-      <app-route route="{{subjNameTail}}"
-                pattern="/lecture_list"
-                active="{{lectureListActive}}"></app-route>
-
-      <app-route route="{{subjNameTail}}"
-                pattern="/new_note"
-                active="{{lecNewActive}}"></app-route>
+                pattern="/course_page/:courseName"
+                active="{{coursePageActive}}"
+                data="{{coursePageData}}"></app-route>
       
-      <app-route route="{{subjNameTail}}"
-                pattern="/l/:lectureNote"
-                active="{{lecNoteActive}}"
-                data="{{lecNoteData}}"></app-route>
+      <app-route route="{{semNameTail}}"
+                pattern="/edit_course/:course"
+                active="{{courseEditActive}}"
+                data="{{courseEditData}}"></app-route>
+      
+      <app-route route="{{semNameTail}}"
+                pattern="/c/:courseName"
+                active="{{lecturesActive}}"
+                data="{{courseNameData}}"
+                tail="{{courseNameTail}}"></app-route>
 
-      <app-route route="{{subjNameTail}}"
-                pattern="/edit/:lectureEdit"
-                active="{{lecEditActive}}"
-                data="{{lecEditData}}"></app-route>                
+
+      <!--<ul>
+        <li><a href="/courses/834/Semester9/course_list"> Course List </a></li>
+        <li><a href="/courses/834/Semester9/new_course"> Course New </a></li>
+        <li><a href="/courses/834/Semester9/course_page/Aviation%20English"> Course Page </a></li>
+        <li><a href="/courses/834/Semester9/edit_course/Aviation%20English"> Course Edit </a></li>
+        <li><a href="/courses/834/Semester9/c/Aviation%20English/lecture_list"> Lecture List </a></li>
+        <li><a href="/courses/834/Semester9/c/Aviation%20English/new_lecture"> Lecture New </a></li>
+        <li><a href="/courses/834/Semester9/c/Aviation%20English/l/Lecture № 12"> Lecture Page </a></li>
+        <li><a href="/courses/834/Semester9/c/Aviation%20English/edit_lecture/dfdfs"> Lecture Edit </a></li>
+      </ul>-->
                 
-      <course-list id="subjList" active={{subjListActive}}
+      <course-list id="courseList" active="{{courseListActive}}" 
+                group="[[grNameData.groupName]]"
+                semester="[[semNameData.semName]]"
                 loading="{{isLoading}}" toolbar-options="{{toolbarOptions}}"></course-list>
+                
+      <course-page id="coursePage" active="{{coursePageActive}}"
+                group="[[grNameData.groupName]]"
+                semester="[[semNameData.semName]]"
+                course="[[coursePageData.courseName]]"
+                loading="{{isLoading}}"></course-page>
+                
+      <course-new id="courseNew" active="{{courseNewActive}}"
+                group="[[grNameData.groupName]]"
+                semester="[[semNameData.semName]]"
+                loading="{{isLoading}}"></course-new>
+                
+      <course-edit id="courseEdit" active="{{courseEditActive}}"
+                group="[[grNameData.groupName]]"
+                semester="[[semNameData.semName]]"
+                course="[[courseEditData.course]]"
+                loading="{{isLoading}}"></course-edit>
 
-      <lecture-list id="lecList" active={{lectureListActive}}
-                loading="{{isLoading}}"></lecture-list>
-
-      <lecture-note id="lecNote" active="{{lecNoteActive}}"
-                loading="{{isLoading}}"></lecture-note>
-
-      <lecture-edit id="lecEdit" active={{lecEditActive}}
-                loading="{{isLoading}}"></lecture-edit>               
-
-      <lecture-new id="lecNew" active="{{lecNewActive}}"
-                loading="{{isLoading}}"></lecture-new>
+      <lecture-pages active="{{lecturesActive}}"
+                course-name-tail="[[courseNameTail]]"
+                group-name-data="[[grNameData]]"
+                sem-name-data="[[semNameData]]"
+                course-name-data="[[courseNameData]]"></lecture-pages>
 
       <div class="overlay" hidden$="[[!isLoading]]">
         <paper-spinner active="[[isLoading]]"></paper-spinner>
@@ -92,28 +114,19 @@
         }
       },
       observers: [
+        '_updateScroll(route)',
         '_lockScroll(isLoading)',
-        '_inactivateOthers(subjListActive, lectureListActive, lecNewActive, lecNoteActive)',
       ],
+      _updateScroll: function() {
+        window.scroll(0, 0);
+      },  
       _lockScroll: function(isLoading) {
         if (isLoading) {
           document.body.style.overflow = 'hidden';
         } else {
           document.body.style.overflow = 'visible';
         }
-      },
-       _inactivateOthers: function(subjListActive, lectureListActive, lecNewActive, lecNoteActive){
-        if(subjListActive){
-          this.$.lecList.active = false;
-          this.$.lecNew.active = false;
-          this.$.lecNote.active = false;     
-        }else if (lectureListActive) {
-          // console.log("the lecture list is ACTIVE!");
-          this.$.lecList.active = true;
-          this.$.lecNew.active = false;
-          this.$.lecNote.active = false;
-        }
-       }          
+       },       
     });
   </script>
 
