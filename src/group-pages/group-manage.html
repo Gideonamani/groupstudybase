@@ -1,0 +1,45 @@
+<link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/polymerfire/firebase-auth.html">
+<link rel="import" href="../shared-styles.html">
+
+<dom-module id="group-manage">
+  <template>
+    <style include="shared-styles">
+      :host {
+        display: none;
+      }
+      :host([active]) {
+        display: block;
+      }
+    </style>
+    
+    <firebase-auth id="fireAuth" user={{user}}></firebase-auth> 
+
+
+    <!--<template is="dom-if" if="[[user]]">-->
+      <div class="card">
+        <div class="circle">3</div>
+        <h1> GROUP MANAGE </h1>
+        <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
+        <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
+      </div>
+    <!--</template>-->
+
+  </template>
+
+  <script>
+    Polymer({
+      is: 'group-manage',
+      properties: {
+        active: {
+          type: Boolean,
+          value: false,
+          reflectToAttribute: true
+        },
+        group: {
+          type: String
+        },
+      }
+    });
+  </script>
+</dom-module>

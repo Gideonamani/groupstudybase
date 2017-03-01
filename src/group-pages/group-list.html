@@ -70,6 +70,8 @@
       }
       paper-button a {
         color: black;
+        width: 100%;
+        text-align: center;        
       }
     </style>
 
@@ -134,11 +136,11 @@
         </div>
       </paper-card>
 
-      <!--TODO: Make this paper card be filled with data from the database!!!!-->
+      <!-- TODO: Make Place for an ALIAS!!! -->
       <template is="dom-repeat" items="{{groupMetaArray}}">
         <paper-card 
           class$="{{_computedStyle(largeScreen, mediumScreen)}}"
-          image="[[item.logo]]">
+          image="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcT-8I2md5q3Kj-TxFjmKx5kZ1tu5aAeG8IWVwWCJ8DRs_FDgLxy">
           <div class="card-content">
             <div class="group-title">
               <h1>[[item.name]]</h1>
@@ -147,7 +149,7 @@
           <div class="card-actions">
             <div class="justified">
               <paper-button on-tap="activateCurrentSem">CURRENT SEMESTER</paper-button>
-              <paper-button><a href="/home/groups/[[item.name]]">GROUP DETAILS</a></paper-button>
+              <paper-button><a href="/home/groups/group/[[item.alias]]">GROUP DETAILS</a></paper-button>
             </div>
           </div>
         </paper-card>
@@ -163,7 +165,7 @@
         </div>
         <div class="card-actions">
           <div class="justified">
-            <paper-button>Create A Group</paper-button>
+            <paper-button><a href="/home/groups/new/group"> Create A Group </a></paper-button>
           </div>
         </div>
       </paper-card>

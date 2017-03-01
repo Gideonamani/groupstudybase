@@ -10,7 +10,7 @@
 
   <template>
 
-    <style>
+    <style include="shared-styles">
       :host {
         display: none;
       }
@@ -166,7 +166,7 @@
 
     <paper-toolbar class="tall" 
                    style="background-image: url([[DBGroupData.cover_photo]]);">
-      <a href="/home/groups">
+      <a href="/home/groups/group_list">
         <paper-icon-button icon="gsb-icons:arrow-back" title="Back to Groups"></paper-icon-button>
       </a>
       <span class="title"></span>
@@ -305,9 +305,6 @@
           value: false,
           reflectToAttribute: true
         },
-        route: {
-          observer: 'inspectRoute'
-        },
         loading: {
           type: Boolean,
           value: false,
@@ -316,11 +313,17 @@
         DBGroupData: {
           type: Object
         },
+        group: {
+          type: String
+        },
         groupMems: {
           type: Array,
           value: []
         }
       },
+      observers: [
+        'activateRequests(active)'
+      ],
       toggle: function(e) {
         var target = e.target;
         //if target either h3 or h5 then the target will be its parent.
@@ -330,38 +333,29 @@
         var ic = target.nextElementSibling.querySelector("iron-collapse");
         ic.toggle();
       },
-      inspectRoute: function(route){
-        // var locString = "/home/groups/834";
-        var locString = this.$.currentLocation.route.path;
-
-        if( locString.startsWith("/home/groups/") ){
-          //Split the location string into parts
-          var locPartsArray = locString.split('/');
-          var groupAlias = locPartsArray[3];
+      activateRequests: function(active){
+        if(active){
+          this.confirmUrlData()
         }
-        if(
-          //exclude the new group and manage group
-          locString === "/home/groups/new/group" ||
-          locString.startsWith("/home/groups/manage/")
-        ){
-          groupAlias = null;
-        }
-
-        if(groupAlias){
+      },
+      confirmUrlData: function(){
           var that = this;
+          var groupAlias = this.group;
           // Look up for the groupKey
           var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
           groupAliasRef.once('value', function(snap){
             // if the alias exists.. retrieve data from ID
-            var gAlias = snap.val();
-            if(gAlias.exists){
-              that.showSemesters(gAlias.ID);
-              that.showMembers(gAlias.ID);
-            }else{
-            // TODO: if the alias doesn't exist show some UI to notify user 
+            var retrievedData = snap.val();
+            if(retrievedData){
+              var gAlias = retrievedData;
+              if(gAlias.exists){
+                that.showSemesters(gAlias.ID);
+                that.showMembers(gAlias.ID);
+              }else{
+              // TODO: if the alias doesn't exist show some UI to notify user 
+              }
             }
           });
-        }
       },
 
       showSemesters: function(groupID) {

@@ -6,16 +6,13 @@
 <link rel="import" href="group-pages/group-home.html">
 <link rel="import" href="group-pages/group-new.html">
 <link rel="import" href="group-pages/group-manage.html">
-<link rel="import" href="group-pages/semester-list.html">
-<link rel="import" href="group-pages/semester-home.html">
-<link rel="import" href="group-pages/semester-new.html">
-<link rel="import" href="group-pages/semester-manage.html">
+<link rel="import" href="group-pages/semester-pages.html">
 
 <dom-module id="group-pages">
 
   <template>
 
-    <style>
+    <style  include="shared-styles">
       :host {
         display: block;
       }
@@ -34,64 +31,49 @@
     </style>
 
     <app-route route="{{route}}"
-               pattern="/home/groups"
-               active="{{grListActive}}"></app-route>
+               pattern="/home/groups/group_list"
+               active="{{groupListActive}}"></app-route>
 
     <app-route route="{{route}}"
-               pattern="/home/groups/:groupName"
-               active="{{grHomeActive}}"
-               data="{{groupData}}"
-               tail = "{{groupTail}}"></app-route>
+               pattern="/home/groups/group/:groupName"
+               active="{{groupHomeActive}}"
+               data="{{groupData}}"></app-route>
                
     <app-route route="{{route}}"
-               pattern="/home/groups/new/group"
-               active="{{grNewActive}}"></app-route>
+               pattern="/home/groups/new_group"
+               active="{{groupNewActive}}"></app-route>
 
     <app-route route="{{route}}"
-               pattern="/home/groups/manage/:groupName"
-               active="{{grManageActive}}"></app-route>
+               pattern="/home/groups/manage_group/:groupName"
+               active="{{groupManageActive}}"
+               data="{{groupManageData}}"></app-route>
     
-    <app-route route="{{groupTail}}"
-               pattern="/semesters"
-               active="{{semListActive}}"></app-route>
-    
-    <app-route route="{{groupTail}}"
-               pattern="/semesters/new/semester"
-               active="{{semNewActive}}"></app-route>
-    
-    <app-route route="{{groupTail}}"
-               pattern="/semesters/:semName"
-               active="{{semHomeActive}}"
-               data="{{semData}}"></app-route>
-    
-    <app-route route="{{groupTail}}"
-               pattern="/semesters/manage/:semName"
-               active="{{semManageActive}}"
-               data="{{semManageData}}"></app-route>
+    <app-route route="{{route}}"
+               pattern="/home/groups/g/:groupName"
+               active="{{semPagesActive}}"
+               data="{{semPagesData}}"
+               tail="{{semPagesTail}}"></app-route>
 
-    <group-list id="grList" active={{grListActive}}
+
+    <group-list active="{{groupListActive}}"
                loading="{{isLoading}}"></group-list>
 
-    <group-home id="grHome" active="{{grHomeActive}}"
-               loading="{{isLoading}}"></group-home>
+    <group-home active="{{groupHomeActive}}"
+                group="[[groupData.groupName]]"
+                loading="{{isLoading}}"></group-home>
 
-    <group-new id="grNew" active="{{grNewActive}}"
+    <group-new active="{{groupNewActive}}"
                loading="{{isLoading}}"></group-new>
 
-    <group-manage id="grManage" active="{{grManageActive}}"
+    <group-manage active="{{groupManageActive}}"
+                group="[[groupManageData.groupName]]"
                loading="{{isLoading}}"></group-manage>
 
-    <semester-list id="semList" active={{semListActive}}
-               loading="{{isLoading}}"></semester-list>
+    <semester-pages active={{semPagesActive}}
+               loading="{{isLoading}}"
+               sem-pages-tail="{{semPagesTail}}"
+               sem-pages-data="[[semPagesData]]"></semester-pages>
 
-    <semester-home id="semHome" active="{{semHomeActive}}"
-               loading="{{isLoading}}"></semester-home>
-
-    <semester-new id="semNew" active="{{semNewActive}}"
-               loading="{{isLoading}}"></semester-new>
-
-    <semester-manage id="semManage" active="{{semManageActive}}"
-               loading="{{isLoading}}"></semester-manage>
 
     <div class="overlay" hidden$="[[!isLoading]]">
       <paper-spinner active="[[isLoading]]"></paper-spinner>
@@ -105,8 +87,6 @@
       observers: [
         '_updateScroll(route)',
         '_lockScroll(isLoading)',
-        '_inactivateOthers(grHomeActive, grListActive, grNewActive, grManageActive)',
-        '_inactivateOthers2(semListActive, semHomeActive)'
       ],
       _updateScroll: function() {
         window.scroll(0, 0);
@@ -118,46 +98,6 @@
           document.body.style.overflow = 'visible';
         }
       },
-      _inactivateOthers2: function(semListActive, semHomeActive){
-        if(semHomeActive){
-          this.$.grList.active = false;
-          this.$.grHome.active = false;
-          this.$.semList.active = false;
-          this.$.semHome.active = true;       
-        }else if(semListActive){
-          this.$.grList.active = false;
-          this.$.grHome.active = false;
-          this.$.semHome.active = false;
-          this.$.semList.active = true;          
-        }
-        // console.log("The inactivate Others function got run with Sems");
-      },
-      _inactivateOthers: function(grHomeActive, grListActive, grNewActive, grManageActive){
-        if(grManageActive){
-          this.$.grList.active = false;
-          this.$.grHome.active = false;
-          this.$.semList.active = false;
-          this.$.semHome.active = false;
-          this.$.grManage.active = true;
-        }else if(grNewActive){
-          this.$.grList.active = false;
-          this.$.grHome.active = false;
-          this.$.semList.active = false;
-          this.$.semHome.active = false;
-          this.$.grNew.active = true;
-        }else if(grHomeActive){
-          this.$.grList.active = false;
-          this.$.semList.active = false;
-          this.$.semHome.active = false;
-          this.$.grHome.active = true;          
-        }else if(grListActive){
-          this.$.grList.active = false;
-          this.$.semList.active = false;
-          this.$.semHome.active = false;
-          this.$.grList.active = true;          
-        }
-        // console.log("The inactivate Others function got run with GRs");
-      },          
     });
   </script>
 

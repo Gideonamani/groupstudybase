@@ -51,6 +51,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         background: yellow;
         color: red;
         padding: 10px;
+        border: solid lightgray 1px;
       }
       div.lecture-feed {
         background: pink;
@@ -81,7 +82,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
     <paper-tabs selected='{{data.tabName}}' attr-for-selected='key' fallback-selection="main">
       <paper-tab key='main'><a href="/home/main">Home where you belong!</a></paper-tab>
-      <paper-tab key='groups'><a href="/home/groups">Your groups</a></paper-tab>
+      <paper-tab key='groups'><a href="/home/groups/group_list">Your groups</a></paper-tab>
       <!--<paper-tab key='baz'>Baz!</paper-tab>-->
     </paper-tabs>
 
@@ -91,8 +92,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
           <div class="home-container">
 
-              <template is="dom-repeat" items="{{homefeed}}">
-                <template is="dom-if" if="{{item.lecture}}">
+              <template is="dom-repeat" items="[[homefeed]]">
+                <template is="dom-if" if="[[item.lecture]]">
                   <div class="lecture-feed">
                     <h3> This is a lecture </h3>
                     <p> [[item.data.description]] </p>
@@ -101,7 +102,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <h6> [[item.data.creation_time]] </h6>
                   </div>
                 </template >
-                <template is="dom-if" if="{{item.notice_board}}">
+                <template is="dom-if" if="[[item.notice_board]]">
                   <div class="notice-board-feed">
                     <h3> This is a notice-board </h3>
                     <h2> [[item.data.description]] </h2>

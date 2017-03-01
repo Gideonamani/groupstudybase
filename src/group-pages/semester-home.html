@@ -4,7 +4,7 @@
 
   <template>
 
-    <style>
+    <style include="shared-styles">
       :host {
         display: none;
       }
@@ -46,6 +46,12 @@
           type: Boolean,
           value: false,
           reflectToAttribute: true
+        },
+        group: {
+          type: String
+        },
+        semester: {
+          type: String
         },
         loading: {
           type: Boolean,

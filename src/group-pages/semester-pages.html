@@ -1,0 +1,112 @@
+<link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/app-route/app-route.html">
+<link rel="import" href="../../bower_components/paper-spinner/paper-spinner.html">
+
+<link rel="import" href="semester-list.html">
+<link rel="import" href="semester-home.html">
+<link rel="import" href="semester-new.html">
+<link rel="import" href="semester-manage.html">
+
+<dom-module id="semester-pages">
+
+  <template>
+
+    <style include="shared-styles">
+      :host {
+        display: none;
+      }
+      :host([active]) {
+        display: block;
+      }
+      .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #FFF;
+      }
+    </style>
+
+    
+    <app-route route="{{semPagesTail}}"
+               pattern="/semester_list"
+               active="{{semListActive}}"></app-route>
+    
+    <app-route route="{{semPagesTail}}"
+               pattern="/new_semester"
+               active="{{semNewActive}}"></app-route>
+    
+    <app-route route="{{semPagesTail}}"
+               pattern="/semester/:semName"
+               active="{{semHomeActive}}"
+               data="{{semData}}"></app-route>
+    
+    <app-route route="{{semPagesTail}}"
+               pattern="/manage_semester/:semName"
+               active="{{semManageActive}}"
+               data="{{semManageData}}"></app-route>
+
+
+    <semester-list active="{{semListActive}}"
+                group="[[semPagesData.groupName]]"
+                loading="{{isLoading}}"></semester-list>
+
+    <semester-home active="{{semHomeActive}}"
+                group="[[semPagesData.groupName]]"
+                semester="[[semData.semName]]"
+                loading="{{isLoading}}"></semester-home>
+
+    <semester-new active="{{semNewActive}}"
+                group="[[semPagesData.groupName]]"
+                loading="{{isLoading}}"></semester-new>
+
+    <semester-manage active="{{semManageActive}}"
+                group="[[semPagesData.groupName]]"
+                semester="[[semManageData.semName]]"
+                loading="{{isLoading}}"></semester-manage>
+
+    <div class="overlay" hidden$="[[!isLoading]]">
+      <paper-spinner active="[[isLoading]]"></paper-spinner>
+    </div>
+
+  </template>
+
+  <script>
+    Polymer({
+      is: 'semester-pages',
+      properties: {
+        active: {
+          type: Boolean,
+          value: false,
+          reflectToAttribute: true
+        },
+        semPagesTail: {
+            type: String
+        },
+        semPagesData: {
+            type: Object
+        }
+      },
+      observers: [
+        '_updateScroll(route)',
+        '_lockScroll(isLoading)',
+      ],
+      _updateScroll: function() {
+        window.scroll(0, 0);
+      },      
+      _lockScroll: function(isLoading) {
+        if (isLoading) {
+          document.body.style.overflow = 'hidden';
+        } else {
+          document.body.style.overflow = 'visible';
+        }
+      },      
+    });
+  </script>
+
+</dom-module>
