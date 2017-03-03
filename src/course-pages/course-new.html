@@ -1,5 +1,6 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
 <link rel="import" href="../../bower_components/paper-input/paper-input.html">
+<link rel="import" href="../../bower_components/paper-input/paper-textarea.html">
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../../bower_components/app-route/app-location.html">
 <link rel="import" href="../shared-styles.html">
@@ -16,56 +17,26 @@
       :host([active]) {
         display: block;
       }
+      h2 {
+        margin: 5px 0 0;
+        padding: 0 5px;
+      }      
       .input-div {
-        padding: 10px 5px;
+        padding: 0 5px;
         background: #F2F2F2;
         margin-bottom: 4px;
       }
       .input-div:nth-child(2n+1) {
         background: #FAFAFA;
       }
-      label p {
-        margin: 2px 0;
-        font-family: sans-serif;
-        font-size: 1.1rem;
+      div.submit-btn-div {
+        text-align: center;
       }
-      input {
+      paper-button.submit {
+        background-color: aquamarine;
         width: 100%;
-        box-sizing: border-box;
-        padding: 4px;
-        border: solid gray 1px;
-        border-radius: 4px;
-        font-size: 1.25rem;
+        max-width: 200px;        
       }
-      input+p.invalid-remarks {
-        display: none;
-      }
-      .form-feedback-ui input:required:invalid {
-        box-shadow: 2px 2px 12px rgba(200, 0, 0, 0.85);
-        border: solid 2px #ff2222;
-        background: #FCE4EC;
-      }
-      .form-feedback-ui input:required:invalid+p.invalid-remarks {
-        display: block;
-        margin-top: 12px;
-        padding-left: 4px;
-        font-size: 0.95rem;
-        color: #FF5722;
-      }
-      .form-feedback-ui input:required:valid:focus {
-        border: solid rgba(0, 200, 0, 0.85) 2px;
-        box-shadow: 2px 2px 10px rgba(0, 200, 0, 0.85);
-        background: #ebffe0;
-      }
-      .form-feedback-ui input:required:valid {
-        border: solid rgba(0, 200, 0, 0.85) 2px;
-        background: white;
-      }
-      input:required {
-        border: solid 2px purple;
-        background: #fef4ff;
-      }
-
     </style>
 
     <!--Check the url bar-->
@@ -74,18 +45,11 @@
     <div class="page-container">
       <form id="form1" onsubmit="return false">
         <div class="input-div">
-          <label for="course-name">
-            <p> Name </p>
-            <input id="course-name" type="text" required>
-            <p class="invalid-remarks"> Write in something here please. </p>
-          </label>
+            <paper-input label="Course Name"></paper-input>
         </div>
 
         <div class="input-div">
-          <label for="course-desc">
-            <p> Description </p>
-            <input id="course-desc" type="text">
-          </label>
+            <paper-textarea label="Course Description"></paper-textarea>
         </div>
 
         <div class="main-sec">
@@ -93,29 +57,26 @@
           <h2>Instructors</h2>
           <div class="instructor-inputs">
             <div class="input-div">
-                <p> Instructor title </p>
-                <input type="text">
+                <paper-input label="Instructor Title"></paper-input>
             </div>
             <div class="input-div">
-                <p> Instructor Name </p>
-                <input type="text">
+                <paper-input label="Instructor Name"></paper-input>
             </div>
             <div class="input-div">
-                <p> Photo url </p>
-                <input type="text">
+                <paper-input label="Photo Url"></paper-input>
             </div>
             <div class="input-div">
-                <p> Contact url </p>
-                <input type="text">
+                <paper-input label="Contact Url"></paper-input>
             </div>
             <div class="input-div">
-                <p> Role </p>
-                <input type="text">
+                <paper-input label="Role"></paper-input>
             </div>
             <div class="input-div">
-                <p> Office </p>
-                <input type="text">
+                <paper-input label="Office Location"></paper-input>
             </div>
+          </div>
+          <div class="add-button">
+            <paper-button raised on-tap="addInstructor"> Add Instructor </paper-button>
           </div>
         </div>
 
@@ -124,13 +85,14 @@
           <h2> Auditoriums </h2>
           <div class="course-auditoriums">
             <div class="input-div">
-                <p> Place </p>
-                <input type="text">
+                <paper-input label="Location/Room Number"></paper-input>
             </div>
             <div class="input-div">
-                <p> Meeting time </p>
-                <input type="text">
+                <paper-input label="Meeting Time"></paper-input>
             </div>
+          </div>
+          <div class="add-button">
+            <paper-button raised on-tap="addAuditorium"> Add an Auditorium </paper-button>
           </div>
         </div>
 
@@ -141,8 +103,8 @@
         </div>
 
         <div class="main-sec">
-          <div>
-            <input type="submit" on-tap="checkData">
+          <div class="submit-btn-div">
+            <paper-button class="submit" raised on-tap="checkData">Submit</paper-button>
           </div>
         </div>
       </form>
@@ -222,6 +184,12 @@
         this.$.coursesHDQuery.disabled = false;
       },
       checkData: function(){
+
+      },
+      addInstructor: function(){
+
+      },
+      addAuditorium: function(){
 
       },
     });
