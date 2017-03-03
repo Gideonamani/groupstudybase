@@ -28,6 +28,13 @@
         margin: 5px 0 0;
         padding: 0 5px;
       }
+      paper-input {
+        padding-bottom: 10px;
+      }
+      h5.input-label {
+        margin: 0;
+        margin-bottom: -5px;        
+      }
       .input-div {
         padding: 0 5px;
         background: #F2F2F2;
@@ -36,6 +43,45 @@
       .input-div:nth-child(2n+1) {
         background: #FAFAFA;
       }
+      input.paper-like {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        border-bottom: solid gray 1px;
+        font-size: 1rem;
+        color: dimgray;
+      }      
+      input+p.invalid-remarks {
+        display: none;
+      }
+      .form-feedback-ui input:required:invalid {
+        box-shadow: 2px 2px 12px rgba(200, 0, 0, 0.85);
+        border: solid 2px #ff2222;
+        background: #FCE4EC;
+        border-radius: 4px;
+      }
+      .form-feedback-ui input:required:invalid+p.invalid-remarks {
+        display: block;
+        margin: 2px 0px;
+        padding-left: 4px;
+        font-size: 0.95rem;
+        color: #FF5722;
+      }
+      .form-feedback-ui input:required:valid:focus {
+        border: solid rgba(0, 200, 0, 0.85) 2px;
+        box-shadow: 2px 2px 10px rgba(0, 200, 0, 0.85);
+        background: #ebffe0;
+      }
+      .form-feedback-ui input:required:valid {
+        border: solid rgba(0, 200, 0, 0.85) 2px;
+        border-radius: 4px;
+        background: white;
+      }
+      input:required {
+        border: solid 2px purple;
+        background: #fef4ff;
+        border-radius: 4px;
+      }      
       div.submit-btn-div {
         text-align: center;
       }
@@ -48,6 +94,12 @@
       }
       div.summary-container {
         box-shadow: white 0 0 0 0;
+      }
+      div#sorryMessageDiv p {
+        background: red;
+        color: white;
+        padding: 10px 2px;
+        font-size: 1.15rem;
       }
       paper-button.submit {
         background-color: aquamarine;
@@ -65,7 +117,11 @@
         <div class="main-sec">
           <h2>Head Details</h2>
           <div class="input-div">
-              <paper-input label="Course Name"></paper-input>
+            <label>
+              <h5 class="input-label"> Course Name </h5>
+              <input class="paper-like" placeholder="Course Name" required>
+              <p class="invalid-remarks"> Please fill in this input appropiately. </p>
+            </label>
           </div>
           <div class="input-div">
               <paper-textarea label="Course Description"></paper-textarea>
@@ -82,7 +138,10 @@
                   on-tap="removeInstructor"></paper-icon-button>
               </div>
               <div class="input-div">
-                  <paper-input value="{{item.title}}" label="Instructor Title"></paper-input>
+                <label>
+                  <h5 class="input-label"> Title </h5>
+                  <input class="paper-like" placeholder="Title">
+                </label>
               </div>
               <div class="input-div">
                   <paper-input value="{{item.name}}" label="Instructor Name"></paper-input>
@@ -137,8 +196,11 @@
         </div>
 
         <div class="main-sec">
-          <div class="submit-btn-div">
-            <paper-button class="submit" raised on-tap="checkData">Submit</paper-button>
+          <div class="submit-btn-div" id="saveDataDiv" hidden>
+            <paper-button class="submit" raised on-tap="checkDataBeforeSaving">Submit</paper-button>
+          </div>
+          <div class="submit-btn-div" id="sorryMessageDiv">
+            <p> [[sorryMessage]] </p>
           </div>
         </div>
       </form>
@@ -202,6 +264,11 @@
             "date_creation": "",
             "date_last_edit": "",
           }
+        },
+        sorryMessage: {
+          type: String,
+          value: " ",
+          notify: true
         }
       },
       observers: [
@@ -209,7 +276,7 @@
       ],      
       activatePage: function(active){
         if(this.active){
-          // this.confirmUrlPathData();
+          this.confirmUrlPathData();
           // this.changeToolbarIcon();
         }
       },
@@ -219,35 +286,62 @@
         this.notifyPath('toolbarOptions.rightIcons');
         this.notifyPath('toolbarOptions.leftIcons');
       },
-      // getGroupSemIDs: function(){
       confirmUrlPathData: function(){
         var that = this;
-
-        // Get the group id from the DB using the alias
+        var groupAlias = this.group;
+        var semName = this.semester;
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
         groupAliasRef.once('value', function(snap){
-          var groupID = snap.val().ID;
-          if (groupID){
-            // Get the semester id from the page manager
-            var refArray = ["page_manager", groupID, "sem_names", semName, "id"];
-            var refString = refArray.join("/");
-            var semNameRef = firebase.database().ref(refString);
-            semNameRef.once('value', function(snap){
-              var semID = snap.val();
-              if (semID){
-                that.showCourseHeadDetails(semID);
-              }
-            });
+          var retrivedData = snap.val();
+          if(retrivedData){
+            var groupAliasInfo = retrivedData;
+            var groupID = groupAliasInfo.ID;
+            if(groupID){
+              //look up the semester info
+              var semRefPath = "page_manager/"+groupID+"/sem_names/"+semName;
+              var semRef = firebase.database().ref(semRefPath);
+              semRef.once('value', function(snap){
+                var retrivedSemData = snap.val();
+                if(retrivedSemData){
+                  var semID = retrivedSemData.id;
+                  if(semID){
+                    that.updateUI();
+                  }else{
+                    that.updateUI("This semester has no recognized ID");
+                  }
+                }else{
+                  that.updateUI("There is no such semester in page manager.");
+                }
+              });
+            }else{
+              that.updateUI("This group has no recognized ID");
+            }
+          }else{
+            that.updateUI("There's no such group");
           }
         });
       },
-      showCourseHeadDetails: function(semID){
-        // activate firebase query component and get the data from the database;
-        var coursesHDPath = ["/semesters/courses_head_details", semID].join("/");
-        this.$.coursesHDQuery.path = coursesHDPath;
-        this.$.coursesHDQuery.disabled = false;
+      updateUI: function(sorryMsg){
+        if(sorryMsg){
+          this.sorryMessage = sorryMsg;
+        }else{
+          this.$.saveDataDiv.hidden = false;
+          this.$.sorryMessageDiv.hidden = true;
+        }
       },
-      checkData: function(){
+      checkDataBeforeSaving: function(){
+        var form = this.$$('form');
+        form.reportValidity();
+        form.classList.add("form-feedback-ui");
+        var paperInputArray = form.querySelectorAll('paper-input');
+        paperInputArray.forEach(function(input){
+          input.validate();
+        });
+        if( form.checkValidity() ){
+          this.saveDataToDB();
+        }
+      },
+      saveDataToDB: function(){
 
       },
       addInstructor: function(){
