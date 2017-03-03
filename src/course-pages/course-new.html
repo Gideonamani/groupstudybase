@@ -1,168 +1,155 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
-<link rel="import" href="../../bower_components/paper-card/paper-card.html">
+<link rel="import" href="../../bower_components/paper-input/paper-input.html">
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../../bower_components/app-route/app-location.html">
 <link rel="import" href="../shared-styles.html">
 <link rel="import" href="../login-to-view.html">
+<link rel="import" href="summary-previewer.html">
 <link rel="import" href="../gsb-toolbar-icons.html">
 
 <dom-module id="course-new">
   <template>
-    <style include="shared-styles">
+    <style include="course-styles shared-styles lecnote-styles">
       :host {
         display: none;
       }
       :host([active]) {
         display: block;
       }
-      .element-container {
-        width: 99%;
-        max-width: 800px;
-        margin: 0 auto;        
+      .input-div {
+        padding: 10px 5px;
+        background: #F2F2F2;
+        margin-bottom: 4px;
       }
-      .demo-card {
-          /* max-width: 21.875rem; */
-          margin: 8px 5px 48px;
+      .input-div:nth-child(2n+1) {
+        background: #FAFAFA;
       }
-
-      .mdc-card {
-          box-shadow: 0px 3px 1px -2px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 1px 5px 0px rgba(0, 0, 0, 0.12);
-          display: -webkit-box;
-          display: -ms-flexbox;
-          display: flex;
-          -webkit-box-orient: vertical;
-          -webkit-box-direction: normal;
-          -ms-flex-direction: column;
-          flex-direction: column;
-          -webkit-box-pack: end;
-          -ms-flex-pack: end;
-          justify-content: flex-end;
-          padding: 0;
-          box-sizing: border-box;
-          background: rgb(255, 255, 255);
-          /*background: #f4f4f4;*/
-          border-radius: 4px;
+      label p {
+        margin: 2px 0;
+        font-family: sans-serif;
+        font-size: 1.1rem;
       }
-      span.bold-title {
-          text-shadow: #8e8e8e 0px 0px 1px;
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 4px;
+        border: solid gray 1px;
+        border-radius: 4px;
+        font-size: 1.25rem;
       }
-      .demo-card--with-avatar .mdc-card__primary {
-          position: relative;
+      input+p.invalid-remarks {
+        display: none;
       }
-
-      .mdc-card__primary {
-          padding: 16px;
+      .form-feedback-ui input:required:invalid {
+        box-shadow: 2px 2px 12px rgba(200, 0, 0, 0.85);
+        border: solid 2px #ff2222;
+        background: #FCE4EC;
       }
-
-      .demo-card--with-avatar .demo-card__avatar {
-          position: absolute;
-          background: #bdbdbd;
-          background-repeat: no-repeat;
-          background-size: cover;
-          height: 2.5rem;
-          width: 2.5rem;
-          border: solid #e0e0e0 1px;
-          box-shadow: #e4e4e4 0px 0px 0.4px 0.4px;
-          box-sizing: border-box;
-          border-radius: 50%;
+      .form-feedback-ui input:required:invalid+p.invalid-remarks {
+        display: block;
+        margin-top: 12px;
+        padding-left: 4px;
+        font-size: 0.95rem;
+        color: #FF5722;
+      }
+      .form-feedback-ui input:required:valid:focus {
+        border: solid rgba(0, 200, 0, 0.85) 2px;
+        box-shadow: 2px 2px 10px rgba(0, 200, 0, 0.85);
+        background: #ebffe0;
+      }
+      .form-feedback-ui input:required:valid {
+        border: solid rgba(0, 200, 0, 0.85) 2px;
+        background: white;
+      }
+      input:required {
+        border: solid 2px purple;
+        background: #fef4ff;
       }
 
-      .demo-card--with-avatar .mdc-card__title, .demo-card--with-avatar .mdc-card__subtitle {
-          margin-left: 56px;
-      }
-
-      .mdc-card__title {
-          font-family: Roboto, sans-serif;
-          -moz-osx-font-smoothing: grayscale;
-          -webkit-font-smoothing: antialiased;
-          font-size: 0.875rem;
-          font-weight: 500;
-          letter-spacing: 0.04em;
-          line-height: 1.5rem;
-          color: rgba(0, 0, 0, 0.87);
-          color: var(--mdc-theme-text-primary-on-background, rgba(0, 0, 0, 0.87));
-          margin: -.063rem 0;
-      }
-
-      .mdc-card__subtitle {
-          font-family: Roboto, sans-serif;
-          -moz-osx-font-smoothing: grayscale;
-          -webkit-font-smoothing: antialiased;
-          font-size: 0.875rem;
-          font-weight: 400;
-          letter-spacing: 0.04em;
-          line-height: 1.25rem;
-          color: rgba(0, 0, 0, 0.87);
-          color: var(--mdc-theme-text-primary-on-background, rgba(0, 0, 0, 0.87));
-          margin: -.063rem 0;
-      }
-
-      .demo-card__16-9-media {
-          /*background-image: url(https://placehold.it/350x150/11FA6A/000000);*/
-          background: turquoise;
-          background-size: cover;
-          background-repeat: no-repeat;
-          height: 12.313rem;
-      }
-
-      .mdc-card__media {
-          display: -webkit-box;
-          display: -ms-flexbox;
-          display: flex;
-          -webkit-box-orient: vertical;
-          -webkit-box-direction: normal;
-          -ms-flex-direction: column;
-          flex-direction: column;
-          -webkit-box-pack: end;
-          -ms-flex-pack: end;
-          justify-content: flex-end;
-          padding: 16px;
-          box-sizing: border-box;
-      }
-
-      .mdc-card__supporting-text {
-          padding: 8px 16px;
-          box-sizing: border-box;
-          font-family: Roboto, sans-serif;
-          -moz-osx-font-smoothing: grayscale;
-          -webkit-font-smoothing: antialiased;
-          font-size: 0.875rem;
-          font-weight: 400;
-          letter-spacing: 0.04em;
-          line-height: 1.25rem;
-          color: rgba(0, 0, 0, 0.87);
-          color: var(--mdc-theme-text-primary-on-background, rgba(0, 0, 0, 0.87));
-      }
-
-      .mdc-card__actions {
-          display: -webkit-box;
-          display: -ms-flexbox;
-          display: flex;
-          padding: 8px;
-          box-sizing: border-box;
-      }
-
-      paper-button a {
-        color: black;
-      }
     </style>
 
     <!--Check the url bar-->
     <app-location id="currentLocation"></app-location>
 
-    <div class="element-container">
-      
-     <div class="card">
-        <div class="circle">99</div>
-        <h1> NEW COURSE </h1>
-        <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-        <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
-      </div>
-    
+    <div class="page-container">
+      <form id="form1" onsubmit="return false">
+        <div class="input-div">
+          <label for="course-name">
+            <p> Name </p>
+            <input id="course-name" type="text" required>
+            <p class="invalid-remarks"> Write in something here please. </p>
+          </label>
+        </div>
+
+        <div class="input-div">
+          <label for="course-desc">
+            <p> Description </p>
+            <input id="course-desc" type="text">
+          </label>
+        </div>
+
+        <div class="main-sec">
+          <!--instructors-->
+          <h2>Instructors</h2>
+          <div class="instructor-inputs">
+            <div class="input-div">
+                <p> Instructor title </p>
+                <input type="text">
+            </div>
+            <div class="input-div">
+                <p> Instructor Name </p>
+                <input type="text">
+            </div>
+            <div class="input-div">
+                <p> Photo url </p>
+                <input type="text">
+            </div>
+            <div class="input-div">
+                <p> Contact url </p>
+                <input type="text">
+            </div>
+            <div class="input-div">
+                <p> Role </p>
+                <input type="text">
+            </div>
+            <div class="input-div">
+                <p> Office </p>
+                <input type="text">
+            </div>
+          </div>
+        </div>
+
+        <div class="main-sec">
+          <!--auditoriums-->
+          <h2> Auditoriums </h2>
+          <div class="course-auditoriums">
+            <div class="input-div">
+                <p> Place </p>
+                <input type="text">
+            </div>
+            <div class="input-div">
+                <p> Meeting time </p>
+                <input type="text">
+            </div>
+          </div>
+        </div>
+
+        <!--overview-->
+        <h2>Course Overview</h2>
+        <div class="summary-container">
+          <summary-previewer markdowntext="{{lecture.summary}}" ghcss="true"></summary-previewer>
+        </div>
+
+        <div class="main-sec">
+          <div>
+            <input type="submit" on-tap="checkData">
+          </div>
+        </div>
+      </form>
     </div>
 
     <gsb-footer></gsb-footer>
-        
+
   </template>
 
   <script>
@@ -183,30 +170,32 @@
           type: Boolean,
           value: false,
           notify: true
-        }
+        },
+        group: {
+          type: String
+        },
+        semester: {
+          type: String
+        },
       },
       observers: [
-        'changeToolbarIcon(active)'
+        'activatePage(active)'
       ],      
-      changeToolbarIcon: function(active){
+      activatePage: function(active){
         if(this.active){
-        //   this.confirmUrlPathData()
-          this.set('toolbarOptions.rightIcons', [{ icon: 'gsb-icons:close', action: 'delete' }]);
-          this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:search', action: 'search' }]);
-          this.notifyPath('toolbarOptions.rightIcons');
-          this.notifyPath('toolbarOptions.leftIcons');
+          // this.confirmUrlPathData();
+          // this.changeToolbarIcon();
         }
+      },
+      changeToolbarIcon: function(){
+        this.set('toolbarOptions.rightIcons', [{ icon: 'gsb-icons:close', action: 'delete' }]);
+        this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:search', action: 'search' }]);
+        this.notifyPath('toolbarOptions.rightIcons');
+        this.notifyPath('toolbarOptions.leftIcons');
       },
       // getGroupSemIDs: function(){
       confirmUrlPathData: function(){
         var that = this;
-        // var locString = "/courses/834/Semester9/list";
-        var locString = this.$.currentLocation.route.path;
-
-        //Split the location string into parts
-        var locPartsArray = locString.split('/');
-        var groupAlias = locPartsArray[2];
-        var semName = locPartsArray[3];
 
         // Get the group id from the DB using the alias
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
@@ -231,7 +220,10 @@
         var coursesHDPath = ["/semesters/courses_head_details", semID].join("/");
         this.$.coursesHDQuery.path = coursesHDPath;
         this.$.coursesHDQuery.disabled = false;
-      }
+      },
+      checkData: function(){
+
+      },
     });
   </script>
 </dom-module>
