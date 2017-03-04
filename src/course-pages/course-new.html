@@ -101,6 +101,15 @@
         padding: 10px 2px;
         font-size: 1.15rem;
       }
+      div#goToNewCoursePage {
+        background: #ccffee;
+        padding: 4px;
+        margin-top: 5px;
+        justify-content: space-between;        
+      }
+      .flex {
+        display: flex;
+      }
       paper-button.submit {
         background-color: aquamarine;
         width: 100%;
@@ -108,18 +117,17 @@
       }
     </style>
 
-    <!--Check the url bar-->
-    <app-location id="currentLocation"></app-location>
 
     <div class="page-container">
-      <form id="form1" onsubmit="return false">
+      <form id="form" onsubmit="return false">
 
         <div class="main-sec">
           <h2>Head Details</h2>
           <div class="input-div">
             <label>
               <h5 class="input-label"> Course Name </h5>
-              <input class="paper-like" placeholder="Course Name" required>
+              <input class="paper-like" value="{{courseDetails.name::input}}"
+                    placeholder="Course Name" required>
               <p class="invalid-remarks"> Please fill in this input appropiately. </p>
             </label>
           </div>
@@ -202,6 +210,14 @@
           <div class="submit-btn-div" id="sorryMessageDiv">
             <p> [[sorryMessage]] </p>
           </div>
+          <div class="submit-btn-div" id="goToNewCoursePage" hidden>
+            <paper-button raised on-tap="clearForm"> 
+              Create another course page 
+            </paper-button>
+            <paper-button raised><a href="/courses/[[group]]/[[semester]]/course_page/[[newCoursePage]]"> 
+              Go to the created course page 
+            </a></paper-button>
+          </div>
         </div>
       </form>
     </div>
@@ -239,8 +255,8 @@
           type: Object,
           notify: true,
           value: {
-            "name": "Aviation English",
-            "alias": "Aviation_English",
+            "name": "",
+            "alias": "",
             "description": "",
             "instructors": [
                 {
@@ -269,6 +285,9 @@
           type: String,
           value: " ",
           notify: true
+        },
+        newCoursePage: {
+          type: String
         }
       },
       observers: [
@@ -342,7 +361,52 @@
         }
       },
       saveDataToDB: function(){
+        this.courseDetails.alias = this.courseDetails.name.replace(/ /g, "_");
+        console.log( this.courseDetails );
 
+        //send to
+        // 1) semester course_head_details
+        // 2) course head_details
+        // 3) course full_details
+        // 4) page_manager
+        // 5) home page
+
+        // show a button to go the newly formed course page
+        this.newCoursePage = this.courseDetails.alias
+        this.$.goToNewCoursePage.classList.add("flex");
+        this.$.goToNewCoursePage.hidden = false;
+      },
+      clearForm: function(){
+        //clear out the form data then scroll up
+        this.courseDetails = {
+          "name": "",
+          "alias": "",
+          "description": "",
+          "instructors": [
+              {
+              "name": "",
+              "photo_url": "",
+              "contact_url": "",
+              "title": "",
+              "role": "",
+              "office": ""
+              }
+          ],
+          "auditoriums" : [
+              {
+                "location": "",
+                "meeting_time": ""
+              }
+          ],
+          "overview" : "",
+          "group_id": "",
+          "sem_id": "",
+          "date_creation": "",
+          "date_last_edit": "",
+        };
+        // this.$.form.reset();
+        this.$.form.classList.remove("form-feedback-ui");
+        this.scrollIntoView();
       },
       addInstructor: function(){
         this.push('courseDetails.instructors', {
