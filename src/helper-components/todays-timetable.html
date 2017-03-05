@@ -1,4 +1,5 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/polymerfire/firebase-auth.html">
 <link rel="import" href="../../bower_components/google-apis/google-js-api.html">
 
 <dom-module id="todays-timetable">
@@ -14,16 +15,19 @@
             }
 		</style>
         
+        <firebase-auth id="fireAuth" user={{user}} ></firebase-auth>        
         <google-js-api id="googleApi"></google-js-api>
-        <pre id="content"></pre>
 
-        <div class="today-subjects">
+        <div class="today-subjects" id="todaysSubjectDiv" hidden>
             <template is="dom-repeat" items={{TodaySubjects}} 
             as=item index-as=index>
             <!-- filter="isHandler" sort="sortHandler" observe="itemField1 itemField2"> -->
             <!-- {{item}} and {{index}} can be used in this binding scope -->
                 <h3>[[item.summary]]</h3>
-            </template> 
+            </template>
+            <div id="noClassHeadline" hidden>
+                <h4> Relax. No classes today. </h4>
+            </div>
         </div>     
 
 	</template>
@@ -36,8 +40,15 @@
                     notify: true
                 }
             },
-            ready: function(){
+            observers: ['checkForUser(user)'],
+            checkForUser: function(user){
+                if(user){
+                    this.getCalendarData();
+                }
+            },
+            getCalendarData: function(){
                 var that = this;
+                var userID = this.$.fireAuth.user.uid;
                 var googleApi = that.$.googleApi;
                 googleApi.addEventListener('js-api-load', function(e) {
                     // console.log('API loaded', gapi);
@@ -62,29 +73,40 @@
                         discoveryDocs: DISCOVERY_DOCS,
                         apiKey: API_KEY
                         }).then(function () {
-                        listTodaysEvents();
+                            //get the current semester timetable
+                            var lastGrSemRef = firebase.database().ref("/last_GrSem/"+userID);
+                            lastGrSemRef.once('value', function(snap){
+                                var retrievedData = snap.val();
+                                if(retrievedData){
+                                    var semesterID = retrievedData.semester_id; 
+                                    //get the googlecalendar id
+                                    var calendarRef = firebase.database().ref("/semesters/"+semesterID+"/full_details/timetable");
+                                    calendarRef.once('value', function(snap){
+                                        var googleCalendar = snap.val()
+                                        if(googleCalendar){
+                                            that.$.todaysSubjectDiv.hidden = false;
+                                            listTodaysEvents(googleCalendar);
+                                        }
+                                    })
+                                }
+                            });
                         });
                     }
 
-
-                    function appendPre(message) {
-                        var pre = that.$.content;
-                        var textContent = document.createTextNode(message + '\n');
-                        pre.appendChild(textContent);
-                    }
 
                     /**
                     * Print the summary and start datetime/date of the next ten events in
                     * the authorized user's calendar. If no events are found an
                     * appropriate message is printed.
                     */
-                    function listTodaysEvents() {
+                    var calendarId = '83i9t0d9f2muoo2m460ege50fs@group.calendar.google.com';
+                    function listTodaysEvents(calendarId) {
                         var date = new Date();
                         var todaysDate = new Date(date.toISOString().split('T')[0].split('-'));
                         var tomorrowsDate = new Date(todaysDate.valueOf() + 24*3600*1000);
 
                         gapi.client.calendar.events.list({
-                        'calendarId': '83i9t0d9f2muoo2m460ege50fs@group.calendar.google.com',
+                        'calendarId': calendarId,
                         'timeMin': todaysDate.toISOString(),
                         'timeMax': tomorrowsDate.toISOString(),
                         'showDeleted': false,
@@ -92,8 +114,12 @@
                         'maxResults': 10,
                         'orderBy': 'startTime'
                         }).then(function(response) {
-                        var events = response.result.items;
-                        that.TodaySubjects = events;
+                            var events = response.result.items;
+                            if(events.length == 0){
+                                that.$.noClassHeadline.hidden = false;
+                            }else{
+                                that.TodaySubjects = events;
+                            }
                         });
                     }                       
                 }); 
