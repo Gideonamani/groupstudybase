@@ -1,5 +1,10 @@
 <link rel="import" href="../bower_components/polymer/polymer.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
+<link rel="import" href="../bower_components/app-route/app-route.html">
+<link rel="import" href="../bower_components/iron-pages/iron-pages.html">
+<link rel="import" href="../bower_components/app-route/app-location.html">
+<link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="gsb-footer.html">
 <link rel="import" href="shared-styles.html">
 <link rel="import" href="login-to-view.html">
 
@@ -8,29 +13,99 @@
     <style include="shared-styles">
       :host {
         display: block;
-
-        padding: 10px;
+      }
+      .notice-item {
+        border-top: solid #E0E0E0 2px;
+        border-bottom: solid #E0E0E0 2px;
+        padding: 4px;
+        margin-bottom: 4px;  
+      }
+      .notice-input {
+        margin: 5px 0;
+      }
+      .notice-input textarea{
+        width: 100%;
+        height: 60px;
+        box-sizing: border-box;
+        resize: vertical;
+        border-radius: 5px;
+      }
+      .notice-input h4{
+        margin: 0;
+      }
+      .notice-input #notice-input-actions{
+        text-align: right;
       }
     </style>
     
-    <firebase-auth id="fireAuth" user={{user}}></firebase-auth> 
+    <firebase-auth id="fireAuth" user={{user}}></firebase-auth>
+
+    <app-location route="{{route}}"></app-location>
+    <app-route route="{{route}}" pattern="/notice-board/:group" data="{{groupData}}" tail="{{groupTail}}">
+    </app-route>
+    <app-route route="{{groupTail}}" pattern="/:semester" data="{{semData}}" tail="{{semTail}}">
+    </app-route>
+    <app-route route="{{semTail}}" pattern="/:noticePage" data="{{NBData}}" tail="{{noticeTail}}">
+    </app-route>
 
     <template is="dom-if" if="[[!user]]">
       <login-to-view></login-to-view>
     </template>
     <template is="dom-if" if="[[user]]">
-      <div class="card">
-        <div class="circle">121</div>
-        <h1>View Number</h1>
-        <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-        <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
-      </div>
+      <iron-pages id="NBIPages" selected="{{NBData.noticePage}}" selected-item="{{selec}}"
+                  fallback-selection="list" attr-for-selected="key">
+        
+        
+        
+        
+        <div class="page-container" key="list" name="listfgfg">
+          <h2> The best football team in the world </h2>
+          <div class="notice-input">
+            <h4> Write a notice </h4>
+            <textarea></textarea>
+            <div id="notice-input-actions">
+              <paper-button raised> Submit </paper-button>
+            </div>
+          </div>
+          <div class="notice-item">
+            <p> something something something </p>
+            <paper-button raised> 
+              <a href="/notice-board/[[groupData.group]]/[[semData.semester]]/notice/n[[notice.key]]">
+                View the notice
+              </a>
+            </paper-button>
+          </div>
+          <div class="notice-item">
+            <p> Another something... </p>
+            <paper-button raised> 
+              <a href="/notice-board/[[groupData.group]]/[[semData.semester]]/notice/n[[notice.key]]">
+                View the notice
+              </a>
+            </paper-button>
+          </div>
+        </div>
+
+        <div class="page-container" key="notice" name="notice">
+          <h2> Poetry in motion tra lalala </h2>
+        </div>
+
+      </iron-pages>
+
+      <gsb-footer></gsb-footer>
     </template>
   </template>
 
   <script>
     Polymer({
       is: 'gsb-notice-board',
+      observers: ['shout(selec)'],
+      shout: function(selec){
+        console.log("The selected page is:", this.$$("#NBIPages").selected);
+        var selectedNoticePage = this.$$("#NBIPages").selected;
+        if(selectedNoticePage === "notice" ){
+          console.log("Look up for", this.noticeTail.path.slice(2,-1));
+        }
+      }
     });
   </script>
 </dom-module>
