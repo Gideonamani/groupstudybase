@@ -111,7 +111,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           <a name="home" href="/home/main" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
           <a name="feedback" href="/feedback" on-tap="cd"> <iron-icon icon="gsb-icons:notifications"></iron-icon> Feedback </a>
           <a name="profile" href="/profile" on-tap="cd"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
-          <a name="courses" href="/courses/{{GrSem.groupName}}/{{GrSem.semesterName}}/list" on-tap="cd"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Courses </a>
+          <a name="courses" href="/courses/{{GrSem.groupName}}/{{GrSem.semesterName}}/course_list" on-tap="cd"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Courses </a>
           <a name="notice-board" href="/notice-board/{{GrSem.groupName}}/{{GrSem.semesterName}}" on-tap="cd"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notice Board </a>
           <a name="timetable" href="/timetable/{{GrSem.groupName}}/{{GrSem.semesterName}}" on-tap="cd"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
           <a name="deadlines" href="/deadlines/{{GrSem.groupName}}/{{GrSem.semesterName}}" on-tap="cd"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
@@ -120,7 +120,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       </app-drawer>
 
       <!-- Main content -->
-      <app-header-layout>
+      <app-header-layout fullbleed>
 
         <app-header condenses reveals effects="waterfall">
           <app-toolbar>
@@ -153,9 +153,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           <gsb-view404 name="view404"></gsb-view404>
         </iron-pages>
 
-      </app-header-layout>
-    </app-drawer-layout>   
-    </script>
+      </app-header-layout>   
+    </app-drawer-layout>
   </template>
 
   <script>
@@ -274,6 +273,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           if (page == 'home') {
             document.title = 'Group Study Base';
             return 'Home';          
+          } else if(page == 'feedback'){
+            document.title = 'Feedback';
+            return 'Feedback';          
           } else if(page == 'profile'){
             document.title = 'My Profile';
             return 'My Profile';
@@ -283,9 +285,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           } else if(page == 'deadlines'){
             document.title = 'Deadlines';
             return 'Deadlines';
-          } else if(page == 'notices'){
-            document.title = 'Notices';
-            return 'Notices';
+          } else if(page == 'notice-board'){
+            document.title = 'Notice Board';
+            return 'Notice Board';
           } else if(page == 'timetable'){
             document.title = 'Group Timetable';
             return 'Group Timetable';
