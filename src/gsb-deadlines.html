@@ -1,5 +1,9 @@
 <link rel="import" href="../bower_components/polymer/polymer.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
+<link rel="import" href="../bower_components/app-route/app-route.html">
+<link rel="import" href="../bower_components/iron-pages/iron-pages.html">
+<link rel="import" href="../bower_components/app-route/app-location.html">
+<link rel="import" href="../bower_components/paper-button/paper-button.html">
 <link rel="import" href="shared-styles.html">
 <link rel="import" href="gsb-footer.html">
 <link rel="import" href="login-to-view.html">
@@ -9,23 +13,111 @@
     <style include="shared-styles">
       :host {
         display: block;
-
-        padding: 10px;
+      }
+      .deadline-item {
+        border-top: solid #E0E0E0 2px;
+        border-bottom: solid #E0E0E0 2px;
+        padding: 4px;
+        margin-bottom: 4px;  
+      }
+      .deadline-input {
+        margin: 5px 0;
+      }
+      textarea {
+        box-sizing: border-box;
+        width: 100%;        
+      }
+      .deadline-input textarea{
+        height: 60px;
+        resize: vertical;
+        border-radius: 5px;
+      }
+      .deadline-input h4{
+        margin: 0;
+        font-size: 1.15rem;        
+      }
+      .deadline-input label p{
+        display: inline-block;
+        font-size: 1.15rem;
+        font-weight: 500;
+        margin-right: 10px;        
+      }
+      .deadline-input #deadline-input-actions{
+        text-align: right;
       }
     </style>
 
     <firebase-auth id="fireAuth" user={{user}}></firebase-auth> 
 
+    <app-location route="{{route}}"></app-location>
+    <app-route route="{{route}}" pattern="/deadlines/:group" data="{{groupData}}" tail="{{groupTail}}">
+    </app-route>
+    <app-route route="{{groupTail}}" pattern="/:semester" data="{{semData}}" tail="{{semTail}}">
+    </app-route>
+    <app-route route="{{semTail}}" pattern="/:deadlinePage" data="{{NBData}}" tail="{{deadlineTail}}">
+    </app-route>
+
     <template is="dom-if" if="[[!user]]">
       <login-to-view></login-to-view>
     </template>
     <template is="dom-if" if="[[user]]">
-      <div class="card">
-        <div class="circle">11</div>
-        <h1>View Eleven</h1>
-        <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-        <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
-      </div>
+      <iron-pages id="DIPages" selected="{{NBData.deadlinePage}}" selected-item="{{selec}}"
+                  fallback-selection="list" attr-for-selected="key">
+
+        
+        <div class="page-container" key="list">
+          <h2> The best football team in the world </h2>
+          <div class="deadline-input">
+            <form id="form">
+              <h4> Add new deadline </h4>
+              <div>
+                <textarea id="description" required></textarea>
+              </div>
+              <div>
+                <label>
+                  <p> Pick the deadline date </p>
+                  <input id="deadline_date" type="date" required></input>            
+                </label>
+              </div>
+                <div>
+                <label>
+                  <p> Choose deadline critical level </p>
+                  <select id="critical_level">
+                    <option value="0">Not important</option>
+                    <option value="1">Somewhat important</option>
+                    <option value="2">Important</option>
+                    <option value="3">Very Critical</option>
+                  </select>
+                </label>
+                </div>         
+              <div id="deadline-input-actions">
+                <paper-button raised on-tap="checkDataBeforeSaving"> Submit </paper-button>
+              </div>
+            </form>
+          </div>
+          <div class="deadline-item">
+            <p> something something something </p>
+            <paper-button raised> 
+              <a href="/notice-board/[[groupData.group]]/[[semData.semester]]/deadline/d[[deadline.key]]">
+                View the deadline
+              </a>
+            </paper-button>
+          </div>
+          <div class="deadline-item">
+            <p> Another something... </p>
+            <paper-button raised> 
+              <a href="/notice-board/[[groupData.group]]/[[semData.semester]]/deadline/d[[deadline.key]]">
+                View the deadline
+              </a>
+            </paper-button>
+          </div>
+        </div>
+
+        <div class="page-container" key="deadline">
+          <h2> Poetry in motion tra lalala </h2>
+        </div>
+
+      </iron-pages>
     </template>
 
     <gsb-footer></gsb-footer>
@@ -35,6 +127,29 @@
   <script>
     Polymer({
       is: 'gsb-deadlines',
+      observers: ['shout(selec)'],
+      shout: function(selec){
+        console.log("The selected page is:", this.$$("#DIPages").selected);
+        var selectedDeadlinePage = this.$$("#DIPages").selected;
+        if(selectedDeadlinePage === "deadline" ){
+          console.log("Look up for", this.deadlineTail.path.slice(2,-1));
+        }
+      },
+      checkDataBeforeSaving: function(){
+        var formIsValid = this.$$("#form").checkValidity();
+        if(formIsValid){
+          this.saveDataToDB();
+        }
+      },
+      saveDataToDB: function(){
+        var deadlineDetails = {
+          description: this.$$("#description").value,
+          deadline_date: this.$$("#deadline_date").value,
+          date_created: new Date().toISOString(),
+          critical_level: this.$$("#critical_level").value
+        }
+        console.info("Everthing is cool!!!\n", deadlineDetails);
+      }
     });
   </script>
 </dom-module>
