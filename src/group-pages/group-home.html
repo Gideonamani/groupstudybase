@@ -45,9 +45,9 @@
         border-bottom: solid 2px #4CAF50;
         position: relative;
         display: block;
-        height: 100px;
+        min-height: 100px;
       }
-      .info-bar .about-location {
+      .info-bar .description-location {
         display: block;
         margin: 10px;
         padding: 0 10px;
@@ -64,7 +64,8 @@
       .info-bar .avatar img {
         width: 100%;
         height: 100%;
-        border-radius: 10%;        
+        border-radius: 10%;
+        background: #B2DFDB;
       }
       .info-bar h3 { 
         font-family: Roboto, sans-serif;
@@ -90,10 +91,10 @@
         color: rgba(0, 0, 0, 0.87);
         margin: -.063rem 0;
       }
-      .desc-bar {
+      .cover-thoughts {
         /*background: turquoise;*/
       }
-      .desc-bar p {
+      .cover-thoughts p {
         padding: 10px;
         font-size: 1.1rem;
         color: #444;
@@ -161,8 +162,6 @@
         line-height: 50px;        
       }
     </style>
-    
-    <app-location id="currentLocation" route={{route}}></app-location>   
 
     <paper-toolbar class="tall" 
                    style="background-image: url([[DBGroupData.cover_photo]]);">
@@ -184,26 +183,19 @@
         data="{{groupSems}}">
     </firebase-query>
 
-    <!--<firebase-query
-        id="groupMemsQuery"
-        disabled="true"
-        path=""
-        data="{{groupMems}}">
-    </firebase-query>-->
-
     <div class="container-card">
       <div class="info-bar">
         <div id="group_logo" class="avatar">
-          <img src="[[DBGroupData.logo]]" alt="Group cover photo">
+          <img src="[[DBGroupData.logo]]" alt="Group Logo">
         </div>
-        <div class="about-location">
-          <h3>[[DBGroupData.about]]</h3>
+        <div class="description-location">
+          <h3>[[DBGroupData.description]]</h3>
           <h4>[[DBGroupData.location]] </h4>          
         </div>
       </div>
 
-      <div class="desc-bar">
-        <p> [[DBGroupData.cover_thought]] </p>
+      <div class="cover-thoughts">
+        <p> [[DBGroupData.cover_thoughts]] </p>
       </div>
 
       <div class="main-sections semesters">
@@ -232,44 +224,6 @@
               </div>
             </div>
           </template>
-          <div class="row-items">
-            <div class="solid-row" on-tap="toggle">
-              <!--<button on-click="toggle">toggle collapse</button>-->
-            </div>
-            <div class="solid-row-collapse">
-              <iron-collapse class="collapse">
-                <div class="collapse-content">
-                  <div>Content goes here...
-                    <p>
-                      Lorem ipsum dolor sit amet, consectetur adipisicing elit.
-                      Assumenda repudiandae adipisci ad nesciunt officia doloribus, minus enim esse 
-                      reiciendis quo at impedit laudantium error, excepturi facere! Doloremque quae accusantium, excepturi.
-                    </p>
-                  </div>
-                </div>
-              </iron-collapse>
-            </div>
-          </div>
-          <div class="row-items">
-            <div class="solid-row" on-tap="toggle">
-              <!--<button on-click="toggle">toggle collapse</button>-->
-            </div>
-            <div class="solid-row-collapse">
-              <iron-collapse class="collapse">
-                <div class="collapse-content">
-                  <div>Content goes here...
-                    <p>
-                      Lorem ipsum dolor sit amet, consectetur adipisicing elit.
-                      Assumenda repudiandae adipisci ad nesciunt officia doloribus, minus enim esse 
-                      reiciendis quo at impedit laudantium error, excepturi facere! Doloremque quae accusantium, excepturi.
-                    </p>
-                  </div>
-                </div>
-              </iron-collapse>
-            </div>
-          </div>
-          <div class="solid-row">
-          </div>
         </section>
       </div>
 
@@ -319,10 +273,14 @@
         groupMems: {
           type: Array,
           value: []
-        }
+        },
+        user: {
+          type: Object
+        },
       },
       observers: [
-        'activateRequests(active)'
+        'activateRequests(active)',
+        'activateRequests(user)'
       ],
       toggle: function(e) {
         var target = e.target;
@@ -333,9 +291,13 @@
         var ic = target.nextElementSibling.querySelector("iron-collapse");
         ic.toggle();
       },
-      activateRequests: function(active){
-        if(active){
-          this.confirmUrlData()
+      activateRequests: function(state){
+        if(this.active && this.user ){
+          this.confirmUrlData();
+        }else {
+          this.groupMems = null;
+          this.DBGroupData = null;
+          this.groupSems = null;
         }
       },
       confirmUrlData: function(){
@@ -349,8 +311,8 @@
             if(retrievedData){
               var gAlias = retrievedData;
               if(gAlias.exists){
-                that.showSemesters(gAlias.ID);
-                that.showMembers(gAlias.ID);
+                that.showSemesters(gAlias.id);
+                that.showMembers(gAlias.id);
               }else{
               // TODO: if the alias doesn't exist show some UI to notify user 
               }
@@ -359,8 +321,7 @@
       },
 
       showSemesters: function(groupID) {
-        var groupSemRefPath = "/test/sems"
-        // var groupSemRefPath = ["/groups", groupID, "sems_head_details"].join("/"),
+        var groupSemRefPath = ["/groups", groupID, "sems_head_details"].join("/");
         this.$.groupSemsQuery.path = groupSemRefPath;
         this.$.groupSemsQuery.disabled = false;
       },
@@ -378,18 +339,18 @@
           that.groupMems = [];
           groupMemIDsArr.forEach(function(memID){
 
-            //TODO: REMOVE THE FOLLOWING IF STATEMENT
-            if( !memID.startsWith("memUserID") ){
-              var memRef = firebase.database().ref("users/"+memID);
-              memRef.once('value', function(snap){
+            var memRef = firebase.database().ref("users/"+memID);
+            memRef.once('value', function(snap){
+              var retrievedData = snap.val();
+              if(retrievedData){
                 var memData = {
-                  given_name : snap.val().given_name,
-                  family_name : snap.val().family_name,
-                  avatar : snap.val().picture
+                  given_name : retrievedData.given_name,
+                  family_name : retrievedData.family_name,
+                  avatar : retrievedData.picture
                 };
                 that.push('groupMems', memData );
-              });
-            }
+              }
+            });
           });
         });        
       }
