@@ -55,21 +55,21 @@
                tail="{{semPagesTail}}"></app-route>
 
 
-    <group-list active="{{groupListActive}}"
+    <group-list active="{{groupListActive}}" user="{{user}}"
                loading="{{isLoading}}"></group-list>
 
-    <group-home active="{{groupHomeActive}}"
+    <group-home active="{{groupHomeActive}}" user="{{user}}"
                 group="[[groupData.groupName]]"
                 loading="{{isLoading}}"></group-home>
 
-    <group-new active="{{groupNewActive}}"
+    <group-new active="{{groupNewActive}}" user="{{user}}"
                loading="{{isLoading}}"></group-new>
 
-    <group-manage active="{{groupManageActive}}"
+    <group-manage active="{{groupManageActive}}" user="{{user}}"
                 group="[[groupManageData.groupName]]"
                loading="{{isLoading}}"></group-manage>
 
-    <semester-pages active={{semPagesActive}}
+    <semester-pages active={{semPagesActive}} user="{{user}}"
                loading="{{isLoading}}"
                sem-pages-tail="{{semPagesTail}}"
                sem-pages-data="[[semPagesData]]"></semester-pages>
@@ -84,6 +84,12 @@
   <script>
     Polymer({
       is: 'group-pages',
+      properties: {
+        user: {
+          type: Object,
+          notify: true
+        },
+      },
       observers: [
         '_updateScroll(route)',
         '_lockScroll(isLoading)',
