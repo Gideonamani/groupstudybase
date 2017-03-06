@@ -1,5 +1,6 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
 <link rel="import" href="../../bower_components/paper-toolbar/paper-toolbar.html">
+<link rel="import" href="../../bower_components/polymerfire/firebase-query.html">
 <link rel="import" href="../../bower_components/paper-card/paper-card.html">
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../../bower_components/iron-media-query/iron-media-query.html">
@@ -74,8 +75,13 @@
         text-align: center;        
       }
     </style>
-
-    <firebase-auth id="fireAuth" user={{user}} ></firebase-auth>
+    
+    <firebase-query
+        id="groupsHDQuery"
+        disabled="true"
+        path=""
+        data="{{groupsHeadDetails}}">
+    </firebase-query>
 
     <iron-media-query query="(min-width: 960px)" query-matches="{{largeScreen}}"></iron-media-query>
     <iron-media-query query="(min-width: 560px)" query-matches="{{mediumScreen}}"></iron-media-query>
@@ -88,62 +94,15 @@
     </paper-toolbar>
 
     <div class="container">
-      <paper-card 
-        class$="{{_computedStyle(largeScreen, mediumScreen)}}"
-        image="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcT-8I2md5q3Kj-TxFjmKx5kZ1tu5aAeG8IWVwWCJ8DRs_FDgLxy">
-        <div class="card-content">
-          <div class="group-title">
-            <h1>Mabina Squad</h1>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="justified">
-            <paper-button>Hello</paper-button>
-            <paper-button>World</paper-button>
-          </div>
-        </div>
-      </paper-card>
 
-      <paper-card 
-        class$="{{_computedStyle(largeScreen, mediumScreen)}}"
-        image="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcT-8I2md5q3Kj-TxFjmKx5kZ1tu5aAeG8IWVwWCJ8DRs_FDgLxy">
-        <div class="card-content">
-          <div class="group-title">
-            <h1>Sitaki Shari</h1>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="justified">
-            <paper-button>Hello</paper-button>
-            <paper-button>World</paper-button>
-          </div>
-        </div>
-      </paper-card>
-
-      <paper-card 
-        class$="{{_computedStyle(largeScreen, mediumScreen)}}"
-        image="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcT-8I2md5q3Kj-TxFjmKx5kZ1tu5aAeG8IWVwWCJ8DRs_FDgLxy">
-        <div class="card-content">
-          <div class="group-title">
-            <h1>Utajiju Mob</h1>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="justified">
-            <paper-button>Hello</paper-button>
-            <paper-button><a href="/home/groups/eighty">GROUP NAME</a></paper-button>
-          </div>
-        </div>
-      </paper-card>
-
-      <!-- TODO: Make Place for an ALIAS!!! -->
-      <template is="dom-repeat" items="{{groupMetaArray}}">
+      <template is="dom-repeat" items="{{groupMetaArray.arr}}">
         <paper-card 
           class$="{{_computedStyle(largeScreen, mediumScreen)}}"
           image="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcT-8I2md5q3Kj-TxFjmKx5kZ1tu5aAeG8IWVwWCJ8DRs_FDgLxy">
           <div class="card-content">
             <div class="group-title">
               <h1>[[item.name]]</h1>
+              <h3>[[item.alias]]</h3>
             </div>
           </div>
           <div class="card-actions">
@@ -165,7 +124,7 @@
         </div>
         <div class="card-actions">
           <div class="justified">
-            <paper-button><a href="/home/groups/new/group"> Create A Group </a></paper-button>
+            <paper-button><a href="/home/groups/new_group"> Create A Group </a></paper-button>
           </div>
         </div>
       </paper-card>
@@ -189,32 +148,44 @@
         },
         user: {
           type: Object,
-          notify: true,
-          observer: 'userReady'
+          notify: true
         },
         groupMetaArray: {
-          type: Array,
-          notify: true,
-          value: []
+          type: Object,
+          value: {
+            arr: []
+          },
+          notify: true
         }
       },
-      userReady: function(){
-        if(this.user){
-          var that = this;
-          //Get the list of groups the user has
-          var userID = this.user.uid;
-          var userGroupsRef = firebase.database().ref("users_groups/"+userID+"/groups");
-          userGroupsRef.on('value', function(snap){
-            var userGroupsIDsArray = Object.keys(snap.val());
-
-            //For each group go fetch their short descriptions and render them on cards
-            userGroupsIDsArray.forEach(function(groupID){
-              var groupShortDescRef = firebase.database().ref("groups/short_desc/"+groupID);
-              groupShortDescRef.on('value', function(snap){
-                that.push("groupMetaArray", snap.val());
-              });
-            });
+      observers: [
+        'activateRequests(active)',
+        'userReady(user)'
+        ],
+      activateRequests: function(active){
+        this.fetchGroups();
+      },
+      userReady: function(user){
+        this.fetchGroups();
+      },
+      fetchGroups: function(){
+        var that = this;
+        if(this.active && this.user){
+        console.info("The process has started");
+          var groupListRef = firebase.database().ref("/users_groups/"+this.user.uid+"/group_list");
+          groupListRef.on('value', function(snap){
+            var retreivedData = snap.val();
+            if(retreivedData){
+              var data = Object.values(retreivedData);
+              that.set('groupMetaArray.arr', data);
+              that.notifyPath('groupMetaArray.arr');
+              // that.groupMetaArray.arr = data;
+              console.log("we recieved", Object.values(retreivedData));
+            }
           });
+        }else{
+          that.set('groupMetaArray.arr', []);
+          that.notifyPath('groupMetaArray.arr');
         }
       },
       _computedStyle: function(largeScreen, mediumScreen) {
