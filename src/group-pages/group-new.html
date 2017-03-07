@@ -23,7 +23,22 @@
         background: lightgray;
       }
       .members-input-div input {
-        width: 90%;
+        width: calc(100% - 50px);
+      }
+      div#logInMessageDiv p {
+        background: red;
+        color: white;
+        font-size: 1.15rem;
+        text-align: center;
+        padding: 10px 0;
+      }
+      div#successMessageDiv p {
+        background: limegreen;
+        color: white;
+        font-size: 1.15rem;
+        text-align: center;
+        padding: 10px 0;
+        
       }
     </style>
 
@@ -81,7 +96,7 @@
 
         <div class="members-input-div">
           <h4> Add in some member ids </h4>
-          <template is="dom-repeat" items="{{groupDetails.members}}">
+          <template is="dom-repeat" items="{{groupDetails.members_array}}">
             <div >
               <label for="g-member-[[index]]">
                 <p> Member [[index]]</p>
@@ -96,8 +111,14 @@
           </div>
         </div>
 
-        <div class="submit-div">
+        <div class="submit-div" id="submitDataDiv" hidden>
           <paper-button raised on-tap="checkData"> Create Group </paper-button>
+        </div>
+        <div class="submit-div" id="logInMessageDiv" hidden>
+          <p> You're not logged in. Please do so to continue </p>
+        </div>
+        <div class="submit-div" id="successMessageDiv" hidden>
+          <p> The new group has successfully been created. </p>
         </div>
       </form>
     </div>
@@ -129,18 +150,27 @@
             "description": "",
             "cover_thoughts" : "",
             "location": "",
-            "members": []
+            "members_array": [],
+            "members": {}
           }
         }
       },
       observers: [
-        'activateRequests(active)'
+        'activateRequests(active)',
+        'activateRequests(user)'
       ],
-      activateRequests: function(active){
-        if(active){
-          this.confirmUrlData();
+      activateRequests: function(state){
+        if(this.active){
+          // this.confirmUrlData();
           document.title = "Create a new group"
-        }        
+        }
+        if( this.active && this.user ){
+          this.$.submitDataDiv.hidden = false;
+          this.$.logInMessageDiv.hidden = true;
+        }else{
+          this.$.submitDataDiv.hidden = true;
+          this.$.logInMessageDiv.hidden = false;
+        }
       },
       confirmUrlData: function(){},
       checkData: function(){
@@ -154,6 +184,8 @@
         }
       },
       clearForm: function(){
+        var form1 = this.$$('#form1');
+        form1.classList.remove("form-feedback-ui");
         this.groupDetails = {
           "name" : "",
           "alias" : "",
@@ -162,7 +194,8 @@
           "description": "",
           "cover_thoughts" : "",
           "location": "",
-          "members": []
+          "members_array": [],
+          "members": {}
         }
       },
       saveDataToDB: function(){
@@ -176,8 +209,9 @@
         }
 
         var memberObj = {};
-        groupData.members.forEach(function(member){memberObj[member] = true});
+        groupData.members_array.forEach(function(member){memberObj[member] = true});
         groupData.members = memberObj;
+        groupData.members_array.push(creatorUserID);
         groupData.members[creatorUserID] = true;
 
         //put in some data in the homefeed notifying a new group creation.
@@ -221,11 +255,11 @@
         });
       },
       addMember: function(){
-        this.push('groupDetails.members', new String());
+        this.push('groupDetails.members_array', new String());
       },
       removeMember: function(e){
         var index = e.target.name;
-        this.splice('groupDetails.members', index, 1);
+        this.splice('groupDetails.members_array', index, 1);
       }
     });
   </script>
