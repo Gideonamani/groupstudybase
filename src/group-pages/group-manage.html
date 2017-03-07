@@ -1,30 +1,127 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
-<link rel="import" href="../../bower_components/polymerfire/firebase-auth.html">
+<link rel="import" href="../../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../gsb-icons.html">
 <link rel="import" href="../shared-styles.html">
+<link rel="import" href="group-styles.html">
 
 <dom-module id="group-manage">
+
   <template>
-    <style include="shared-styles">
-      :host {
+
+    <style  include="shared-styles group-styles">
+       :host {
         display: none;
       }
-      :host([active]) {
+       :host([active]) {
         display: block;
       }
+      .members-input-div paper-button {
+        background: #fdfdfd;
+      }
+      .members-input-div, .members-input-div .input-div {
+        background: lightgray;
+      }
+      .members-input-div input {
+        width: calc(100% - 50px);
+      }
+      div#redInfoDiv p {
+        background: red;
+        color: white;
+        font-size: 1.15rem;
+        text-align: center;
+        padding: 10px 0;        
+      }
+      div#successMessageDiv p {
+        background: limegreen;
+        color: white;
+        font-size: 1.15rem;
+        text-align: center;
+        padding: 10px 0;  
+        
+      }
     </style>
-    
-    <firebase-auth id="fireAuth" user={{user}}></firebase-auth> 
 
+    <div class="page-container">
+      <form id="form1" onsubmit="return false">
+        <div class="input-div">
+          <label for="g-name">
+            <p> Name </p>
+            <input id="g-name" type="text" value="{{groupDetails.name::input}}" required>
+            <p class="invalid-remarks"> Write in something here please. </p>
+          </label>
+        </div>
 
-    <!--<template is="dom-if" if="[[user]]">-->
-      <div class="card">
-        <div class="circle">3</div>
-        <h1> GROUP MANAGE </h1>
-        <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-        <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
-      </div>
-    <!--</template>-->
+        <div class="input-div">
+          <label for="g-alias">
+            <p> Alias </p>
+            <input id="g-alias" type="text" value="{{groupDetails.alias::input}}" required>
+          </label>
+        </div>
 
+        <div class="input-div">
+          <label for="g-logo-url">
+            <p> Logo Url </p>
+            <input id="g-logo-url" type="url" value="{{groupDetails.logo::input}}">
+          </label>
+        </div>
+
+        <div class="input-div">
+          <label for="g-cover-photo-url">
+            <p> Cover Photo </p>
+            <input id="g-cover-photo-url" type="url" value="{{groupDetails.cover_photo::input}}">
+          </label>
+        </div>
+
+        <div class="input-div">
+          <label for="g-desc">
+            <p> Description </p>
+            <input id="g-desc" type="text" value="{{groupDetails.description::input}}">
+          </label>
+        </div>
+
+        <div class="input-div">
+          <label for="g-cover-thoughts">
+            <p> Cover Thoughts </p>
+            <input id="g-cover-thoughts" value="{{groupDetails.cover_thoughts::input}}">
+          </label>
+        </div>
+
+        <div class="input-div">
+          <label for="g-location">
+            <p> Location </p>
+            <input id="g-location" type="text" value="{{groupDetails.location::input}}">
+          </label>
+        </div>
+
+        <div class="members-input-div">
+          <h4> Add in some member ids </h4>
+          <template is="dom-repeat" items="{{groupDetails.members_array}}">
+            <div >
+              <label for="g-member-[[index]]">
+                <p> Member [[index]]</p>
+                <input class="members" id="g-member-[[index]]" type="text" value="{{item::input}}" required>
+                <paper-icon-button icon="gsb-icons:close" on-tap="removeMember" name="[[index]]"></paper-icon-button>
+              </label>
+            </div>
+          </template>
+
+          <div class="input-div">
+            <paper-button raised on-tap="addMember"> Add Member IDs </paper-button>
+          </div>
+        </div>
+
+        <div class="submit-div" id="submitDataDiv">
+          <paper-button raised on-tap="checkData"> Save Changes </paper-button>
+        </div>
+        <div class="submit-div" id="redInfoDiv" >
+          <p> [[redMessage]] </p>
+        </div>
+        <div class="submit-div" id="successMessageDiv" hidden>
+          <p> The new group changes have successfully been saved. </p>
+        </div>
+      </form>
+    </div>
   </template>
 
   <script>
@@ -36,10 +133,184 @@
           value: false,
           reflectToAttribute: true
         },
-        group: {
-          type: String
+        user: {
+          type: Object,
         },
+        group: {
+          type: String,
+        },
+        groupID: {
+          type: String,
+          value: null
+        },
+        redMessage: {
+          type: String,
+          value: null
+        },
+        loading: {
+          type: Boolean,
+          value: false,
+          notify: true
+        },
+        groupDetails: {
+          type: Object,
+          value: {
+            "name" : "",
+            "alias" : "",
+            "logo" : "",
+            "description": "",
+            "cover_thoughts" : "",
+            "location": "",
+            "members_array": [],
+            "members": {}
+          }
+        }
+      },
+      observers: [
+        'activateRequests(active)',
+        'activateRequests(user)'
+      ],
+      activateRequests: function(state){
+        if(this.active){
+          document.title = "Create a new group"
+        }
+        if( this.active && this.user ){
+          this.confirmUrlData();
+          this.redMessage = "Getting the group data..."
+        }else{
+          this.$.submitDataDiv.hidden = true;
+          this.$.redInfoDiv.hidden = false;
+          this.redMessage = "You're not logged in. Please log in to continue."
+        }
+      },
+      confirmUrlData: function(){
+        var that = this;
+        // Check if the alias exists if yes retrieve the group id
+        var groupAlias = this.group;
+        var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
+        groupAliasRef.once('value', function(snap){
+          var retrievedData = snap.val();
+          if(retrievedData){
+            var groupID = retrievedData.id;
+            if(groupID){
+              that.getGroupData(groupID);
+              that.groupID = groupID;
+            }
+          }else {
+            that.redMessage = "Such a group does not exist!";
+          }
+        })
+      },
+      getGroupData: function(groupID){
+        var that = this;
+        var groupRef = firebase.database().ref("groups/full_details/"+groupID);
+        groupRef.once('value', function(snap){
+          var retrievedData = snap.val();
+          if(retrievedData){
+            that.groupDetails = retrievedData;
+            that.$.submitDataDiv.hidden = false;
+            that.$.redInfoDiv.hidden = true;
+            that.redMessage = "Group Data successfully retrived.";
+          }
+        });
+      },
+      checkData: function(){
+        var form1 = this.$$('#form1');
+        form1.reportValidity();
+        form1.classList.add("form-feedback-ui");
+        var formIsValid = form1.checkValidity();
+        if( formIsValid ){
+            //send the data to DB
+            this.saveDataToDB();
+        }
+      },
+      clearForm: function(){
+        var form1 = this.$$('#form1');
+        form1.classList.remove("form-feedback-ui");
+        this.groupDetails = {
+          "name" : "",
+          "alias" : "",
+          "logo" : "",
+          "cover_photo" : "",
+          "description": "",
+          "cover_thoughts" : "",
+          "location": "",
+          "members_array": [],
+          "members": {}
+        }
+      },
+      // saveDataToDB: function(){
+      //   var groupID = this.groupID;
+      //   console.log(groupID);
+      // },
+      saveDataToDB: function(){
+        var creatorUserID = this.user.uid;
+        var groupID = this.groupID;
+        var groupData = this.groupDetails;
+        var groupHeadDetails = {
+          name: groupData.name,
+          alias: groupData.alias,
+          logo: groupData.logo,
+        }
+
+        var memberObj = {};
+        groupData.members_array.forEach(function(member){memberObj[member] = true});
+        groupData.members = memberObj;
+        //always push the creator's id to make sure they don't delete themselves
+        if( groupData.members_array.indexOf(creatorUserID) < 0 ){
+          groupData.members_array.push(creatorUserID);
+          groupData.members[creatorUserID] = true;
+        }
+
+        //put in some data in the homefeed notifying that the group was edited.
+        // var homefeedData = {
+        //   type: "group_edited",
+        //   group_edited: true,
+        //   data: groupHeadDetails
+        // };
+        // var feedID = firebase.database().ref("/homefeeds").push().key;
+
+        var aliasData = {
+            "id": groupID,
+            "exists": true
+        };
+
+        var updates = {};
+        updates['/groups/full_details/' + groupID] = groupData;
+        updates['/groups/head_details/' + groupID] = groupHeadDetails;
+        // updates['/homefeeds/' + groupID + "/" + feedID] = homefeedData ;
+        updates['/aliases/groups/' + groupData.alias] = aliasData ;
+        updates['/users_groups/'+ creatorUserID + "/is_member_of/" + groupID] = true;
+        updates['/users_groups/'+ creatorUserID + "/group_list/" + groupID] = groupHeadDetails;
+
+        firebase.database().ref().update(updates);
+        
+        //put members usergroups this groupID in some kind of FOR_LOOP;
+        this.pushGroupIdToMembers(groupID, groupHeadDetails);
+
+        //clean the form sheet
+        this.clearForm();
+        this.$.successMessageDiv.hidden = false;
+      },
+      pushGroupIdToMembers: function(groupID, groupHeadDetails){
+        var memberInputs = this.$$("#form1").querySelectorAll("input.members");
+        var memberIDsArray = [];
+        memberInputs.forEach(function(item){memberIDsArray.push(item.value)});
+        memberIDsArray.forEach(function(memID){
+          var updates = {};
+          updates['/users_groups/'+ memID + "/is_member_of/" + groupID] = true;
+          updates['/users_groups/'+ memID + "/group_list/" + groupID] = groupHeadDetails;
+          firebase.database().ref().update(updates);
+        });
+      },
+      addMember: function(){
+        this.push('groupDetails.members_array', new String());
+      },
+      removeMember: function(e){
+        var index = e.target.name;
+        this.splice('groupDetails.members_array', index, 1);
       }
     });
   </script>
+
 </dom-module>
