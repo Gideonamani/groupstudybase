@@ -1,30 +1,88 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
-<link rel="import" href="../../bower_components/polymerfire/firebase-auth.html">
+<link rel="import" href="../../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../shared-styles.html">
+<link rel="import" href="group-styles.html">
 
 <dom-module id="semester-new">
   <template>
-    <style include="shared-styles">
-      :host {
+    <style include="shared-styles group-styles">
+       :host {
         display: none;
       }
-      :host([active]) {
+
+       :host([active]) {
         display: block;
       }
     </style>
-    
-    <firebase-auth id="fireAuth" user={{user}}></firebase-auth> 
 
+    <div class="page-container">
+      <h1> Create a new semester </h1>
+      <form id="form" onsubmit="return false">
+        <div class="input-div">
+          <label for="sem-name">
+            <p> Name </p>
+            <input id="sem-name" type="text" value="{{semesterDetails.name::input}}" required>
+            <p class="invalid-remarks"> Write in something here please. </p>
+          </label>
+        </div>
 
-    <!--<template is="dom-if" if="[[user]]">-->
-      <div class="card">
-        <div class="circle">45</div>
-        <h1> SEMESTER NEEEEW </h1>
-        <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-        <p>Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Lorem ipsum dolor sit amet, per in nusquam nominavi periculis, sit elit oportere ea.Cu mei vide viris gloriatur, at populo eripuit sit.</p>
+        <div class="input-div">
+          <label for="sem-alias">
+            <p> Alias </p>
+            <input id="sem-alias" type="text" value="{{semesterDetails.alias::input}}" required>
+            <p class="invalid-remarks"> Write in something here please. </p>
+            <p class="input-nudge"> Please make sure the alias does NOT contain: spaces or $,#,.,[,] </p>
+          </label>
+        </div>
+
+        <div class="input-div">
+          <label for="sem-start-date">
+            <p> Semester Start Date </p>
+            <input id="sem-start-date" type="date" value="{{semesterDetails.start_date::input}}">
+          </label>
+        </div>
+
+        <div class="input-div">
+          <label for="sem-end-date">
+            <p> Semester End Date </p>
+            <input id="sem-end-date" type="date" value="{{semesterDetails.end_date::input}}">
+          </label>
+        </div>
+
+        <div class="input-div">
+          <label for="sem-desc">
+            <p> Description </p>
+            <input id="sem-desc" type="text" value="{{semesterDetails.description::input}}">
+          </label>
+        </div>
+
+        <div class="input-div">
+          <label for="sem-location">
+            <p> Location </p>
+            <input id="sem-location" type="text" value="{{semesterDetails.location::input}}">
+          </label>
+        </div>
+
+        <div class="input-div">
+          <label for="sem-google-calendar-timetable">
+            <p> Google Calendar Timetable </p>
+            <input id="sem-google-calendar-timetable" type="email" value="{{semesterDetails.google_calendar_id::input}}">
+          </label>
+        </div>
+
+        <div class="submit-div" id="submitDataDiv" hidden>
+          <paper-button raised on-tap="checkData"> Create Semester </paper-button>
+        </div>
+      </form>
+
+      <div class="bottom-div" id="redInfoDiv" hidden>
+        <p> [[redMessage]] </p>
       </div>
-    <!--</template>-->
-      
+      <div class="bottom-div" id="successMessageDiv" hidden>
+        <p> The new group changes have successfully been saved. </p>
+      </div>
+    </div>
+
   </template>
 
   <script>
@@ -36,9 +94,198 @@
           value: false,
           reflectToAttribute: true
         },
+        user: {
+          type: Object
+        },
+        userIsMember: {
+          type: Boolean,
+          value: false
+        },
         group: {
           type: String
         },
+        groupID: {
+          type: String
+        },
+        semesterDetails: {
+          type: Object,
+          value: {
+            "name": "",
+            "alias": "",
+            "start_date": "",
+            "end_date": "",
+            "description": "",
+            "location": "",
+            "deadlines": "",
+            "notice_board": "",
+            "google_calendar_id": "",
+          }
+        },
+        loading: {
+          type: Boolean,
+          value: false,
+          notify: true
+        },
+        redMessage: {
+          type: String
+        },
+      },
+      observers: [
+        'activateRequests(active)',
+        'activateRequests(user)'
+      ],
+      ready: function () {
+        var semNameInput = this.$$("#sem-name");
+        var semAliasInput = this.$$("#sem-alias");
+        // semNameInput.oninput = function(){
+        //   semAliasInput.value = semNameInput.value.replace(/ /g, "_");
+        // }
+        semAliasInput.oninput = function () {
+          semAliasInput.value = semAliasInput.value.replace(/ |\.|\$|#|\[|\]/gi, function (char) {
+            return "_";
+          });
+        }
+      },
+      activateRequests: function (state) {
+        if (this.active) {
+          document.title = "Create a New Semester";
+        }
+        if (this.active && this.user) {
+          this.confirmUrlData();
+          this.redMessage = "Getting the group data...";
+        } else {
+          this.$.submitDataDiv.hidden = true;
+          this.$.successMessageDiv.hidden = true;
+          this.$.redInfoDiv.hidden = false;
+          this.redMessage = "You're not logged in. Please log in to continue.";
+        }
+      },
+      confirmUrlData: function () {
+        //if the group alias exists and user is group memebervar that = this;
+        var that = this;
+        // Check if the alias exists if yes retrieve the group id
+        var groupAlias = this.group;
+        var groupAliasRef = firebase.database().ref("aliases/groups/" + groupAlias);
+        groupAliasRef.once('value', function (snap) {
+          var retrievedData = snap.val();
+          if (retrievedData) {
+            var groupID = retrievedData.id;
+            if (groupID) {
+              that.getGroupData(groupID);
+              that.groupID = groupID;
+            }
+          } else {
+            that.redMessage = "Such a group does not exist!";
+          }
+        });
+      },
+      getGroupData: function (groupID) {
+        // make sure the user is a memeber
+        //if member show the create semester button
+        var that = this;
+        var userID = this.user.uid;
+        var groupRef = firebase.database().ref("groups/full_details/" + groupID);
+        groupRef.once('value', function (snap) {
+          var retrievedData = snap.val();
+          if (retrievedData.members[userID] === true) {
+            that.$.submitDataDiv.hidden = false;
+            that.$.redInfoDiv.hidden = true;
+            that.userIsMember = true;
+            that.redMessage = "Yeap you are a member";
+          } else {
+            that.redMessage = "You are NOT a member!!!";
+          }
+        });
+      },
+      checkData: function () {
+        var form = this.$$('#form');
+        form.reportValidity();
+        form.classList.add("form-feedback-ui");
+        var formIsValid = form.checkValidity();
+        if (formIsValid && this.userIsMember) {
+          //send the data to DB
+          this.saveDataToDB();
+        }
+      },
+      saveDataToDB: function () {
+        console.log(this.semesterDetails);
+
+        var creatorUserID = this.user.uid;
+        var groupID = this.groupID;
+        var semesterID = firebase.database().ref("/semesters").push().key;
+        var semesterData = this.semesterDetails;
+        var semesterAlias = semesterData.alias;
+        var semesterHeadDetails = {
+          name: semesterData.name,
+          alias: semesterData.alias,
+          start_date: semesterData.start_date,
+          end_date: semesterData.end_date,
+          description: semesterData.description
+        }
+
+        // create 1) deadline and 2) notice_board bucket pointers
+        semesterData.deadlines = semesterID;
+        semesterData.notice_board = semesterID;
+
+        // put in some data in the homefeed notifying that the group was edited.
+        var homefeedData = {
+          type: "semester_created",
+          semester_created: true,
+          data: semesterHeadDetails
+        };
+        var feedID = firebase.database().ref("/homefeeds").push().key;
+
+        var page_managerData = {
+          "id": semesterID,
+          "exists": true
+        };
+
+        var updates = {};
+        updates['/semesters/full_details/' + semesterID] = semesterData;
+        updates['/semesters/head_details/' + semesterID] = semesterHeadDetails;
+        //semesterData is so small, so just save as is to the group
+        updates['/groups/sems_head_details/'+ groupID + "/" + semesterID] = semesterData;
+        updates['/homefeeds/' + groupID + "/" + feedID] = homefeedData ;
+        updates['/page_manager/'+groupID+ '/sem_names/' + semesterAlias] = page_managerData;
+
+        firebase.database().ref().update(updates);
+
+        //set the current last group semester if the user agrees
+        var groupAlias = this.group;
+        this.setLastGrSem( groupAlias, groupID, semesterAlias, semesterID);
+
+        //clean the form sheet
+        this.clearForm();
+        var sDiv = this.$.successMessageDiv;
+        sDiv.hidden = false;
+        setTimeout(function(){ sDiv.hidden = true }, 3000);
+      },
+      setLastGrSem: function(groupAlias, groupID, semesterAlias, semesterID){
+        var userID = this.user.uid;
+        if(userID && groupAlias && groupID && semesterAlias && semesterID){
+          var lastGrSemData =  {
+              "groupName": groupAlias,
+              "groupID": groupID,
+              "semesterName": semesterAlias,
+              "semesterID": semesterID
+          };
+          firebase.database().ref("/last_GrSem/"+userID).set(lastGrSemData);
+        }
+      },
+      clearForm: function(){
+        var form = this.$$('#form');
+        form.classList.remove("form-feedback-ui");
+        this.semesterDetails = {
+          "name": "",
+          "alias": "",
+          "start_date": "",
+          "end_date": "",
+          "description": "",
+          "location": "",
+          "deadlines": "",
+          "notice_board": "",
+          "google_calendar_id": "",
+        }
       }
     });
   </script>
