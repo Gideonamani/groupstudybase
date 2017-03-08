@@ -32,6 +32,8 @@
           <label for="g-alias">
             <p> Alias </p>
             <input id="g-alias" type="text" value="{{groupDetails.alias::input}}" required>
+            <p class="invalid-remarks"> Write in something here please. </p>
+            <p class="input-nudge"> Please make sure the alias does NOT contain: spaces or $,#,.,[,] </p>
           </label>
         </div>
 
@@ -137,6 +139,14 @@
         'activateRequests(active)',
         'activateRequests(user)'
       ],
+      ready: function () {
+        var groupAliasInput = this.$$("#g-alias");
+        groupAliasInput.oninput = function () {
+          groupAliasInput.value = groupAliasInput.value.replace(/ |\.|\$|#|\[|\]/gi, function (char) {
+            return "_";
+          });
+        }
+      },
       activateRequests: function(state){
         if(this.active){
           // this.confirmUrlData();
@@ -187,6 +197,7 @@
           name: groupData.name,
           alias: groupData.alias,
           logo: groupData.logo,
+          creation_time: groupData.creation_time
         }
 
         var memberObj = {};

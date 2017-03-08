@@ -119,6 +119,7 @@
             "deadlines": "",
             "notice_board": "",
             "google_calendar_id": "",
+            "creation_time" : "",
           }
         },
         loading: {
@@ -210,17 +211,21 @@
       saveDataToDB: function () {
         console.log(this.semesterDetails);
 
+        var semesterData = this.semesterDetails;
         var creatorUserID = this.user.uid;
         var groupID = this.groupID;
         var semesterID = firebase.database().ref("/semesters").push().key;
-        var semesterData = this.semesterDetails;
         var semesterAlias = semesterData.alias;
+        var nowTime = new Date().toISOString();
+        semesterData.creation_time = nowTime;
+
         var semesterHeadDetails = {
           name: semesterData.name,
           alias: semesterData.alias,
           start_date: semesterData.start_date,
           end_date: semesterData.end_date,
-          description: semesterData.description
+          description: semesterData.description,
+          creation_time: semesterData.creation_time
         }
 
         // create 1) deadline and 2) notice_board bucket pointers
@@ -285,6 +290,7 @@
           "deadlines": "",
           "notice_board": "",
           "google_calendar_id": "",
+          "creation_time" : "",
         }
       }
     });
