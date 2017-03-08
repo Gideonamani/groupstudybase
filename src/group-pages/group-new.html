@@ -16,30 +16,6 @@
        :host([active]) {
         display: block;
       }
-      .members-input-div paper-button {
-        background: #fdfdfd;
-      }
-      .members-input-div, .members-input-div .input-div {
-        background: lightgray;
-      }
-      .members-input-div input {
-        width: calc(100% - 50px);
-      }
-      div#logInMessageDiv p {
-        background: red;
-        color: white;
-        font-size: 1.15rem;
-        text-align: center;
-        padding: 10px 0;
-      }
-      div#successMessageDiv p {
-        background: limegreen;
-        color: white;
-        font-size: 1.15rem;
-        text-align: center;
-        padding: 10px 0;
-        
-      }
     </style>
 
     <div class="page-container">
@@ -114,7 +90,7 @@
         <div class="submit-div" id="submitDataDiv" hidden>
           <paper-button raised on-tap="checkData"> Create Group </paper-button>
         </div>
-        <div class="submit-div" id="logInMessageDiv" hidden>
+        <div class="submit-div" id="redInfoDiv" hidden>
           <p> You're not logged in. Please do so to continue </p>
         </div>
         <div class="submit-div" id="successMessageDiv" hidden>
@@ -146,7 +122,9 @@
           value: {
             "name" : "",
             "alias" : "",
+            "creation_time" : "",
             "logo" : "",
+            "cover_photo" : "",
             "description": "",
             "cover_thoughts" : "",
             "location": "",
@@ -162,14 +140,14 @@
       activateRequests: function(state){
         if(this.active){
           // this.confirmUrlData();
-          document.title = "Create a new group"
+          document.title = "Create a new group";
         }
         if( this.active && this.user ){
           this.$.submitDataDiv.hidden = false;
-          this.$.logInMessageDiv.hidden = true;
+          this.$.redInfoDiv.hidden = true;
         }else{
           this.$.submitDataDiv.hidden = true;
-          this.$.logInMessageDiv.hidden = false;
+          this.$.redInfoDiv.hidden = false;
         }
       },
       confirmUrlData: function(){},
@@ -189,6 +167,7 @@
         this.groupDetails = {
           "name" : "",
           "alias" : "",
+          "creation_time" : "",
           "logo" : "",
           "cover_photo" : "",
           "description": "",
@@ -200,8 +179,10 @@
       },
       saveDataToDB: function(){
         var creatorUserID = this.user.uid;
-        var groupID = firebase.database().ref("/groups").push().key;
         var groupData = this.groupDetails;
+        var groupID = firebase.database().ref("/groups").push().key;
+        var nowTime = new Date().toISOString();
+        groupData.creation_time = nowTime;
         var groupHeadDetails = {
           name: groupData.name,
           alias: groupData.alias,
