@@ -1,5 +1,7 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/paper-input/paper-input-container.html">
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../gsb-icons.html">
 <link rel="import" href="../shared-styles.html">
@@ -20,20 +22,27 @@
 
     <div class="page-container">
       <form id="form1" onsubmit="return false">
+
         <div class="input-div">
           <label for="g-name">
             <p> Name </p>
-            <input id="g-name" type="text" value="{{groupDetails.name::input}}" required>
-            <p class="invalid-remarks"> Write in something here please. </p>
+            <div class="input-with-icon-div">
+              <paper-icon-button icon="gsb-icons:close"></paper-icon-button>
+              <input id="g-name" type="text" value="{{groupDetails.name::input}}" required>
+              <p class="invalid-remarks"> Write in something here please. </p>
+            </div>
           </label>
         </div>
 
         <div class="input-div">
           <label for="g-alias">
             <p> Alias </p>
-            <input id="g-alias" type="text" value="{{groupDetails.alias::input}}" required>
-            <p class="invalid-remarks"> Write in something here please. </p>
-            <p class="input-nudge"> Please make sure the alias does NOT contain: spaces or $,#,.,[,] </p>
+            <div class="input-with-icon-div">
+              <iron-icon icon="gsb-icons:menu"></iron-icon>
+              <input id="g-alias" type="text" value="{{groupDetails.alias::input}}" required>
+              <p class="invalid-remarks"> Write in something here please. </p>
+              <p class="input-nudge"> Please make sure the alias does NOT contain: spaces or $,#,.,[,] </p>
+            </div>
           </label>
         </div>
 
