@@ -1,5 +1,6 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
 <link rel="import" href="../../bower_components/paper-input/paper-input-container.html">
+<link rel="import" href="../../bower_components/paper-tooltip/paper-tooltip.html">
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
@@ -17,6 +18,17 @@
       }
        :host([active]) {
         display: block;
+      }
+      .red {
+        color: red;
+      }
+      .green {
+        color: springgreen;
+      }
+      paper-tooltip {
+        --paper-tooltip:	{
+          font-size: 0.85rem;
+        };
       }
     </style>
 
@@ -38,7 +50,8 @@
           <label for="g-alias">
             <p> Alias </p>
             <div class="input-with-icon-div">
-              <iron-icon icon="gsb-icons:menu"></iron-icon>
+              <iron-icon id="alias-input-icon" icon=""></iron-icon>
+              <paper-tooltip id="alias-tooltip" for="alias-input-icon"> [[tooltipMsg]] </paper-tooltip>
               <input id="g-alias" type="text" value="{{groupDetails.alias::input}}" required>
               <p class="invalid-remarks"> Write in something here please. </p>
               <p class="input-nudge"> Please make sure the alias does NOT contain: spaces or $,#,.,[,] </p>
@@ -142,7 +155,11 @@
             "members_array": [],
             "members": {}
           }
-        }
+        },
+        tooltipMsg: {
+          type: String,
+          value: ""
+        },
       },
       observers: [
         'activateRequests(active)',
@@ -150,10 +167,38 @@
       ],
       ready: function () {
         var groupAliasInput = this.$$("#g-alias");
+        var aliasInputIcon = this.$$("#alias-input-icon");
+        var aliasTooltip = this.$$("#alias-tooltip");
+        var that = this;
+        // groupAliasInput.oninput = function () {
         groupAliasInput.oninput = function () {
           groupAliasInput.value = groupAliasInput.value.replace(/ |\.|\$|#|\[|\]/gi, function (char) {
             return "_";
           });
+          if(groupAliasInput.value !== ""){
+            aliasRef = firebase.database().ref("aliases/groups/" + groupAliasInput.value);
+            aliasRef.once('value', function(snap){
+              if(snap.val()){
+                //change the icon and notify that the alias is taken!!!
+                console.log("ALIAS TAKEN!!!");
+                that.tooltipMsg = "This alias has already been picked.";
+                aliasTooltip.show();
+                aliasInputIcon.icon = "gsb-icons:cancel";
+                aliasInputIcon.classList.remove("green");
+                aliasInputIcon.classList.add("red");
+              }else {
+                that.tooltipMsg = new String();
+                aliasTooltip.hide();
+                aliasInputIcon.icon = "gsb-icons:check";
+                aliasInputIcon.classList.remove("red");
+                aliasInputIcon.classList.add("green");
+              }
+            });
+          }else{
+                aliasInputIcon.icon = "";
+                aliasInputIcon.classList.remove("red");
+                aliasInputIcon.classList.remove("green");
+          }
         }
       },
       activateRequests: function(state){
