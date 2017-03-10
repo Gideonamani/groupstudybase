@@ -40,6 +40,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       .home-container {
         padding: 2px 2px;               
       }
+      .home-container.page-container {
+        padding: 2px 2px;
+        border: none;
+        background: transparent;
+        box-shadow: none;
+      }
       div.notice-board-feed {
         background: yellow;
         color: red;
@@ -54,38 +60,54 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       }  
     </style>
 
-    <!--TODO:
-    Look at the url address bar and display pages accordingly with data from the DB
-    - if user is logged out: show splash screen of the app goodies
-    - if just group_name show the available semester cards-->
-
-    <fire-auth id="fireAuth" user={{user}}></fire-auth>
+    <firebase-query
+        id="homefeedQuery"
+        disabled="true"
+        path=""
+        data="{{homefeed}}">
+    </firebase-query>
 
     <app-location route="{{route}}"></app-location>
-    <app-route route="{{route}}" pattern="/home/:tabName" data="{{data}}">
+    <app-route route="{{route}}" pattern="/home/:tabName" data="{{routeData}}">
     </app-route>
 
-    <iron-ajax
-        id="homefeedAJAX"
-        auto
-        url="/src/jsons/homefeed.json"
-        handle-as="json"
-        on-response="changeToArray"
-        ></iron-ajax>    
 
-    <paper-tabs selected='{{data.tabName}}' attr-for-selected='key' fallback-selection="main">
+
+    <paper-tabs selected='{{routeData.tabName}}' attr-for-selected='key' fallback-selection="main">
       <paper-tab key='main'><a href="/home/main">Home where you belong!</a></paper-tab>
       <paper-tab key='groups'><a href="/home/groups/group_list">Your groups</a></paper-tab>
-      <!--<paper-tab key='baz'>Baz!</paper-tab>-->
+
     </paper-tabs>
 
     <div>
-      <neon-animated-pages selected='{{data.tabName}}' attr-for-selected='key'>
+      <neon-animated-pages selected='{{routeData.tabName}}' attr-for-selected='key'>
         <neon-animatable key='main'>
+          <div class="home-container page-container" id="logInWelcomeDiv" hidden>
+            <h1> WELCOME! </h1>
+            <h2> Please sign in </h2>
+          </div>
 
-          <div class="home-container page-container">
-
+          <div class="home-container page-container" id="loggedInDiv" hidden>
+            <div id="hasLastGrSem" hidden>
               <template is="dom-repeat" items="[[homefeed]]">
+                <template is="dom-if" if="[[item.group_creation]]">
+                  <div class="notice-board-feed">
+                    <h3> This is a GROUP CREATED </h3>
+                    <h2> [[item.data.name]] </h2>
+                    <h5> [[item.data.description]] </h5>
+                    <h6> [[item.data.creation_time]] </h6>
+                  </div>
+                </template>
+                <template is="dom-if" if="[[item.semester_created]]">
+                  <div class="notice-board-feed">
+                    <h3> semester created </h3>
+                    <h2> [[item.data.name]] </h2>
+                    <h5> [[item.data.description]] </h5>
+                    <h6> [[item.data.creation_time]] </h6>
+                  </div>
+                </template>
+
+
                 <template is="dom-if" if="[[item.lecture]]">
                   <div class="lecture-feed">
                     <h3> This is a lecture </h3>
@@ -94,7 +116,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <h5> [[item.data.lec_date]] </h5>
                     <h6> [[item.data.creation_time]] </h6>
                   </div>
-                </template >
+                </template>
                 <template is="dom-if" if="[[item.notice_board]]">
                   <div class="notice-board-feed">
                     <h3> This is a notice-board </h3>
@@ -102,19 +124,22 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <h5> [[item.data.notice_id]] </h5>
                     <h6> [[item.data.creation_time]] </h6>
                   </div>
-                </template >
+                </template>
               </template>
 
               <!--Today's Timetable Section-->
               <todays-timetable></todays-timetable>
-    
+            </div>
+            <div id="hasNoLastGrSem" hidden>
+              <h1>Please create a group and semester to continue enjoying what the app has to offer..</h1>
+            </div>
           </div>
           <gsb-footer></gsb-footer>
         </neon-animatable>
 
         <neon-animatable key='groups'>
 
-          <group-pages route="{{route}}"></group-pages>
+          <group-pages route="{{route}}" user="{{user}}"></group-pages>
           <gsb-footer></gsb-footer>
           
         </neon-animatable>
@@ -128,19 +153,53 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     Polymer({
       is: 'gsb-home',
       properties: {
-        homefeed : {
-          type: Array,
-          value: [],
-          notify: true
-        }
+        user: {
+          type: Object,
+          notify: true,
+          observer: 'userReady'
+        },
+        grsem: {
+          type: Object,
+          observer: 'grsemReady'
+        },
       },
+      observers: [
+        'activateRequests(user)',
+        'activateRequests(routeData)'
+      ],
       ready: function(){
         console.log("%cKaribu SANA!!!\n%cApp has deployed successfully and is ready for action\n%c #SoCool","font-size:1.5em;color:#4558c9;","color:#d61a7f;font-size:1em;","color:#56faaf;font-size:1.2em;");
       },
-      changeToArray: function(data){
-        var response = this.$.homefeedAJAX.lastResponse;
-        this.homefeed = Object.values(response);
-      }
+      userReady: function(){ 
+        if(this.user){
+          this.$.logInWelcomeDiv.hidden = true;
+          this.$.loggedInDiv.hidden = false;
+        }else{
+          this.$.logInWelcomeDiv.hidden = false;
+          this.$.loggedInDiv.hidden = true;
+        }
+      },
+      grsemReady: function(){
+        if(this.grsem){
+          this.$.hasLastGrSem.hidden = false;
+          this.$.hasNoLastGrSem.hidden = true;
+        }else{
+          this.$.hasLastGrSem.hidden = true;
+          this.$.hasNoLastGrSem.hidden = false;
+        }
+      },
+      activateRequests: function(state){
+        if(this.user &&  this.routeData){
+          if ( this.routeData.tabName == "main"){
+           this.showHomefeed(this.grsem.groupID)
+          }
+        }
+      },
+      showHomefeed: function(groupID) {
+        this.$.homefeedQuery.disabled = false;
+        var homefeedPath = "/homefeeds/"+groupID;
+        this.$.homefeedQuery.path = homefeedPath;
+      },
     });
   </script>
 </dom-module>
