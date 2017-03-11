@@ -3,6 +3,7 @@
 <link rel="import" href="../../bower_components/iron-collapse/iron-collapse.html">
 <link rel="import" href="../../bower_components/k-avatar/k-avatar.html">
 <link rel="import" href="../../bower_components/paper-toggle-button/paper-toggle-button.html">
+<link rel="import" href="../../bower_components/paper-toast/paper-toast.html">
 <link rel="import" href="../../bower_components/polymerfire/firebase-query.html">
 <link rel="import" href="../gsb-icons.html">
 <link rel="import" href="../shared-styles.html">
@@ -39,7 +40,7 @@
         border-radius: 2px;
         box-shadow: #bababa 0px 0px 1px 1px;
         padding-bottom: 10px;
-        margin-bottom: 5px;      
+        margin-bottom: 5px;
       }
       .info-bar {
         padding: 10px 20px;
@@ -181,7 +182,6 @@
       <a href="/home/groups/manage_group/[[DBGroupData.alias]]"> <paper-icon-button icon="gsb-icons:edit"></paper-icon-button> </a>
       <paper-icon-button icon="gsb-icons:insert-photo"></paper-icon-button>
 
-      <!--TODO Edit this-->
       <h1 class="bottom title">[[DBGroupData.name]]</h1> 
     </paper-toolbar>
 
@@ -220,11 +220,17 @@
                 <iron-collapse class="collapse">
                   <div class="collapse-content">
                     <div>
-                      <h5 style="margin: 12px 0"> <span style="margin-right: 10%;"> Start date: [[item.start_date]]</span> <span> End date: [[item.end_date]] </span></h5>
-                      <p style="font-weight: bold"> Semester Description </p>
-                      <p style="padding-bottom: 10px">
+                      <h5 style="margin: 12px 0;"> <span style="margin-right: 10%;"> Start date: [[item.start_date]]</span> <span> End date: [[item.end_date]] </span></h5>
+                      <p style="font-weight: bold;border-bottom: solid #E0E0E0 1px;"> Semester Description </p>
+                      <p style="padding: 5px 2px 10px;">
                         [[item.description]]
                       </p>
+                      <div style="display: flex; justify-content: flex-end;">
+                        <paper-toggle-button on-tap="changeLastGrSem" key="[[item.deadlines]]" alias="[[item.alias]]"
+                              checked="[[_calcCheckToggleBtn(item.alias, grsem)]]"
+                              disabled="[[_calcDisableToggleBtn(semsArray)]]" style="padding: 5px 5px 10px;">
+                        </paper-toggle-button>
+                      </div>
                     </div>
                   </div>
                 </iron-collapse>
@@ -256,7 +262,9 @@
 
       <div class="bottom-div" id="redInfoDiv" hidden>
         <p> [[redMessage]] </p>
-      </div>      
+      </div>
+
+      <paper-toast id="toast0" text="This toast auto-closes after 3 seconds"></paper-toast>
     <div>
 
   </template>
@@ -279,6 +287,9 @@
           type: Object
         },
         group: {
+          type: String
+        },
+        groupID: {
           type: String
         },
         groupMems: {
@@ -309,8 +320,10 @@
         var button = target.querySelector("paper-icon-button");
         if( button.icon == "gsb-icons:keyboard-arrow-down" ){
           button.icon = "gsb-icons:keyboard-arrow-up";
+          button.title = "Retract";
         }else {
           button.icon = "gsb-icons:keyboard-arrow-down";
+          button.title = "Expand";
         }
       },
       activateRequests: function(state){
@@ -337,6 +350,7 @@
               var gAlias = retrievedData;
               if(gAlias.exists){
                 var groupID = gAlias.id
+                that.groupID = groupID;
                 that.showSemesters(groupID);
                 that.showMembers(groupID);
               }else{
@@ -382,7 +396,40 @@
             });
           });
         });        
-      }
+      },
+      _calcDisableToggleBtn: function(numberOfSemesters){
+        // if (numberOfSemesters.length < 2){
+        //   return true;
+        // }
+      },
+      _calcCheckToggleBtn: function(alias, lastGrSem){
+        // if this semester is the last grsem then let it be checked
+         return lastGrSem.semesterName === alias && lastGrSem.groupName === this.group && lastGrSem.groupID === this.groupID;
+      },
+      changeLastGrSem: function(e){
+        var that = this;
+        var userID = this.user.uid;
+        if (e.target.checked){
+          //change the lastGrSem in DBGroupData
+          var groupID = this.groupID;
+          var groupName = this.group;
+          var semesterID = e.target.key;
+          var semesterName = e.target.alias;
+          var lastgrsemData = {
+            groupID: groupID,
+            groupName: groupName,
+            semesterID: semesterID,
+            semesterName: semesterName,
+          };
+          console.log(lastgrsemData);
+          var lastgrsemRef = firebase.database().ref("/last_GrSem/"+userID);
+          //send the grsem data to Database;
+          lastgrsemRef.set( lastgrsemData ).then(function(){
+            //then notify with toast if all goes well
+            that.$.toast0.open();
+          });
+        }
+      },
     });
   </script>
 
