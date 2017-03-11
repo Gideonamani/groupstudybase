@@ -37,6 +37,19 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         font-weight: bold;
         line-height: 3.5em;
       }
+      .welcome-home-page {
+        background: linear-gradient(151deg, aquamarine 0%, #80DEEA 50%, turquoise 100%);
+        padding: 10px 0;
+        min-height: 500px;
+        margin-bottom: -10px;
+      }
+      .welcome-heading {
+        text-align: center;
+        font-size: 3rem;
+        color: darkslategray;
+        letter-spacing: 10px;
+        margin-top: 60px;        
+      }      
       .home-container {
         padding: 2px 2px;               
       }
@@ -82,9 +95,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     <div>
       <neon-animated-pages selected='{{routeData.tabName}}' attr-for-selected='key'>
         <neon-animatable key='main'>
-          <div class="home-container page-container" id="logInWelcomeDiv" hidden>
-            <h1> WELCOME! </h1>
-            <h2> Please sign in </h2>
+          <div class="welcome-home-page" id="logInWelcomeDiv" hidden>
+            <h1 class="welcome-heading"> WELCOME! </h1>
+            <h2 style="text-align: center; margin-top: 50px;"> Please sign in </h2>
           </div>
 
           <div class="home-container page-container" id="loggedInDiv" hidden>
@@ -191,7 +204,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       activateRequests: function(state){
         if(this.user &&  this.routeData){
           if ( this.routeData.tabName == "main"){
-           this.showHomefeed(this.grsem.groupID)
+           this.showHomefeed(this.grsem.groupID);
           }
         }
       },
