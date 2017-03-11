@@ -5,12 +5,14 @@
 <link rel="import" href="../../bower_components/paper-toggle-button/paper-toggle-button.html">
 <link rel="import" href="../../bower_components/polymerfire/firebase-query.html">
 <link rel="import" href="../gsb-icons.html">
+<link rel="import" href="../shared-styles.html">
+<link rel="import" href="group-styles.html">
 
 <dom-module id="group-home">
 
   <template>
 
-    <style include="shared-styles">
+    <style include="shared-styles group-styles">
       :host {
         display: none;
       }
@@ -19,7 +21,6 @@
       }
       paper-toolbar {
         background: #55b999;
-        /*background-image: url([[DBGroupData.cover_photo]]);*/
         background-repeat: no-repeat;
         background-size: cover;        
       }
@@ -161,6 +162,14 @@
         font-size: 1rem;
         line-height: 50px;        
       }
+      .solid-row {
+        position: relative;
+      }
+      .solid-row paper-icon-button {
+        position: absolute;
+        top: 18px;
+        right: 10px;       
+      }
     </style>
 
     <paper-toolbar class="tall" 
@@ -169,19 +178,12 @@
         <paper-icon-button icon="gsb-icons:arrow-back" title="Back to Groups"></paper-icon-button>
       </a>
       <span class="title"></span>
-      <paper-icon-button icon="gsb-icons:edit"></paper-icon-button>
+      <a href="/home/groups/manage_group/[[DBGroupData.alias]]"> <paper-icon-button icon="gsb-icons:edit"></paper-icon-button> </a>
       <paper-icon-button icon="gsb-icons:insert-photo"></paper-icon-button>
 
       <!--TODO Edit this-->
       <h1 class="bottom title">[[DBGroupData.name]]</h1> 
     </paper-toolbar>
-
-    <firebase-query
-        id="groupSemsQuery"
-        disabled="true"
-        path=""
-        data="{{groupSems}}">
-    </firebase-query>
 
     <div class="container-card">
       <div class="info-bar">
@@ -200,23 +202,28 @@
 
       <div class="main-sections semesters">
         <section class="header">
-          <h2>Semesters</h2>
+          <h2>
+            Semesters 
+            <a style="float: right;" href="/home/groups/g/[[DBGroupData.alias]]/semester_list"> 
+              <paper-icon-button icon="gsb-icons:view-list" title="Go To Semester List"></paper-icon-button> 
+            </a>
+          </h2>
         </section>
         <section class="content">
-          <template is="dom-repeat" items="{{groupSems}}">
+          <template is="dom-repeat" items="{{semsArray}}">
             <div class="row-items">
               <div class="solid-row" on-tap="toggle">
+                <paper-icon-button icon="gsb-icons:keyboard-arrow-down" title="Expand"></paper-icon-button>
                 <h3> [[item.name]] </h3>
-                <h5> [[item.duration]] </h5>
               </div>
               <div class="solid-row-collapse">
                 <iron-collapse class="collapse">
                   <div class="collapse-content">
-                    <div>Content goes here...
-                      <p>
-                        Lorem ipsum dolor sit amet, consectetur adipisicing elit.
-                        Assumenda repudiandae adipisci ad nesciunt officia doloribus, minus enim esse 
-                        reiciendis quo at impedit laudantium error, excepturi facere! Doloremque quae accusantium, excepturi.
+                    <div>
+                      <h5 style="margin: 12px 0"> <span style="margin-right: 10%;"> Start date: [[item.start_date]]</span> <span> End date: [[item.end_date]] </span></h5>
+                      <p style="font-weight: bold"> Semester Description </p>
+                      <p style="padding-bottom: 10px">
+                        [[item.description]]
                       </p>
                     </div>
                   </div>
@@ -246,6 +253,10 @@
           </template>
         </section>
       </div>
+
+      <div class="bottom-div" id="redInfoDiv" hidden>
+        <p> [[redMessage]] </p>
+      </div>      
     <div>
 
   </template>
@@ -277,6 +288,9 @@
         user: {
           type: Object
         },
+        redMessage: {
+          type: String
+        },
       },
       observers: [
         'activateRequests(active)',
@@ -285,19 +299,30 @@
       toggle: function(e) {
         var target = e.target;
         //if target either h3 or h5 then the target will be its parent.
-        if(target.nodeName == "H3" || target.nodeName == "H5"){
+        if(target.nodeName == "H3" || target.nodeName == "PAPER-ICON-BUTTON"){
           target = target.parentElement
         }
         var ic = target.nextElementSibling.querySelector("iron-collapse");
         ic.toggle();
+
+        //switch the icons when toggling
+        var button = target.querySelector("paper-icon-button");
+        if( button.icon == "gsb-icons:keyboard-arrow-down" ){
+          button.icon = "gsb-icons:keyboard-arrow-up";
+        }else {
+          button.icon = "gsb-icons:keyboard-arrow-down";
+        }
       },
       activateRequests: function(state){
         if(this.active && this.user ){
           this.confirmUrlData();
+          this.$.redInfoDiv.hidden = true;
         }else {
           this.groupMems = null;
           this.DBGroupData = null;
-          this.groupSems = null;
+          this.semsArray = null;
+          this.$.redInfoDiv.hidden = false;
+          this.redMessage = "You're not logged in. Please log in to continue.";
         }
       },
       confirmUrlData: function(){
@@ -311,8 +336,9 @@
             if(retrievedData){
               var gAlias = retrievedData;
               if(gAlias.exists){
-                that.showSemesters(gAlias.id);
-                that.showMembers(gAlias.id);
+                var groupID = gAlias.id
+                that.showSemesters(groupID);
+                that.showMembers(groupID);
               }else{
               // TODO: if the alias doesn't exist show some UI to notify user 
               }
@@ -321,11 +347,14 @@
       },
 
       showSemesters: function(groupID) {
-        var groupSemRefPath = ["/groups", groupID, "sems_head_details"].join("/");
-        this.$.groupSemsQuery.path = groupSemRefPath;
-        this.$.groupSemsQuery.disabled = false;
+        var that = this;
+        var semestersRef = firebase.database().ref("/groups/sems_head_details/"+groupID);
+        semestersRef.once('value', function(snap){ 
+          if(snap.val()){
+            that.semsArray = Object.values(snap.val());
+          }
+        });
       },
-
       showMembers: function(groupID){
         var that = this;
         var groupDBRef = firebase.database().ref("groups/full_details/"+groupID);
