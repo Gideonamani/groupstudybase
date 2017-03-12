@@ -235,6 +235,9 @@
           value: false,
           reflectToAttribute: true
         },
+        user: {
+          type: Object
+        },
         toolbarOptions: {
           type: Object,
           notify: true,
@@ -248,7 +251,13 @@
         group: {
           type: String
         },
+        groupID: {
+          type: String
+        },
         semester: {
+          type: String
+        },
+        semesterID: {
           type: String
         },
         courseDetails: {
@@ -291,10 +300,11 @@
         }
       },
       observers: [
-        'activatePage(active)'
+        'activatePage(active)',
+        'activatePage(user)',
       ],      
       activatePage: function(active){
-        if(this.active){
+        if( this.active && this.user ){
           this.confirmUrlPathData();
           // this.changeToolbarIcon();
         }
@@ -314,8 +324,9 @@
           var retrivedData = snap.val();
           if(retrivedData){
             var groupAliasInfo = retrivedData;
-            var groupID = groupAliasInfo.ID;
+            var groupID = groupAliasInfo.id;
             if(groupID){
+              that.groupID = groupID;
               //look up the semester info
               var semRefPath = "page_manager/"+groupID+"/sem_names/"+semName;
               var semRef = firebase.database().ref(semRefPath);
@@ -325,6 +336,7 @@
                   var semID = retrivedSemData.id;
                   if(semID){
                     that.updateUI();
+                    that.semesterID = semID;
                   }else{
                     that.updateUI("This semester has no recognized ID");
                   }
@@ -357,20 +369,51 @@
           input.validate();
         });
         if( form.checkValidity() ){
-          this.saveDataToDB();
+          this.saveDataToDB( this.courseDetails );
+          console.log( this.courseDetails );
         }
       },
       saveDataToDB: function(){
         this.courseDetails.alias = this.courseDetails.name.replace(/ /g, "_");
         console.log( this.courseDetails );
+         var courseData = this.courseDetails;
+         var creatorUserID = this.user.uid;
+         var groupID = this.groupID;
+         var semesterID = this.semesterID;
+         var semesterAlias = this.semester;
 
+         var courseID = firebase.database().ref("/courses").push().key;
+
+         var pageManagerPath = ["/page_manager",groupID, "sem_names",
+                            semesterAlias,  "course_names", courseData.alias].join("/");
+
+        var pageManagerData = {
+          exists: true,
+          id: courseID
+        };
+
+        var homefeedData = {
+          type: "course_created",
+          course_created: true,
+          data: courseData,
+          initiator: creatorUserID
+        };
+        var homefeedID = firebase.database().ref("/homefeeds").push().key;
         //send to
         // 1) semester course_head_details
         // 2) course head_details
         // 3) course full_details
         // 4) page_manager
         // 5) home page
+        var updates = {};
+        updates["/semesters/courses_head_details/"+semesterID+"/"+courseID] = courseData;
+        updates["/courses/full_details/"+courseID] = courseData;
+        updates["/courses/head_details/"+courseID] = courseData;
+        updates[ pageManagerPath ] = pageManagerData;
+        updates["/homefeeds/"+groupID+"/"+homefeedID] = homefeedData;
 
+
+        firebase.database().ref().update(updates);
         // show a button to go the newly formed course page
         this.newCoursePage = this.courseDetails.alias
         this.$.goToNewCoursePage.classList.add("flex");
