@@ -59,7 +59,7 @@
                 tail="{{courseNameTail}}"></app-route>
 
 
-      <!--<ul>
+      <ul>
         <li><a href="/courses/834/Semester9/course_list"> Course List </a></li>
         <li><a href="/courses/834/Semester9/new_course"> Course New </a></li>
         <li><a href="/courses/834/Semester9/course_page/Aviation%20English"> Course Page </a></li>
@@ -68,31 +68,31 @@
         <li><a href="/courses/834/Semester9/c/Aviation%20English/new_lecture"> Lecture New </a></li>
         <li><a href="/courses/834/Semester9/c/Aviation%20English/l/Lecture № 12"> Lecture Page </a></li>
         <li><a href="/courses/834/Semester9/c/Aviation%20English/edit_lecture/dfdfs"> Lecture Edit </a></li>
-      </ul>-->
+      </ul>
                 
-      <course-list id="courseList" active="{{courseListActive}}" 
+      <course-list id="courseList" active="{{courseListActive}}" user=[[user]]
                 group="[[grNameData.groupName]]"
                 semester="[[semNameData.semName]]"
                 loading="{{isLoading}}" toolbar-options="{{toolbarOptions}}"></course-list>
                 
-      <course-page id="coursePage" active="{{coursePageActive}}"
+      <course-page id="coursePage" active="{{coursePageActive}}" user=[[user]]
                 group="[[grNameData.groupName]]"
                 semester="[[semNameData.semName]]"
                 course="[[coursePageData.courseName]]"
                 loading="{{isLoading}}"></course-page>
                 
-      <course-new id="courseNew" active="{{courseNewActive}}"
+      <course-new id="courseNew" active="{{courseNewActive}}" user=[[user]]
                 group="[[grNameData.groupName]]"
                 semester="[[semNameData.semName]]"
                 loading="{{isLoading}}"></course-new>
                 
-      <course-edit id="courseEdit" active="{{courseEditActive}}"
+      <course-edit id="courseEdit" active="{{courseEditActive}}" user=[[user]]
                 group="[[grNameData.groupName]]"
                 semester="[[semNameData.semName]]"
                 course="[[courseEditData.course]]"
                 loading="{{isLoading}}"></course-edit>
 
-      <lecture-pages active="{{lecturesActive}}"
+      <lecture-pages active="{{lecturesActive}}" user=[[user]]
                 course-name-tail="[[courseNameTail]]"
                 group-name-data="[[grNameData]]"
                 sem-name-data="[[semNameData]]"
@@ -107,6 +107,9 @@
     Polymer({
       is: 'course-pages',
       properties: {
+        user: {
+          type: Object
+        },
         toolbarOptions: {
           type: Object,
           notify: true,

@@ -41,12 +41,14 @@
 
 
       <lecture-list id="lecList" active="{{lectureListActive}}"
+                user=[[user]]
                 group="[[groupNameData.groupName]]"
                 semester="[[semNameData.semName]]"
                 course="[[courseNameData.courseName]]"
                 loading="{{isLoading}}"></lecture-list>
 
       <lecture-note id="lecNote" active="{{lecNoteActive}}"
+                user=[[user]]
                 group="[[groupNameData.groupName]]"
                 semester="[[semNameData.semName]]"
                 course="[[courseNameData.courseName]]"
@@ -54,6 +56,7 @@
                 loading="{{isLoading}}"></lecture-note>
 
       <lecture-edit id="lecEdit" active="{{lecEditActive}}"
+                user=[[user]]
                 group="[[groupNameData.groupName]]"
                 semester="[[semNameData.semName]]"
                 course="[[courseNameData.courseName]]"
@@ -61,6 +64,7 @@
                 loading="{{isLoading}}"></lecture-edit>               
 
       <lecture-new id="lecNew" active="{{lecNewActive}}"
+                user=[[user]]
                 group="[[groupNameData.groupName]]"
                 semester="[[semNameData.semName]]"
                 course="[[courseNameData.courseName]]"
@@ -79,6 +83,9 @@
           type: Boolean,
           value: false,
           reflectToAttribute: true
+        },
+        user: {
+          type: Object
         },
         toolbarOptions: {
           type: Object,

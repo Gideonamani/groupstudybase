@@ -30,7 +30,7 @@ course to an additional IP rights grant found at http://polymer.github.io/PATENT
       <login-to-view></login-to-view>
     </template>
     <template is="dom-if" if="[[user]]">
-      <course-pages toolbar-options="{{toolbarOptions}}"></course-pages>
+      <course-pages user=[[user]] toolbar-options="{{toolbarOptions}}"></course-pages>
     </template>
   </template>
 
@@ -38,6 +38,9 @@ course to an additional IP rights grant found at http://polymer.github.io/PATENT
     Polymer({
       is: 'gsb-courses',
       properties: {
+        user: {
+          type: Object
+        },
         toolbarOptions: {
           type: Object,
           notify: true,
