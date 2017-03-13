@@ -1,6 +1,62 @@
 {
   "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null"
+    "users": {
+      "$uid" : {
+        ".read": "auth.uid === $uid",
+        ".write": "auth.uid === $uid"
+      }
+    },
+    "last_GrSem": {
+      "$uid" : {
+        ".read": "auth.uid === $uid",
+        ".write": "auth.uid === $uid"
+      }
+    },
+    "users_groups": {
+      "$uid" : {
+        ".read": "auth.uid === $uid",
+        ".write": "auth.uid === $uid"
+      }
+    },
+    "semesters": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "courses": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "groups": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "aliases": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "lectures": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "notice_boards": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "deadlines": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "test": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "page_manager": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "homefeeds": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
   }
 }
