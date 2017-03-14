@@ -1,44 +1,231 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
-<link rel="import" href="../../bower_components/paper-card/paper-card.html">
+<link rel="import" href="../../bower_components/paper-input/paper-input.html">
+<link rel="import" href="../../bower_components/paper-input/paper-textarea.html">
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../../bower_components/app-route/app-location.html">
 <link rel="import" href="../shared-styles.html">
 <link rel="import" href="../login-to-view.html">
 <link rel="import" href="../gsb-toolbar-icons.html">
+<link rel="import" href="../gsb-icons.html">
+<link rel="import" href="summary-previewer.html">
 
 <dom-module id="course-edit">
   <template>
-    <style include="shared-styles">
+    <!--<style include="course-styles shared-styles lecnote-styles">-->
+    <style include="shared-styles lecnote-styles">
       :host {
         display: none;
       }
       :host([active]) {
         display: block;
       }
-      .element-container {
-        width: 99%;
-        max-width: 800px;
-        margin: 0 auto;        
+      div.instructor-inputs, div.course-auditoriums{
+        border: solid #CFD8DC 1px;
+        margin-bottom: 1px;  
       }
-
+      h2 {
+        margin: 5px 0 0;
+        padding: 0 5px;
+      }
+      paper-input {
+        padding-bottom: 10px;
+      }
+      h5.input-label {
+        margin: 0;
+        margin-bottom: -5px;        
+      }
+      .input-div {
+        padding: 0 5px;
+        background: #F2F2F2;
+        margin-bottom: 4px;
+      }
+      .input-div:nth-child(2n+1) {
+        background: #FAFAFA;
+      }
+      input.paper-like {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        border-bottom: solid gray 1px;
+        font-size: 1rem;
+        color: dimgray;
+      }      
+      input+p.invalid-remarks {
+        display: none;
+      }
+      .form-feedback-ui input:required:invalid {
+        box-shadow: 2px 2px 12px rgba(200, 0, 0, 0.85);
+        border: solid 2px #ff2222;
+        background: #FCE4EC;
+        border-radius: 4px;
+      }
+      .form-feedback-ui input:required:invalid+p.invalid-remarks {
+        display: block;
+        margin: 2px 0px;
+        padding-left: 4px;
+        font-size: 0.95rem;
+        color: #FF5722;
+      }
+      .form-feedback-ui input:required:valid:focus {
+        border: solid rgba(0, 200, 0, 0.85) 2px;
+        box-shadow: 2px 2px 10px rgba(0, 200, 0, 0.85);
+        background: #ebffe0;
+      }
+      .form-feedback-ui input:required:valid {
+        border: solid rgba(0, 200, 0, 0.85) 2px;
+        border-radius: 4px;
+        background: white;
+      }
+      input:required {
+        border: solid 2px purple;
+        background: #fef4ff;
+        border-radius: 4px;
+      }      
+      div.submit-btn-div {
+        text-align: center;
+      }
+      div.delete-btn-div{
+          text-align: right;
+      }      
+      div.add-btn-div {
+          padding: 5px 0 3px;
+          text-align: right;
+      }
+      div.summary-container {
+        box-shadow: white 0 0 0 0;
+      }
+      div#sorryMessageDiv p {
+        background: red;
+        color: white;
+        padding: 10px 2px;
+        font-size: 1.15rem;
+      }
+      div#goToNewCoursePage {
+        background: #ccffee;
+        padding: 4px;
+        margin-top: 5px;
+        justify-content: space-between;        
+      }
+      .flex {
+        display: flex;
+      }
+      paper-button.submit {
+        background-color: aquamarine;
+        width: 100%;
+        max-width: 200px;        
+      }
     </style>
 
-    <!--Check the url bar-->
-    <app-location id="currentLocation"></app-location>
 
-    <div class="element-container">
-      
-     <div class="card">
-        <div class="circle">31</div>
-        <h1> COURSE EDIIIIT! </h1>
-        <p>Ut labores minimum atomorum pro. Laudem tibique ut has.</p>
-        <p>Foo bar bazzzzzz</p>
-      </div>
-    
+    <div class="page-container">
+      <form id="form" onsubmit="return false">
+
+        <div class="main-sec">
+          <h2>Head Details</h2>
+          <div class="input-div">
+            <label>
+              <h5 class="input-label"> Course Name </h5>
+              <input class="paper-like" value="{{courseDetails.name::input}}"
+                    placeholder="Course Name" required>
+              <p class="invalid-remarks"> Please fill in this input appropiately. </p>
+            </label>
+          </div>
+          <div class="input-div">
+              <paper-textarea label="Course Description" 
+                        value="{{courseDetails.description}}"></paper-textarea>
+          </div>
+        </div>
+
+        <div class="main-sec">
+          <!--instructors-->
+          <h2>Instructors</h2>
+          <template is="dom-repeat" items="[[courseDetails.instructors]]">
+            <div class="instructor-inputs">
+              <div class="delete-btn-div">
+                  <paper-icon-button icon="gsb-icons:close" index="[[index]]"
+                  on-tap="removeInstructor"></paper-icon-button>
+              </div>
+              <div class="input-div">
+                <label>
+                  <h5 class="input-label"> Title </h5>
+                  <input class="paper-like" placeholder="Title"
+                        value="{{item.title::input}}">
+                </label>
+              </div>
+              <div class="input-div">
+                  <paper-input value="{{item.name}}" label="Instructor Name"></paper-input>
+              </div>
+              <div class="input-div">
+                  <paper-input value="{{item.photo_url}}" label="Photo Url"></paper-input>
+              </div>
+              <div class="input-div">
+                  <paper-input value="{{item.contact_url}}" label="Contact Url"></paper-input>
+              </div>
+              <div class="input-div">
+                  <paper-input value="{{item.role}}" label="Role"></paper-input>
+              </div>
+              <div class="input-div">
+                  <paper-input value="{{item.office}}" label="Office Location"></paper-input>
+              </div>
+            </div>
+          </template>
+          <div class="add-btn-div">
+            <paper-button raised on-tap="addInstructor"> Add an Instructor </paper-button>
+          </div>
+        </div>
+
+        <div class="main-sec">
+          <!--auditoriums-->
+          <h2> Auditoriums </h2>
+          <template is="dom-repeat" items="[[courseDetails.auditoriums]]">
+            <div class="course-auditoriums">
+              <div class="delete-btn-div">
+                  <paper-icon-button icon="close" index="[[index]]"
+                  on-tap="removeAuditorium"></paper-icon-button>
+              </div>
+              <div class="input-div">
+                  <paper-input label="Location/Room Number" value="{{item.location}}"></paper-input>
+              </div>
+              <div class="input-div">
+                  <paper-input label="Meeting Time" value="{{item.meeting_time}}"></paper-input>
+              </div>
+            </div>
+          </template>
+          <div class="add-btn-div">
+            <paper-button raised on-tap="addAuditorium"> Add an Auditorium </paper-button>
+          </div>
+        </div>
+
+        <div class="main-sec">
+          <!--overview-->
+          <h2>Course Overview</h2>
+          <div class="summary-container">
+            <summary-previewer markdowntext="{{courseDetails.overview}}" ghcss="true"></summary-previewer>
+          </div>
+        </div>
+
+        <div class="main-sec">
+          <div class="submit-btn-div" id="saveDataDiv" hidden>
+            <paper-button class="submit" raised on-tap="checkDataBeforeSaving">Submit</paper-button>
+          </div>
+          <div class="submit-btn-div" id="sorryMessageDiv">
+            <p> [[sorryMessage]] </p>
+          </div>
+          <div class="submit-btn-div" id="goToNewCoursePage" hidden>
+            <paper-button raised on-tap="clearForm"> 
+              Create another course page 
+            </paper-button>
+            <paper-button raised><a href="/courses/[[group]]/[[semester]]/course_page/[[newCoursePage]]"> 
+              Go to the created course page 
+            </a></paper-button>
+          </div>
+        </div>
+      </form>
     </div>
 
     <gsb-footer></gsb-footer>
-        
+
   </template>
 
   <script>
@@ -50,6 +237,9 @@
           value: false,
           reflectToAttribute: true
         },
+        user: {
+          type: Object
+        },
         toolbarOptions: {
           type: Object,
           notify: true,
@@ -59,55 +249,223 @@
           type: Boolean,
           value: false,
           notify: true
+        },
+        group: {
+          type: String
+        },
+        groupID: {
+          type: String
+        },
+        semester: {
+          type: String
+        },
+        semesterID: {
+          type: String
+        },
+        course: {
+          type: String
+        },
+        courseID: {
+          type: String
+        },
+        courseDetails: {
+          type: Object,
+        },
+        sorryMessage: {
+          type: String,
+          value: " ",
+          notify: true
+        },
+        newCoursePage: {
+          type: String
         }
       },
       observers: [
-        'changeToolbarIcon(active)'
-      ],      
-      changeToolbarIcon: function(active){
-        if(this.active){
-        //   this.confirmUrlPathData()
-          this.set('toolbarOptions.rightIcons', [{ icon: 'gsb-icons:close', action: 'delete' }]);
-          this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:search', action: 'search' }]);
-          this.notifyPath('toolbarOptions.rightIcons');
-          this.notifyPath('toolbarOptions.leftIcons');
+        'activatePage(active)',
+        'activatePage(user)',
+      ],
+      activatePage: function(active){
+        if( this.active && this.user ){
+          this.confirmUrlPathData();
+          // this.changeToolbarIcon();
         }
       },
-      // getGroupSemIDs: function(){
+      changeToolbarIcon: function(){
+        this.set('toolbarOptions.rightIcons', [{ icon: 'gsb-icons:close', action: 'delete' }]);
+        this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:search', action: 'search' }]);
+        this.notifyPath('toolbarOptions.rightIcons');
+        this.notifyPath('toolbarOptions.leftIcons');
+      },
       confirmUrlPathData: function(){
         var that = this;
-        // var locString = "/courses/834/Semester9/list";
-        var locString = this.$.currentLocation.route.path;
-
-        //Split the location string into parts
-        var locPartsArray = locString.split('/');
-        var groupAlias = locPartsArray[2];
-        var semName = locPartsArray[3];
-
-        // Get the group id from the DB using the alias
+        var groupAlias = this.group;
+        var semAlias = this.semester;
+        var courseAlias = this.course;
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
         groupAliasRef.once('value', function(snap){
-          var groupID = snap.val().ID;
-          if (groupID){
-            // Get the semester id from the page manager
-            var refArray = ["page_manager", groupID, "sem_names", semName, "id"];
-            var refString = refArray.join("/");
-            var semNameRef = firebase.database().ref(refString);
-            semNameRef.once('value', function(snap){
-              var semID = snap.val();
-              if (semID){
-                that.showCourseHeadDetails(semID);
-              }
-            });
+          var retrivedData = snap.val();
+          if(retrivedData){
+            var groupAliasInfo = retrivedData;
+            var groupID = groupAliasInfo.id;
+            if(groupID){
+              that.groupID = groupID;
+              //look up the course info
+              var courseRefPath = ["/page_manager", groupID, "sem_names", semAlias,
+                                    "course_names", courseAlias].join("/");
+              var courseRef = firebase.database().ref(courseRefPath);
+              courseRef.once('value', function(snap){
+                var retrivedData = snap.val();
+                if(retrivedData){
+                  var courseID = retrivedData.id;
+                  if(courseID){
+                    that.updateUI();
+                    that.courseID = courseID;
+                    that.getCourseData(courseID);
+                  }else{
+                    that.updateUI("This course has no recognized ID");
+                  }
+                }else{
+                  that.updateUI("There is either no such semester or course in page manager.");
+                }
+              });
+            }else{
+              that.updateUI("This group has no recognized ID");
+            }
+          }else{
+            that.updateUI("There's no such group");
           }
         });
       },
-      showCourseHeadDetails: function(semID){
-        // activate firebase query component and get the data from the database;
-        var coursesHDPath = ["/semesters/courses_head_details", semID].join("/");
-        this.$.coursesHDQuery.path = coursesHDPath;
-        this.$.coursesHDQuery.disabled = false;
-      }
+      getCourseData: function(courseID){
+        var that = this;
+        var courseRef = firebase.database().ref("courses/full_details/"+courseID);
+        courseRef.once('value', function(snap){
+          that.courseDetails = snap.val();
+        });
+      },
+      updateUI: function(sorryMsg){
+        if(sorryMsg){
+          this.sorryMessage = sorryMsg;
+        }else{
+          this.$.saveDataDiv.hidden = false;
+          this.$.sorryMessageDiv.hidden = true;
+        }
+      },
+      checkDataBeforeSaving: function(){
+        var form = this.$$('form');
+        form.reportValidity();
+        form.classList.add("form-feedback-ui");
+        var paperInputArray = form.querySelectorAll('paper-input');
+        paperInputArray.forEach(function(input){
+          input.validate();
+        });
+        if( form.checkValidity() && this.courseID ){
+          this.saveDataToDB( this.courseDetails );
+        }
+      },
+      saveDataToDB: function(){
+        this.courseDetails.alias = this.courseDetails.name.replace(/ /g, "_");
+         var courseData = this.courseDetails;
+         var creatorUserID = this.user.uid;
+         var groupID = this.groupID;
+         var semesterID = this.semesterID;
+         var semesterAlias = this.semester;
+
+         var courseID = this.courseID;
+
+         var pageManagerPath = ["/page_manager",groupID, "sem_names",
+                            semesterAlias,  "course_names", courseData.alias].join("/");
+
+        var pageManagerData = {
+          exists: true,
+          id: courseID
+        };
+
+        var homefeedData = {
+          type: "course_edited",
+          course_edited: true,
+          edit_description: "",
+          data: courseData,
+          semester_alias: semesterAlias,
+          initiator: creatorUserID
+        };
+        var homefeedID = firebase.database().ref("/homefeeds").push().key;
+        //send to
+        // 1) semester course_head_details
+        // 2) course head_details
+        // 3) course full_details
+        // 4) page_manager
+        // 5) home page
+        var updates = {};
+        updates["/semesters/courses_head_details/"+semesterID+"/"+courseID] = courseData;
+        updates["/courses/full_details/"+courseID] = courseData;
+        updates["/courses/head_details/"+courseID] = courseData;
+        updates[ pageManagerPath ] = pageManagerData;
+        updates["/homefeeds/"+groupID+"/"+homefeedID] = homefeedData;
+
+
+        firebase.database().ref().update(updates);
+        // show a button to go the newly formed course page
+        this.newCoursePage = this.courseDetails.alias
+        this.$.goToNewCoursePage.classList.add("flex");
+        this.$.goToNewCoursePage.hidden = false;
+      },
+      clearForm: function(){
+        //clear out the form data then scroll up
+        this.courseDetails = {
+          "name": "",
+          "alias": "",
+          "description": "",
+          "instructors": [
+              {
+              "name": "",
+              "photo_url": "",
+              "contact_url": "",
+              "title": "",
+              "role": "",
+              "office": ""
+              }
+          ],
+          "auditoriums" : [
+              {
+                "location": "",
+                "meeting_time": ""
+              }
+          ],
+          "overview" : "",
+          "group_id": "",
+          "sem_id": "",
+          "creation_time": "",
+          "last_edit_time": "",
+        };
+        // this.$.form.reset();
+        this.$.form.classList.remove("form-feedback-ui");
+        this.scrollIntoView();
+      },
+      addInstructor: function(){
+        this.push('courseDetails.instructors', {
+          "name": "",
+          "photo_url": "",
+          "contact_url": "",
+          "title": "",
+          "role": "",
+          "office": ""
+        });
+      },
+      removeInstructor: function(e){
+        var index = e.currentTarget.index;
+        this.splice('courseDetails.instructors', index, 1);
+      },
+      addAuditorium: function(){
+        this.push('courseDetails.auditoriums', {
+          "location": "",
+          "meeting_time": ""
+        });
+      },
+      removeAuditorium: function(e){
+        var index = e.currentTarget.index;
+        this.splice('courseDetails.auditoriums', index, 1);
+      },
     });
   </script>
 </dom-module>
