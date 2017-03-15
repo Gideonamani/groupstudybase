@@ -49,12 +49,21 @@
         background: turquoise;
         color: #0c100c;   
       }
-     .red-info {
+      div#sorryMessageDiv p {
         background: red;
-        padding: 6px;
         color: white;
-        font-size: 1.125rem;
+        padding: 10px 2px;
+        font-size: 1.15rem;
         text-align: center;
+      }
+      div#goToNewLecturePage {
+        background: #ccffee;
+        padding: 4px;
+        margin-top: 5px;
+        justify-content: space-between;        
+      }
+      .flex {
+        display: flex;
       }
     </style>
 
@@ -111,8 +120,8 @@
                             </div>
                         </template>
                         <div class="ar-buttons-div">
-                            <button class="gray" on-tap="addTopics">Add A Topic</button>
-                            <button class="gray" on-tap="removeTopics">Remove Last Topic</button>
+                            <paper-button raised class="gray" on-tap="addTopics">Add A Topic</paper-button>
+                            <paper-button raised class="gray" on-tap="removeTopics">Remove Last Topic</paper-button>
                         </div>
 
                         <div class="keywords">
@@ -155,8 +164,8 @@
                                     </div>
                                     </template>
                                     <div class="ar-buttons-div">
-                                        <button class="gray" name='pdf' on-tap="addAttachment">Add </button>
-                                        <button class="gray" name='pdf' on-tap="removeAttachment">Remove </button>
+                                        <paper-button raised class="gray" data-attachment='pdf' on-tap="addAttachment">Add </paper-button>
+                                        <paper-button raised class="gray" data-attachment='pdf' on-tap="removeAttachment">Remove </paper-button>
                                     </div>
                                 </div>
                                 </neon-animatable>
@@ -179,8 +188,8 @@
                                         </div>
                                         </template>
                                         <div class="ar-buttons-div">
-                                            <button class="gray" name='doc' on-tap="addAttachment">Add </button>
-                                            <button class="gray" name='doc' on-tap="removeAttachment">Remove </button>
+                                            <paper-button raised class="gray" data-attachment='doc' on-tap="addAttachment">Add </paper-button>
+                                            <paper-button raised class="gray" data-attachment='doc' on-tap="removeAttachment">Remove </paper-button>
                                         </div>
                                     </div>
                                 </neon-animatable>
@@ -203,8 +212,8 @@
                                     </div>
                                     </template>
                                     <div class="ar-buttons-div">
-                                        <button class="gray" name='web' on-tap="addAttachment">Add </button>
-                                        <button class="gray" name='web' on-tap="removeAttachment">Remove </button>
+                                        <paper-button raised class="gray" data-attachment='web' on-tap="addAttachment">Add </paper-button>
+                                        <paper-button raised class="gray" data-attachment='web' on-tap="removeAttachment">Remove </paper-button>
                                     </div>
                                 </div>
                             </neon-animatable>
@@ -227,8 +236,8 @@
                                     </div>
                                     </template>
                                     <div class="ar-buttons-div">
-                                        <button class="gray" name='other' on-tap="addAttachment">Add </button>
-                                        <button class="gray" name='other' on-tap="removeAttachment">Remove </button>
+                                        <paper-button raised class="gray" data-attachment='other' on-tap="addAttachment">Add </paper-button>
+                                        <paper-button raised class="gray" data-attachment='other' on-tap="removeAttachment">Remove </paper-button>
                                     </div>
                                 </div>
                             </neon-animatable>
@@ -236,13 +245,23 @@
                     </div>
 
                     <div class="save-lecture main-sec">
-                        <button hidden id="pushButton" class="gray save-lecture-button" on-tap="pushLectureToDB"> ADD LECTURE </button>
-                        <p hidden id="redInfo" class="red-info" >
-                            Sorry it looks like this subject doesn't exist!!!
-                        </p>
+                        <button hidden id="pushButton" class="gray save-lecture-button" on-tap="checkData"> ADD LECTURE </paper-button>
+                        <div class="submit-btn-div" id="sorryMessageDiv">
+                            <p> [[sorryMessage]] </p>
+                        </div>
                     </div>
     
                 </form>
+            </div>
+            <div class="submit-btn-div" id="goToNewLecturePage" hidden>
+                <paper-button raised on-tap="clearForm">
+                    <a href="/courses/[[group]]/[[semester]]/c/[[course]]/new_lecture"> 
+                    Create another lecture page </a>
+                </paper-button>
+                <paper-button raised>
+                    <a href="/courses/[[group]]/[[semester]]/c/[[course]]/l/[[lectureAlias]]"> 
+                    Go to the created lecture page </a>
+                </paper-button>
             </div>
   	</div>
 
@@ -267,12 +286,12 @@
             value: {
                 groupAlias: null,
                 groupID: null,
-                semName: null,
-                semID: null,
-                courseName: null,
+                semesterAlias: null,
+                semesterID: null,
+                courseAlias: null,
                 courseID: null,
-                lecName: null,
-                lecID: null
+                lectureName: null,
+                lectureID: null
             }
         },
         loading: {
@@ -283,13 +302,22 @@
         group: {
           type: String
         },
+        groupID: {
+          type: String
+        },
         semester: {
+          type: String
+        },
+        semesterID: {
           type: String
         },
         course: {
           type: String
         },
-        lectureName: {
+        courseID: {
+          type: String
+        },
+        lectureAlias: {
           type: String
         },
         lecture: {
@@ -322,7 +350,8 @@
         }
       },
       observers: [
-          'activatePage(active)'
+          'activatePage(active)',
+          'activatePage(user)'
       ],
       addTopics: function(topic){
         var temp = new String();
@@ -336,7 +365,7 @@
         this.splice("lecture.topics", i, 1);
       },
       addAttachment: function(e){
-        var key = e.currentTarget.name;
+        var key = e.currentTarget.dataset.attachment;
         var path = ['lecture.attachments', key].join('.');
         this.push(path, {
           description: "",
@@ -344,35 +373,39 @@
         });
       },
       removeAttachment: function(e){
-        var key = e.currentTarget.name;
+        var key = e.currentTarget.dataset.attachment;
         var path = ['lecture.attachments', key].join('.');
         this.splice(path, -1, 1);
       },
-      activatePage: function(active){
-        if(active){
+      activatePage: function(state){
+        if(this.user && this.active ){
             this.confirmUrlPathData();
         }
       },
-      updateUI: function(){
-        if( this.pageMetaData.courseID ){
-            this.$.pushButton.hidden = false;
+      updateUI: function(sorryMsg){
+        if(sorryMsg){
+          this.sorryMessage = sorryMsg;
         }else{
-            this.$.redInfo.hidden = false;
+          this.$.pushButton.hidden = false;
+          this.$.sorryMessageDiv.hidden = true;
         }
       },
-      pushLectureToDB: function(){
-        // TODO: 
-
+      checkData: function(){
         // 0) Inform user of the validity of the data;
         var form = this.$.newLectureForm;
-        form.classList.add("form-feedback-ui");             
+        form.reportValidity();
+        form.classList.add("form-feedback-ui");
 
-        // 1) get the id of the course
-        var courseID = this.pageMetaData.courseID;
-
-        if( this.$$("#newLectureForm:valid") && courseID ){
-            console.log("Yeap this course EXISTS", courseID);
-
+        if( form.checkValidity() && this.courseID ){
+          this.saveDataToDB( this.lecture );
+        }
+      },
+      saveDataToDB: function(lectureDetails){
+            var creatorUserID = this.user.uid;
+            var groupID = this.groupID;
+            var semesterAlias = this.semester;
+            var courseID = this.courseID;
+            var courseAlias = this.course;
             // 2) send the data to the database
             //      + First get a push key, then set data:
             //          - to lecture full_details
@@ -380,14 +413,13 @@
             //          - to COURSE head_details
             //          - to Page Manager
             //          - to Alias (if any exists)
-            
-            var DBRoot = firebase.database().ref();
-            var pushKey = DBRoot.push().key;
+            var lectureID = firebase.database().ref().push().key;
 
-            var lectureData = this.lecture;
-            lectureData.lecture_id = pushKey;
-            lectureData.comments_id = pushKey;
-            lectureData.interactions_id = pushKey;
+            var lectureData = lectureDetails;
+            var lectureAlias = lectureData.short_name;
+            lectureData.lecture_id = lectureID;
+            lectureData.comments_id = lectureID;
+            lectureData.interactions_id = lectureID;
             lectureData.group_id = this.pageMetaData.groupID;
             lectureData.course_id = courseID;
 
@@ -401,84 +433,80 @@
                 "last_edit_time": lectureData.last_edit_time,                
             }
 
-            var thisLecInLecFullDetailsRef = DBRoot.child('lectures/full_details/'+pushKey);
-            thisLecInLecFullDetailsRef.set(lectureData);
-
-            var thisLecInLecHeadDetailsRef = DBRoot.child('lectures/head_details/'+pushKey);
-            thisLecInLecHeadDetailsRef.set(lectureHeadDetails);
-
-            var thisLecInCourseLecHeadDetailsRef = DBRoot.child('courses/lecs_head_details/'+pushKey);
-            thisLecInCourseLecHeadDetailsRef.set(lectureHeadDetails);
-
             var pageManagerRefArray = [
-                "page_manager",
-                this.pageMetaData.groupID,
-                "sem_names",
-                this.pageMetaData.semName,
-                "course_names",
-                this.pageMetaData.courseName,
-                "lec_names",
-                lectureData.short_name
+                "page_manager", groupID,
+                "sem_names", semesterAlias,
+                "course_names", courseAlias,
+                "lec_names", lectureAlias
             ];
-
-            var thisLecInPageManagerLecNamesRef = DBRoot.child(pageManagerRefArray.join('/')); //the url name of lecture
-            thisLecInPageManagerLecNamesRef.set({
-                id: pushKey,
+            var pageManagerRefPath = pageManagerRefArray.join('/');
+            var pageManagerData = {
+                id: lectureID,
                 exists: true
-            });
+            }
 
+            var homefeedData = {
+                initiator : creatorUserID,
+                semester_alias : semesterAlias,
+                data : lectureHeadDetails,
+                lecture_created : true,
+                type : "lecture_Created"
+            };
+            var homefeedID = firebase.database().ref("/homefeeds").push().key;
 
-
-            console.info("WOHOOOO!!! DATA SENT");
-
-
-            // var lectureData = this.lecture;
-            // if(lectureData.comments_id){
-            //     var lectureID = lectureData.comments_id;
-            //     firebase.database().ref("/lectures/full_details/"+lectureID).set(lectureData);
-            // }
-
-
+            var updates = {}
+            updates['lectures/full_details/'+lectureID] = lectureData;
+            updates['lectures/head_details/'+lectureID] = lectureHeadDetails;
+            updates['courses/lecs_head_details/'+courseID+'/'+lectureID] = lectureHeadDetails;
+            updates['homefeeds/'+groupID+'/'+homefeedID] = homefeedData;
+            updates[pageManagerRefPath] = pageManagerData;
+            firebase.database().ref().update(updates);
 
             // 3) Notify user that the lecture was successfully added
-
             // 4) Show options for futher navigation
-        }
+            this.lectureAlias = lectureAlias;
+            this.$.goToNewLecturePage.classList.add("flex");
+            this.$.goToNewLecturePage.hidden = false;
       },
       confirmUrlPathData: function(){
         var that = this;
         var groupAlias = this.group;
-        var semName = this.semester;
-        var courseName = this.course;
-
-        //set data to the pageMetaData
-        this.pageMetaData.groupAlias = groupAlias;
-        this.pageMetaData.semName = semName;
-        this.pageMetaData.courseName = courseName;
-
-        // Get the group id from the DB using the alias
+        var semAlias = this.semester;
+        var courseAlias = this.course;
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
         groupAliasRef.once('value', function(snap){
-          var groupID = snap.val().ID;
-          if (groupID){
-            that.pageMetaData.groupID = groupID;
-            // Get the course id from the page manager
-            var refArray = ["page_manager", groupID, 
-                            "sem_names", semName,
-                            "course_names", courseName,
-                            "id"];
-            var refString = refArray.join("/");
-            var courseNameRef = firebase.database().ref(refString);
-            courseNameRef.once('value', function(snap){
-              var courseID = snap.val();
-              if (courseID){
-                   that.pageMetaData.courseID = courseID;
-              }
-              that.updateUI();
-            });
+          var retrivedData = snap.val();
+          if(retrivedData){
+            var groupAliasInfo = retrivedData;
+            var groupID = groupAliasInfo.id;
+            if(groupID){
+              that.groupID = groupID;
+              //look up the course info
+              var courseRefPath = ["/page_manager", groupID, "sem_names", semAlias,
+                                    "course_names", courseAlias].join("/");
+              var courseRef = firebase.database().ref(courseRefPath);
+              courseRef.once('value', function(snap){
+                var retrivedData = snap.val();
+                if(retrivedData){
+                  var courseID = retrivedData.id;
+                  if(courseID){
+                    that.updateUI();
+                    that.courseID = courseID;
+                  }else{
+                    that.updateUI("This course has no recognized ID");
+                  }
+                }else{
+                  that.updateUI("There is either no such semester or course in page manager.");
+                }
+              });
+            }else{
+              that.updateUI("This group has no recognized ID");
+            }
+          }else{
+            that.updateUI("There's no such group");
           }
         });
-      }
+      },
     });
   </script>
 </dom-module>
