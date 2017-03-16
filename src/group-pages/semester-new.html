@@ -236,6 +236,7 @@
         var homefeedData = {
           type: "semester_created",
           semester_created: true,
+          initiator: creatorUserID,
           data: semesterHeadDetails
         };
         var feedID = firebase.database().ref("/homefeeds").push().key;
@@ -269,9 +270,9 @@
         var userID = this.user.uid;
         if(userID && groupAlias && groupID && semesterAlias && semesterID){
           var lastGrSemData =  {
-              "groupName": groupAlias,
+              "groupAlias": groupAlias,
               "groupID": groupID,
-              "semesterName": semesterAlias,
+              "semesterAlias": semesterAlias,
               "semesterID": semesterID
           };
           firebase.database().ref("/last_GrSem/"+userID).set(lastGrSemData);

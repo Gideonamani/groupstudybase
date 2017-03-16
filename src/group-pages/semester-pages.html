@@ -52,20 +52,20 @@
                data="{{semManageData}}"></app-route>
 
 
-    <semester-list active="{{semListActive}}"
+    <semester-list active="{{semListActive}}" user="{{user}}"
                 group="[[semPagesData.groupName]]"
                 loading="{{isLoading}}"></semester-list>
 
-    <semester-home active="{{semHomeActive}}"
+    <semester-home active="{{semHomeActive}}" user="{{user}}"
                 group="[[semPagesData.groupName]]"
                 semester="[[semData.semName]]"
                 loading="{{isLoading}}"></semester-home>
 
-    <semester-new active="{{semNewActive}}"
+    <semester-new active="{{semNewActive}}" user="{{user}}"
                 group="[[semPagesData.groupName]]"
                 loading="{{isLoading}}"></semester-new>
 
-    <semester-manage active="{{semManageActive}}"
+    <semester-manage active="{{semManageActive}}" user="{{user}}"
                 group="[[semPagesData.groupName]]"
                 semester="[[semManageData.semName]]"
                 loading="{{isLoading}}"></semester-manage>
@@ -84,6 +84,9 @@
           type: Boolean,
           value: false,
           reflectToAttribute: true
+        },
+        user: {
+          type: Object
         },
         semPagesTail: {
             type: String
