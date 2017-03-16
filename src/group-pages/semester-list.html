@@ -1,39 +1,53 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/paper-toolbar/paper-toolbar.html">
+<link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../gsb-icons.html">
+<link rel="import" href="../shared-styles.html">
+<link rel="import" href="group-styles.html">
 
 <dom-module id="semester-list">
-
   <template>
-
-    <style include="shared-styles">
+    <style include="shared-styles group-styles">
       :host {
         display: none;
       }
       :host([active]) {
         display: block;
       }
-      .post {
-        position: relative;
-        margin-bottom: 160px;
-      }
-      .post a {
-        display: block;
-        text-decoration: none;
-        color: #212121;
-      }
-      p {
-        line-height: 33.18px;
-      }
     </style>
 
+    <firebase-query
+        id="groupSemsQuery"
+        disabled="true"
+        path=""
+        data="{{groupSems}}">
+    </firebase-query>
 
+    <paper-toolbar>
+      <span class="title">Semester List</span>
+      <a href="/home/groups/g/[[group]]/new_semester">
+        <paper-icon-button icon="gsb-icons:library-add" 
+                         title="Add A New Semester"></paper-icon-button>
+      </a>
+    </paper-toolbar>    
 
-      <div class="post">
-        <a href="#/">
+    <div class="page-container">
+      <template is="dom-repeat" items="{{groupSems}}">
+        <div class="card" style="margin: 0;">
+          <h3> [[item.name]] </h3>
+          <h5> Start: [[_computeLongDate(item.start_date)]] </h5>
+          <h5> End: [[_computeLongDate(item.end_date)]] </h5>
+          <a href="/home/groups/g/[[group]]/semester/[[item.alias]]"> 
+            <paper-button raised> Go to Semester </paper-button> 
+          </a>
+        </div>
+      </template>
 
-          <h2>This is the Semester List!!</h2>
-          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-        </a>
-      </div>
+      <div class="bottom-div" id="redInfoDiv" hidden>
+        <p> [[redMessage]] </p>
+      </div>      
+    </div>
 
 
   </template>
@@ -47,14 +61,74 @@
           value: false,
           reflectToAttribute: true
         },
+        user: {
+          type: Object
+        },
+        userIsMember: {
+          type: Boolean,
+          value: false
+        },
         group: {
+          type: String
+        },
+        groupID: {
           type: String
         },
         loading: {
           type: Boolean,
           value: false,
           notify: true
+        },
+        redMessage: {
+          type: String
+        },
+      },
+      observers: [
+        'activateRequests(active)',
+        'activateRequests(user)'
+      ],
+      activateRequests: function (state) {
+        if (this.active) {
+          document.title = "Create a New Semester";
         }
+        if (this.active && this.user) {
+          this.confirmUrlData();
+          this.redMessage = "Getting the group data...";
+        } else {
+          this.$.redInfoDiv.hidden = false;
+          this.redMessage = "You're not logged in. Please log in to continue.";
+        }
+      },
+      confirmUrlData: function () {
+        //if the group alias exists and user is group memebervar that = this;
+        var that = this;
+        // Check if the alias exists if yes retrieve the group id
+        var groupAlias = this.group;
+        var groupAliasRef = firebase.database().ref("aliases/groups/" + groupAlias);
+        groupAliasRef.once('value', function (snap) {
+          var retrievedData = snap.val();
+          if (retrievedData) {
+            var groupID = retrievedData.id;
+            if (groupID) {
+              that.redMessage = "Hooraaah! group exists.";
+              that.$.redInfoDiv.hidden = true;
+              that.showSemesters(groupID);
+              that.groupID = groupID;
+            }
+          } else {
+            that.redMessage = "Such a group does not exist!";
+          }
+        });
+      },
+      showSemesters: function(groupID) {
+        // console.info("RAAAN");
+        // firebase.database().ref().off();
+        this.$.groupSemsQuery.disabled = false;
+        this.$.groupSemsQuery.path = "/groups/sems_head_details/"+groupID;
+      },
+      _computeLongDate: function(date){
+        var d = new Date(date);
+        return d.toLocaleDateString();
       },
     });
   </script>
