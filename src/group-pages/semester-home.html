@@ -1,40 +1,137 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/paper-toolbar/paper-toolbar.html">
+<link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../gsb-icons.html">
+<link rel="import" href="../shared-styles.html">
+<link rel="import" href="group-styles.html">
 
 <dom-module id="semester-home">
 
   <template>
 
-    <style include="shared-styles">
+    <style include="shared-styles group-styles">
       :host {
         display: none;
       }
       :host([active]) {
         display: block;
       }
-      .post {
+      paper-toolbar {
+        background: #55b999;
+        background-repeat: no-repeat;
+        background-size: cover;        
+      }
+      paper-toolbar a {
+        color: white;
+      }
+      paper-toolbar h1.title {
+        text-align: center;
+        font-size: 1.775rem;
+      }
+      .info-bar {
+        padding: 10px 20px;
+        border-bottom: solid 2px #4CAF50;
         position: relative;
-        margin-bottom: 160px;
-      }
-      .post a {
         display: block;
-        text-decoration: none;
-        color: #212121;
+        min-height: 100px;
       }
-      p {
-        line-height: 33.18px;
+      .info-bar .description-location {
+        display: block;
+        margin: 10px;
+        padding: 0 10px;
+        margin-top: 4%;      
+      }
+      .info-bar .avatar {
+        border-radius: 40%;
+        height: 100px;
+        width: 100px;
+        position: absolute;
+        display: inline-block;        
+      }
+      .info-bar .avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: 10%;
+        background: #B2DFDB;
+      }
+      .info-bar h3 { 
+        font-family: Roboto, sans-serif;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-font-smoothing: antialiased;
+        font-size: 1.5rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        line-height: 1.5rem;
+        color: rgba(0, 0, 0, 0.87);
+        color: rgba(0, 0, 0, 0.87);
+        margin: -.063rem 0;
+      }
+      .info-bar h4 {
+        font-family: Roboto, sans-serif;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-font-smoothing: antialiased;
+        font-size: 0.875rem;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        line-height: 1.25rem;
+        color: rgba(0, 0, 0, 0.87);
+        color: rgba(0, 0, 0, 0.87);
+        margin: -.063rem 0;
+      }
+      .duration {
+        padding: 0 20px;        
+      }
+      .futher-details {
+        padding: 5px 15px;
       }
     </style>
 
+    <firebase-query
+        id="semCoursesQuery"
+        disabled="true"
+        path=""
+        data="{{semCourses}}">
+    </firebase-query>
 
+    <paper-toolbar class="tall" 
+                   style="background-image: url([[semesterDetails.cover_photo]]);">
+      <a href="/home/groups/g/[[group]]/semester_list">
+        <paper-icon-button icon="gsb-icons:arrow-back" title="Back to Groups"></paper-icon-button>
+      </a>
+      <span class="title"></span>
+      <a href="/home/groups/g/[[group]]/manage_semester/[[semesterDetails.alias]]">
+        <paper-icon-button icon="gsb-icons:edit"></paper-icon-button>
+      </a>
 
-      <div class="post">
-        <a href="#/">
+      <h1 class="bottom title" style="text-align: center;">[[semesterDetails.name]]</h1> 
+    </paper-toolbar>
 
-          <h2>This is the SEMESTER HOMEEE</h2>
-          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-        </a>
+    <div class="page-container">
+      <div class="info-bar">
+        <div class="description-location">
+          <h3>[[semesterDetails.description]]</h3>
+          <h4>[[semesterDetails.location]] </h4>          
+        </div>
+        <div class="duration">
+          <h4> [[semesterDetails.start_date]] - [[semesterDetails.end_date]] </h4>          
+        </div>
       </div>
 
+      <div class="futher-details">
+        <p style="display: inline-block;"> Calendar: </p>
+        <p style="display: inline-block;"> [[semesterDetails.google_calendar_id]] </p>
+      </div>
+
+      <div class="btn-to-course-list-div"
+           style="border-top: solid 2px #4CAF50; padding: 6px 2px 4px;">
+        <paper-button raised style="margin: 0;width: 100%;background: #CFD8DC;"> Go to Course List </paper-button>
+      </div>
+
+      <div class="submit-div" id="redInfoDiv" >
+        <p> [[redMessage]] </p>
+      </div>
+    </div>
 
   </template>
 
@@ -50,7 +147,23 @@
         group: {
           type: String
         },
+        groupID: {
+          type: String
+        },
         semester: {
+          type: String
+        },
+        semesterID: {
+          type: String
+        },
+        semesterDetails: {
+          type: Object,
+          value: null
+        },
+        user: {
+          type: Object
+        },
+        redMessage: {
           type: String
         },
         loading: {
@@ -58,6 +171,77 @@
           value: false,
           notify: true
         }
+      },
+      observers: [
+        'activateRequests(active)',
+        'activateRequests(user)'
+      ],
+      toggle: function(e) {
+        var target = e.target;
+        //if target either h3 or h5 then the target will be its parent.
+        if(target.nodeName == "H3" || target.nodeName == "H5"){
+          target = target.parentElement
+        }
+        var ic = target.nextElementSibling.querySelector("iron-collapse");
+        ic.toggle();
+      },
+      activateRequests: function(state){
+        if(this.active && this.user ){
+          this.confirmUrlData();
+        }else {
+          this.semesterDetails = null;
+          this.redMessage = "You're not logged in. Please log in to continue.";
+        }
+      },
+      confirmUrlData: function(){
+        var that = this;
+        // Check if the alias exists if yes retrieve the group id
+        var groupAlias = this.group;
+        var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
+        groupAliasRef.once('value', function(snap){
+          var retrievedData = snap.val();
+          if(retrievedData){
+            var groupID = retrievedData.id;
+            if(groupID){
+              that.checkIfSemesterExists(groupID);
+              that.groupID = groupID;
+            }
+          }else {
+            that.redMessage = "Such a group does not exist!";
+          }
+        });
+      },
+      checkIfSemesterExists: function(groupID){
+        var that = this;
+        var semester = this.semester;
+        var pageManagerSemRef = firebase.database().ref("page_manager/" + groupID + "/sem_names/" + semester);
+        pageManagerSemRef.once('value', function(snap){
+          var retrievedData = snap.val();
+          if(retrievedData){
+            var semesterID = retrievedData.id;
+            if(semesterID){
+              that.getSemesterData(semesterID);
+              that.semesterID = semesterID;
+            }else{
+              that.redMessage = "This semester doesn't exist.";
+            }
+          }else {
+            that.redMessage = "This semester doesn't exist.";
+          }
+        })
+      },
+      getSemesterData: function(semesterID){
+        var that = this;
+        var semRef = firebase.database().ref("semesters/full_details/" + semesterID );
+        semRef.once('value', function(snap){
+          var retrievedData = snap.val();
+          if (retrievedData) {
+            that.semesterDetails = retrievedData;
+
+            that.redMessage = "Yeap looks like this semester exists.";
+            that.$.redInfoDiv.hidden = true;
+          }
+        });
       },
     });
   </script>
