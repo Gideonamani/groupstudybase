@@ -16,8 +16,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     <style>
       :host {
         display: block;
-
-        padding: 10px 20px;
+      }
+      .page404 {
+        min-height: 500px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .page404 p {
+        font-size: 1.2rem;
       }
     </style>
 
@@ -25,7 +32,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       If deploying in a folder replace href="/" with the full path to your site.
       Such as: href=="http://polymerelements.github.io/polymer-starter-kit"
     -->
-    Oops you hit a 404. <a href="/">Head back to home.</a>
+    <div class="page404">
+      <p> Oops you hit a 404. <a href="/">Head back to home.</a> </p>
+    </div>
 
     <gsb-footer></gsb-footer>
         
