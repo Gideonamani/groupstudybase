@@ -24,14 +24,26 @@
       }
       paper-toolbar a {
         color: white;
-      }      
+      }
+      div#sorryMessageDiv p {
+        background: red;
+        color: white;
+        padding: 10px 2px;
+        font-size: 1.15rem;
+        text-align: center;
+      }
     </style>
 
     <paper-toolbar>
-      <a href="/courses/834/Semester9/course_list">
+      <a href="/courses/[[group]]/[[semester]]/course_list">
         <paper-icon-button icon="gsb-icons:arrow-back" title="Back to Groups"></paper-icon-button>
       </a>
       <span class="title"></span>
+      <a href="/courses/[[group]]/[[semester]]/c/[[course]]/new_lecture">
+        <paper-icon-button icon="gsb-icons:library-add" 
+                           title="Add A New Lecture">
+        </paper-icon-button>
+      </a>
       <paper-icon-button icon="gsb-icons:search" title="Search through the notes"></paper-icon-button>
     </paper-toolbar>
 
@@ -45,8 +57,12 @@
     </firebase-query>
 
     <iron-media-query query="(max-width: 643px)" query-matches="{{narrowLayout}}"></iron-media-query>
-    <lecture-list-grid name="schedule" list="{{lecturesHeadDetails}}" narrow-layout="{{narrowLayout}}"></lecture-list-grid>
-
+    <lecture-list-grid name="schedule" list="{{lecturesHeadDetails}}" narrow-layout="{{narrowLayout}}"
+                       group="[[group]]" semester="[[semester]]" course="[[course]]"></lecture-list-grid>
+    
+    <div class="submit-btn-div" id="sorryMessageDiv">
+        <p> [[sorryMessage]] </p>
+    </div>
 
     <gsb-footer></gsb-footer>
     
@@ -63,6 +79,9 @@
         },
         user: {
           type: Object
+        },
+        sorryMessage: {
+          type: String
         },
         loading: {
           type: Boolean,
@@ -93,37 +112,56 @@
       confirmUrlPathData: function(){
         var that = this;
         var groupAlias = this.group;
-        var semName = this.semester;
-        var courseName = this.course;
-
-        // Get the group id from the DB using the alias
+        var semAlias = this.semester;
+        var courseAlias = this.course;
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
         groupAliasRef.once('value', function(snap){
-          // if our query yield some kind of data and if the data contains id key
-          var someGroupData = snap.val();
-          if(someGroupData){ 
-            var groupID = someGroupData.ID ;
-            if (groupID){
-              // Get the course id from the page manager
-              var refArray = ["page_manager", groupID, "sem_names", semName, "course_names", courseName, "id"];
-              var refString = refArray.join("/");
-              var courseNameRef = firebase.database().ref(refString);
-              courseNameRef.once('value', function(snap){
-                var courseID = snap.val();
-                if (courseID){
-                  that.showLecturesHeadDetails(courseID);
+          var retrivedData = snap.val();
+          if(retrivedData){
+            var groupAliasInfo = retrivedData;
+            var groupID = groupAliasInfo.id;
+            if(groupID){
+              that.groupID = groupID;
+              //look up the course info
+              var courseRefPath = ["/page_manager", groupID, "sem_names", semAlias,
+                                    "course_names", courseAlias].join("/");
+              var courseRef = firebase.database().ref(courseRefPath);
+              courseRef.once('value', function(snap){
+                var retrivedData = snap.val();
+                if(retrivedData){
+                  var courseID = retrivedData.id;
+                  if(courseID){
+                    that.updateUI();
+                    that.courseID = courseID;
+                    that.showLecturesHeadDetails(courseID);
+                  }else{
+                    that.updateUI("This course has no recognized ID");
+                  }
+                }else{
+                  that.updateUI("There is either no such semester or course in page manager.");
                 }
               });
+            }else{
+              that.updateUI("This group has no recognized ID");
             }
+          }else{
+            that.updateUI("There's no such group");
           }
         });
       },
       showLecturesHeadDetails: function(courseID) {
         // activate firebase query component and get the data from the database;
-        var lecturesHDPath = ["/courses/lectures_head_details", courseID].join("/");
-        this.$.lecturesHDQuery.path = lecturesHDPath;
         this.$.lecturesHDQuery.disabled = false;
-      }    
+        var lecturesHDPath = ["/courses/lecs_head_details", courseID].join("/");
+        this.$.lecturesHDQuery.path = lecturesHDPath;
+      },
+      updateUI: function(sorryMsg){
+        if(sorryMsg){
+          this.sorryMessage = sorryMsg;
+        }else{
+          this.$.sorryMessageDiv.hidden = true;
+        }
+      },    
     });
   </script>
 </dom-module>

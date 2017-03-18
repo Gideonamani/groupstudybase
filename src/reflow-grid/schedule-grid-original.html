@@ -132,7 +132,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           <div>[[item.date]]</div>
         </div>
 
-        <template is="dom-repeat" items="[[item.sessions]]" on-dom-change="_updateCascadedNodes">
+        <!--<template is="dom-repeat" items="[[item.sessions]]" on-dom-change="_updateCascadedNodes">-->
+          <template is="dom-repeat" items="[[item.sessions]]">
 
           <collapsible-card class="card" cascaded opened="[[!narrowLayout]]" narrow$="{{narrowLayout}}">
 
