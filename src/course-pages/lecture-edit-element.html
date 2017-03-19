@@ -182,6 +182,14 @@
           </neon-animated-pages>
         </div>
 
+        <div class="edit-message main-sec">
+          <label for="edit-message">
+            <h5 class="label-text">Edit Message</h5>
+            <input required placeholder="Changes were made to:"
+                class="edit-message" id="edit-message" value="{{edit_message::input}}" type="text"/>
+          </label>
+        </div>
+
         <div class="save-lecture main-sec">
           <button class="gray save-lecture-button" on-tap="saveLectureToDB"> SAVE LECTURE </button>
         </div>
@@ -219,6 +227,9 @@
           type: String,
           value: "note",
           notify: true
+        },
+        edit_message: {
+          type: String
         }
       },
       switchToNote: function () {
@@ -250,10 +261,17 @@
       },
       saveLectureToDB: function(){
         var creatorUserID = this.user.uid;
+        var edit_message = this.edit_message;
         var lectureData = this.lecture;
         var courseID = lectureData.course_id;
         var groupID = lectureData.group_id;
         var semesterAlias = this.pageMetaData.semesterAlias;
+
+        
+        var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
+        var nowTime = new Date().toISOString();
+        lectureData.last_edit_time = nowTime;
+        lectureData.last_edit_time_fs = firebaseServerTime;
 
         if(lectureData.lecture_id){
           var lectureID = lectureData.lecture_id;
@@ -265,7 +283,10 @@
                 "lec_date": lectureData.lec_date,
                 "topics": lectureData.topics,
                 "keywords": lectureData.keywords,
-                "last_edit_time": lectureData.last_edit_time,                
+                "creation_time": lectureData.creation_time,
+                "creation_time_fs": lectureData.creation_time_fs,
+                "last_edit_time": lectureData.last_edit_time,
+                "last_edit_time_fs": lectureData.last_edit_time_fs,                
           }
 
           var pageManagerRefArray = [
@@ -292,12 +313,13 @@
           };
 
           var homefeedData = {
-              creation_time: new Date().toISOString(),
               data: lectureHeadDetails,
+              edit_message: edit_message,
               initiator: creatorUserID,
               semester_alias: semesterAlias,
-              type: "lecture_created",
-              lecture_created: true
+              course_alias: courseAlias,
+              type: "lecture_edited",
+              lecture_edited: true
           }
           var homefeedID = firebase.database().ref("/homefeeds").push().key;
 
