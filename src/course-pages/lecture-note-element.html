@@ -134,7 +134,7 @@
             <div class="lecture-comments main-sec">
                 <div id="commentsArea">
                     <h3>Comments:</h3>
-                    <div>
+                    <!--<div>
                         <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
                         <div>
                             <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
@@ -174,22 +174,22 @@
                             proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
                         </div>
                         <div class="timestamp"><h6>2017-03-04</h6></div>
-                    </div>
+                    </div>-->
                         
 
                     <template is="dom-repeat" items="{{commentsThread}}">
                         <div>
-                            <img src="[[item.avatar]]" title="[[item.name]]">
+                            <img src="[[_calcAvatarURL(item.user_id)]]" title="[[_calcName(item.user_id)]]">
                             <div>
                                 <p class="comment-text"> [[item.text]] </p>
                             </div>
-                            <div class="timestamp"><h6> [[item.last_edit_time]] </h6></div>
+                            <div class="timestamp"><h6> [[_calcTime(item.last_edit_time)]] </h6></div>
                         </div>
                     </template>
 
 
                     <div>
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg">
+                        <img src="[[_calcAvatarURL(user.uid)]]">
                         <div style="padding-bottom: 25px; position: relative;">
                             <textarea style="resize: vertical" id="comment-textarea"></textarea>
                             <button class="gray" style="position: absolute; right: 0" on-tap="sendCmtToDB">SEND COMMENT</button>
@@ -254,23 +254,48 @@
           });
       },
       sendCmtToDB: function(){
-        var commentTextarea = this.$$('#comment-textarea')
+        var creatorUserID = this.user.uid;
+        var commentTextarea = this.$$('#comment-textarea');
         var commentText = commentTextarea.value;
         var commentThreadID = this.lecture.comments_id;
         if(commentText.trim() != "" && commentThreadID){
-            var nowDate = new Date().toISOString().split('T')[0];
+            //send the user name;
+            //send
+            var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
+            var nowTime = new Date().toISOString();
             var comment_data = {
-                "name": "User Name",
-                "avatar": "https://upload.wikimedia.org/wikipedia/commons/0/0c/SRI_Shakey_with_callouts.jpg",
+                "user_id": creatorUserID,
                 "text": commentText,
-                "last_edit_time" : nowDate
+                "last_edit_time" : nowTime,
+                "last_edit_time_fs" : firebaseServerTime,
+                "creation_time" : nowTime,
+                "creation_time_fs" : firebaseServerTime
             }
             var commentsThreadRef = firebase.database().ref("/comments/"+commentThreadID);
             commentsThreadRef.push(comment_data);
             commentTextarea.value = "";
             // console.log("This is the comment data:", comment_data, "\n", "Has been sent to the commentThreadID:", this.lecture.comments_id);
         }
-      }
+      },
+      _calcAvatarURL : function(userID){
+        var imageRef = firebase.database().ref("users/"+userID+"/picture");
+        var imageUrl;
+        imageRef.once('value', function(snap){
+          imageUrl = snap.val();
+        });
+        return imageUrl;
+      },
+      _calcName : function(userID){
+        var nameRef = firebase.database().ref("users/"+userID+"/given_name");
+        var name;
+        nameRef.once('value', function(snap){
+          name = snap.val();
+        });
+        return name;
+      },
+      _calcTime : function(last_edit_time_fs){
+        return new Date(last_edit_time_fs).toISOString().split('T')[0];
+      },
     });
   </script>
 </dom-module>    
