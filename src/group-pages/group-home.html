@@ -264,7 +264,7 @@
         <p> [[redMessage]] </p>
       </div>
 
-      <paper-toast id="toast0" text="This toast auto-closes after 3 seconds"></paper-toast>
+      <paper-toast id="toast0" text="Current semester has been updaated."></paper-toast>
     <div>
 
   </template>
@@ -404,7 +404,7 @@
       },
       _calcCheckToggleBtn: function(alias, lastGrSem){
         // if this semester is the last grsem then let it be checked
-         return lastGrSem.semesterName === alias && lastGrSem.groupName === this.group && lastGrSem.groupID === this.groupID;
+         return lastGrSem.semesterAlias === alias && lastGrSem.groupAlias === this.group && lastGrSem.groupID === this.groupID;
       },
       changeLastGrSem: function(e){
         var that = this;
@@ -412,16 +412,15 @@
         if (e.target.checked){
           //change the lastGrSem in DBGroupData
           var groupID = this.groupID;
-          var groupName = this.group;
+          var groupAlias = this.group;
           var semesterID = e.target.key;
-          var semesterName = e.target.alias;
+          var semesterAlias = e.target.alias;
           var lastgrsemData = {
             groupID: groupID,
-            groupName: groupName,
+            groupAlias: groupAlias,
             semesterID: semesterID,
-            semesterName: semesterName,
+            semesterAlias: semesterAlias,
           };
-          console.log(lastgrsemData);
           var lastgrsemRef = firebase.database().ref("/last_GrSem/"+userID);
           //send the grsem data to Database;
           lastgrsemRef.set( lastgrsemData ).then(function(){
