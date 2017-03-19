@@ -13,7 +13,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="../bower_components/app-route/app-location.html">
 <link rel="import" href="../bower_components/app-route/app-route.html">
-<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/paper-spinner/paper-spinner-lite.html">
 <link rel="import" href="../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../bower_components/neon-animation/neon-animated-pages.html">
 <link rel="import" href="helper-components/todays-timetable.html">
@@ -70,7 +70,68 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         color: hotpink;
         padding: 10px;
         margin: 15px;
-      }  
+      }
+      .feed-item {
+        background: #fefefe;
+        /*display: none;*/
+				/* height: 100px; */
+				border: solid #e4e4e4 2px;
+        box-shadow: #E0E0E0 0px 0px 1px 1px;
+				padding: 2px 0;
+				box-sizing: border-box;
+				/* background-color: #ECEFF1; */
+				margin-bottom: 15px;
+      }
+			.head-content {
+				position: relative;
+				padding: 0 4px;			
+			}
+			.initiator {
+				position: absolute;
+				height: 50px;
+				width: 50px;
+				display: inline-block;
+				background: gray;
+				border-radius: 5px;
+			}
+      .initiation-desc {
+				/*background: white;*/
+				margin-left: 55px;
+				width: 100px;
+				width: calc(100% - 55px);
+        min-height: 50px;
+				display: inline-block;
+      }
+      .rich-link {
+				padding: 5px;
+        background: #FAFAFA;
+				margin: 2px 4px;
+				border: solid gainsboro 1px;
+				border-radius: 5px;
+      }
+      .feed-meta {
+				margin: 0 4px;
+				height: 20px;
+				border-top: solid #9E9E9E 2px;
+				/* background: chartreuse; */
+      }
+      .feed-meta .timestamp {
+      }
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #EEE;
+      }
+      .display-none {
+        display: none;
+      }
     </style>
 
     <firebase-query
@@ -102,44 +163,156 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
           <div class="home-container page-container" id="loggedInDiv" hidden>
             <div id="hasLastGrSem" hidden>
-              <template is="dom-repeat" items="[[homefeed]]">
-                <template is="dom-if" if="[[item.group_creation]]">
-                  <div class="notice-board-feed">
-                    <h3> This is a GROUP CREATED </h3>
-                    <h2> [[item.data.name]] </h2>
-                    <h5> [[item.data.description]] </h5>
-                    <h6> [[item.data.creation_time]] </h6>
+
+              <template is="dom-repeat" sort="sortFunction" items="[[homefeed]]">
+
+                <template is="dom-if" if="[[item.group_created]]">
+                  <div class="feed-item">
+                    <div class="head-content">
+                      <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
+                      <div class="initiation-desc">
+                        <p style="margin: 5px 0px;"> GROUP [[item.data.name]] WAS CREATED!!!!. </p>
+                      </div>
+                    </div>
+                    <div class="rich-link">
+                      <a href="/home/groups/group/[[grsem.groupAlias]]"> Group Home Page </a>
+                    </div>
+                    <div class="feed-meta">
+                      <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                        <h6 style="margin: 2px 0; display: inline-block;"> [[item.data.creation_time]] </h6>
+                      </div>
+                    </div>
                   </div>
                 </template>
+
                 <template is="dom-if" if="[[item.semester_created]]">
-                  <div class="notice-board-feed">
-                    <h3> semester created </h3>
-                    <h2> [[item.data.name]] </h2>
-                    <h5> [[item.data.description]] </h5>
-                    <h6> [[item.data.creation_time]] </h6>
+                  <div class="feed-item">
+                    <div class="head-content">
+                      <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
+                      <div class="initiation-desc">
+                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] created a semester named [[item.data.name]]. </p>
+                      </div>
+                    </div>
+                    <div class="rich-link">
+                      <!--<p> /home/groups/g/Hello/semester/capricho </p>-->
+                      <a href="/home/groups/g/[[grsem.groupAlias]]/semester/[[item.data.alias]]"> Semester Home Page </a>
+                    </div>
+                    <div class="feed-meta">
+                      <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                        <h6 style="margin: 2px 0; display: inline-block;"> [[item.data.creation_time]] </h6>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+
+                <template is="dom-if" if="[[item.course_created]]">
+                  <div class="feed-item">
+                    <div class="head-content">
+                      <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
+                      <div class="initiation-desc">
+                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] created a COURSE named [[item.data.name]]. </p>
+                      </div>
+                    </div>
+                    <div class="rich-link">
+                      <a href="/courses/[[grsem.groupAlias]]/[[item.semester_alias]]/course_page/[[item.data.alias]]"> Course Home Page </a>
+                    </div>
+                    <div class="feed-meta">
+                      <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                        <h6 style="margin: 2px 0; display: inline-block;"> [[item.data.creation_time]] </h6>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+
+                <template is="dom-if" if="[[item.lecture_created]]">
+                  <div class="feed-item">
+                    <div class="head-content">
+                      <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
+                      <div class="initiation-desc">
+                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] wrote up a LECTURE named [[item.data.main_heading]]. </p>
+                      </div>
+                    </div>
+                    <div class="rich-link">
+                      <a href="/courses/[[grsem.groupAlias]]/[[item.semester_alias]]/c/[[item.course_alias]]/l/[[item.data.short_name]]"> Lecture Note Page </a>
+                    </div>
+                    <div class="feed-meta">
+                      <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                        <h6 style="margin: 2px 0; display: inline-block;"> [[item.data.creation_time]] </h6>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+
+                <template is="dom-if" if="[[item.lecture_edited]]">
+                  <div class="feed-item">
+                    <div class="head-content">
+                      <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
+                      <div class="initiation-desc">
+                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] EDITED the LECTURE named [[item.data.main_heading]]. </p>
+                        <p style="margin: 5px 0px;"> Edits were made to: [[item.edit_message]]. </p>
+                      </div>
+                    </div>
+                    <div class="rich-link">
+                      <a href="/courses/[[grsem.groupAlias]]/[[item.semester_alias]]/c/[[item.course_alias]]/l/[[item.data.short_name]]"> Lecture Note Page </a>
+                    </div>
+                    <div class="feed-meta">
+                      <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                        <h6 style="margin: 2px 0; display: inline-block;"> [[item.data.last_edit_time]] </h6>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+
+                <template is="dom-if" if="[[item.notice_created]]">
+                  <div class="feed-item">
+                    <div class="head-content">
+                      <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
+                      <div class="initiation-desc">
+                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] created a NOTICE. </p>
+                        <p style="margin: 5px 0px;"> [[item.data.text]] </p>
+                      </div>
+                    </div>
+                    <div class="rich-link">
+                      <a href="/notice-board/[[grsem.groupAlias]]/[[item.semester_alias]]/notice/n[[item.data.id]]"> Notice Page </a>
+                    </div>
+                    <div class="feed-meta">
+                      <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                        <h6 style="margin: 2px 0; display: inline-block;"> [[item.data.last_edit_time]] </h6>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+
+                <template is="dom-if" if="[[item.deadline_created]]">
+                  <div class="feed-item">
+                    <div class="head-content">
+                      <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
+                      <div class="initiation-desc">
+                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] has created a DEADLINE. </p>
+                        <p style="margin: 5px 0px;"> CRITICAL LEVEL: [[item.data.level]] </p>
+                        <p style="margin: 5px 0px;"> [[item.data.text]] </p>
+                        <p style="margin: 5px 0px;"> [[item.data.date]] </p>
+                      </div>
+                    </div>
+                    <div class="rich-link">
+                      <a href="/notice-board/[[grsem.groupAlias]]/[[item.semester_alias]]/notice/n[[item.data.id]]"> DEADLINE Page </a>
+                    </div>
+                    <div class="feed-meta">
+                      <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                        <h6 style="margin: 2px 0; display: inline-block;"> [[item.data.last_edit_time]] </h6>
+                      </div>
+                    </div>
                   </div>
                 </template>
 
 
-                <template is="dom-if" if="[[item.lecture]]">
-                  <div class="lecture-feed">
-                    <h3> This is a lecture </h3>
-                    <p> [[item.data.description]] </p>
-                    <h4> [[item.data.lec_name]] </h4>
-                    <h5> [[item.data.lec_date]] </h5>
-                    <h6> [[item.data.creation_time]] </h6>
-                  </div>
-                </template>
-                <template is="dom-if" if="[[item.notice_board]]">
-                  <div class="notice-board-feed">
-                    <h3> This is a notice-board </h3>
-                    <h2> [[item.data.description]] </h2>
-                    <h5> [[item.data.notice_id]] </h5>
-                    <h6> [[item.data.creation_time]] </h6>
-                  </div>
-                </template>
+
+
               </template>
 
+              <div class="overlay" hidden$="[[!isLoading]]" id="spinnerDiv">
+                <paper-spinner-lite alt="Loading contacts list" active id="spinner"></paper-spinner-lite>
+              </div>              
               <!--Today's Timetable Section-->
               <todays-timetable></todays-timetable>
             </div>
@@ -152,7 +325,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <neon-animatable key='groups'>
 
-          <group-pages route="{{route}}" user="{{user}}"></group-pages>
+          <group-pages route="{{route}}" user="{{user}}" grsem="{{grsem}}"></group-pages>
           <gsb-footer></gsb-footer>
           
         </neon-animatable>
@@ -175,10 +348,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           type: Object,
           observer: 'grsemReady'
         },
+        homefeed: {
+          type: Object,
+          observer: 'dataChanged'
+        }
+
       },
       observers: [
         'activateRequests(user)',
-        'activateRequests(routeData)'
+        'activateRequests(routeData)',
+        'activateRequests(grsem)'
       ],
       ready: function(){
         console.log("%cKaribu SANA!!!\n%cApp has deployed successfully and is ready for action\n%c #SoCool","font-size:1.5em;color:#4558c9;","color:#d61a7f;font-size:1em;","color:#56faaf;font-size:1.2em;");
@@ -202,7 +381,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
       },
       activateRequests: function(state){
-        if(this.user &&  this.routeData){
+        if(this.user &&  this.routeData && this.grsem){
           if ( this.routeData.tabName == "main"){
            this.showHomefeed(this.grsem.groupID);
           }
@@ -213,6 +392,43 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         var homefeedPath = "/homefeeds/"+groupID;
         this.$.homefeedQuery.path = homefeedPath;
       },
+      _calcImageUrl: function(userID){
+        var imageRef = firebase.database().ref("users/"+userID+"/picture");
+        var imageUrl;
+        imageRef.once('value', function(snap){
+          imageUrl = snap.val();
+        });
+        return imageUrl;
+      },
+      _calcName: function(userID){
+        var nameRef = firebase.database().ref("users/"+userID+"/given_name");
+        var name;
+        nameRef.once('value', function(snap){
+          name = snap.val();
+        });
+        return name;
+      },
+      dataChanged: function(newData, oldData){
+        var that = this;
+        // since we know that the homefeed data always has data
+        // we can use its length as an indicator
+        console.log("new data", this.$.homefeedQuery.data.length);
+        if (oldData){
+          console.log("we have old data", newData);
+          // this.homefeed = newData.reverse();
+          setTimeout(function(){
+            that.$.spinnerDiv.classList.add("display-none");
+            that.$.spinner.active = false;
+          }, 1500);
+        }
+      },
+      sortFunction: function(a, b){
+        if (a.$key < b.$key)
+          return 1;
+        if (a.$key > b.$key)
+          return -1;
+        return 0;
+      }
     });
   </script>
 </dom-module>
