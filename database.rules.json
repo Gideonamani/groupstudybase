@@ -38,6 +38,10 @@
       ".read": "auth != null",
       ".write": "auth != null"
     },
+    "comments": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
     "notice_boards": {
       ".read": "auth != null",
       ".write": "auth != null"
