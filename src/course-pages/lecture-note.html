@@ -25,10 +25,10 @@
             entry-animation="slide-from-right-animation"
             exit-animation="slide-left-animation">
       <neon-animatable funguo="note">
-        <lecture-note-element page-meta-data="{{pageMetaData}}" lecture="{{lecData}}" switch="{{page}}"></lecture-note-element>
+        <lecture-note-element page-meta-data="{{pageMetaData}}" lecture="{{lecData}}" user=[[user]] switch="{{page}}"></lecture-note-element>
       </neon-animatable>
       <neon-animatable funguo="edit">
-        <lecture-edit-element page-meta-data="{{pageMetaData}}" lecture="{{lecData}}" switch="{{page}}"></lecture-edit-element>
+        <lecture-edit-element page-meta-data="{{pageMetaData}}" lecture="{{lecData}}" user=[[user]] switch="{{page}}"></lecture-edit-element>
       </neon-animatable>
     </neon-animated-pages>
 
@@ -60,7 +60,7 @@
         course: {
           type: String
         },
-        lectureName: {
+        lectureAlias: {
           type: String
         },
         lecData: {
@@ -73,12 +73,12 @@
           value: {
               groupAlias: null,
               groupID: null,
-              semName: null,
-              semID: null,
-              courseName: null,
+              semesterAlias: null,
+              semesterID: null,
+              courseAlias: null,
               courseID: null,
-              lecName: null,
-              lecID: null
+              lectureAlias: null,
+              lectureID: null
           },
           notify: true
         }
@@ -94,42 +94,42 @@
       confirmUrlPathData: function(){
         var that = this;
         var groupAlias = this.group;
-        var semName = this.semester;
-        var courseName = this.course;
-        var lecName = this.lectureName;
+        var semesterAlias = this.semester;
+        var courseAlias = this.course;
+        var lectureAlias = this.lectureAlias;
 
         //set data to the pageMetaData
         this.pageMetaData.groupAlias = groupAlias;
-        this.pageMetaData.semName = semName;
-        this.pageMetaData.courseName = courseName;
-        this.pageMetaData.lecName = lecName;
+        this.pageMetaData.semesterAlias = semesterAlias;
+        this.pageMetaData.courseAlias = courseAlias;
+        this.pageMetaData.lectureAlias = lectureAlias;
 
         // Get the group id from the DB using the alias
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
         groupAliasRef.once('value', function(snap){
-          var groupID = snap.val().ID;
+          var groupID = snap.val().id;
           if (groupID){
             that.pageMetaData.groupID = groupID;
             // Get the course id from the page manager
             var refArray = ["page_manager", groupID, 
-                            "sem_names", semName,
-                            "course_names", courseName,
-                            "lec_names", lecName,
+                            "sem_names", semesterAlias,
+                            "course_names", courseAlias,
+                            "lec_names", lectureAlias,
                             "id"];
             var refString = refArray.join("/");
-            var lecNameRef = firebase.database().ref(refString);
-            lecNameRef.once('value', function(snap){
-              var lecID = snap.val();
-              if (lecID){
-                that.displayLecture(lecID);
+            var lectureAliasRef = firebase.database().ref(refString);
+            lectureAliasRef.once('value', function(snap){
+              var lectureID = snap.val();
+              if (lectureID){
+                that.displayLecture(lectureID);
               }
             });
           }
         });
       },
-      displayLecture: function(lecID){
+      displayLecture: function(lectureID){
         var that = this;
-        lecRef = firebase.database().ref('lectures/full_details/'+lecID);
+        lecRef = firebase.database().ref('lectures/full_details/'+lectureID);
         lecRef.on('value', function(snap){
           //if array arrays are null, initialize them;
           var lecData = snap.val();
