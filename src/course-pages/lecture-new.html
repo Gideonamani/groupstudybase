@@ -56,11 +56,20 @@
         font-size: 1.15rem;
         text-align: center;
       }
-      div#goToNewLecturePage {
+      div#furtherNavigations {
         background: #ccffee;
         padding: 4px;
         margin-top: 5px;
         justify-content: space-between;        
+      }
+      div#furtherNavigations paper-button {
+        background-color: turquoise;        
+      }
+      div#furtherNavigations a {
+        color: #004D40;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;         
       }
       .flex {
         display: flex;
@@ -102,14 +111,14 @@
                         <div>edit</div>
                         <div>report</div>
                     </div>
-                    <div class="lecture-engagement">
+                    <!--<div class="lecture-engagement">
                         <div class="star-container">
                             <div></div>
                         </div>
                         <div class="contributors">
                             <div></div>
                         </div>
-                    </div>
+                    </div>-->
 
                     <div class="lecture-keywords main-sec">
                         <h2>Topics &amp; Keywords</h2>
@@ -253,7 +262,7 @@
     
                 </form>
             </div>
-            <div class="submit-btn-div" id="goToNewLecturePage" hidden>
+            <div class="submit-btn-div" id="furtherNavigations" hidden>
                 <paper-button raised on-tap="clearForm">
                     <a href="/courses/[[group]]/[[semester]]/c/[[course]]/new_lecture"> 
                     Create another lecture page </a>
@@ -330,7 +339,6 @@
             "lec_date": "",
             "topics": [],
             "keywords": [],
-            "last_edit_time": "",
             "summary": "",
             "attachments": {
                 "doc": [],
@@ -344,7 +352,10 @@
             "lecture_id": "",
             "group_id": "",
             "course_id": "",
-            "date_created": "",
+            "creation_time" : "",
+            "last_edit_time" : "",
+            "creation_time_fs" : "",
+            "last_edit_time_fs" : "",
             "access_control": {}            
           }
         }
@@ -416,11 +427,18 @@
             var lectureID = firebase.database().ref().push().key;
 
             var lectureData = lectureDetails;
+            var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
+            var nowTime = new Date().toISOString();
+            lectureData.creation_time = nowTime;
+            lectureData.last_edit_time = nowTime;
+            lectureData.creation_time_fs = firebaseServerTime;
+            lectureData.last_edit_time_fs = firebaseServerTime;
+
             var lectureAlias = lectureData.short_name;
             lectureData.lecture_id = lectureID;
             lectureData.comments_id = lectureID;
             lectureData.interactions_id = lectureID;
-            lectureData.group_id = this.pageMetaData.groupID;
+            lectureData.group_id = this.groupID;
             lectureData.course_id = courseID;
 
             var lectureHeadDetails = {
@@ -430,7 +448,7 @@
                 "lec_date": lectureData.lec_date,
                 "topics": lectureData.topics,
                 "keywords": lectureData.keywords,
-                "last_edit_time": lectureData.last_edit_time,                
+                "creation_time": lectureData.creation_time,
             }
 
             var pageManagerRefArray = [
@@ -447,6 +465,7 @@
 
             var homefeedData = {
                 initiator : creatorUserID,
+                course_alias: courseAlias,
                 semester_alias : semesterAlias,
                 data : lectureHeadDetails,
                 lecture_created : true,
@@ -465,8 +484,8 @@
             // 3) Notify user that the lecture was successfully added
             // 4) Show options for futher navigation
             this.lectureAlias = lectureAlias;
-            this.$.goToNewLecturePage.classList.add("flex");
-            this.$.goToNewLecturePage.hidden = false;
+            this.$.furtherNavigations.classList.add("flex");
+            this.$.furtherNavigations.hidden = false;
       },
       confirmUrlPathData: function(){
         var that = this;
@@ -507,6 +526,40 @@
           }
         });
       },
+      clearForm: function(){
+        this.lecture = {
+            "short_name": "",
+            "main_heading": "",
+            "instructor": "",
+            "lec_date": "",
+            "topics": [],
+            "keywords": [],
+            "summary": "",
+            "attachments": {
+                "doc": [],
+                "pdf": [],
+                "web": [],
+                "other": []
+            },
+            "comments_id": "",
+            "interactions_id": "",
+            "contributions_id": "",
+            "lecture_id": "",
+            "group_id": "",
+            "course_id": "",
+            "creation_time" : "",
+            "last_edit_time" : "",
+            "creation_time_fs" : "",
+            "last_edit_time_fs" : "",
+            "access_control": {}            
+          };
+        
+        this.$.furtherNavigations.classList.remove("flex");
+        this.$.furtherNavigations.hidden = true;
+        var form = this.$.newLectureForm;
+        form.classList.remove("form-feedback-ui");
+        form.scrollIntoView();
+      }
     });
   </script>
 </dom-module>

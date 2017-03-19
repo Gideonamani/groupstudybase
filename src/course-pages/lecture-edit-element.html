@@ -40,14 +40,14 @@
           <div>edit</div>
           <div>report</div>
         </div>
-        <div class="lecture-engagement">
+        <!--<div class="lecture-engagement">
           <div class="star-container">
             <div></div>
           </div>
           <div class="contributors">
             <div></div>
           </div>
-        </div>
+        </div>-->
 
         <div class="lecture-keywords main-sec">
           <h2>Topics &amp; Keywords</h2>
@@ -249,7 +249,12 @@
         this.splice(path, -1, 1);
       },
       saveLectureToDB: function(){
+        var creatorUserID = this.user.uid;
         var lectureData = this.lecture;
+        var courseID = lectureData.course_id;
+        var groupID = lectureData.group_id;
+        var semesterAlias = this.pageMetaData.semesterAlias;
+
         if(lectureData.lecture_id){
           var lectureID = lectureData.lecture_id;
           // Write the new post's data simultaneously in the posts list and the user's post list.
@@ -267,17 +272,17 @@
               "page_manager",
               this.pageMetaData.groupID,
               "sem_names",
-              this.pageMetaData.semName,
+              this.pageMetaData.semesterAlias,
               "course_names",
-              this.pageMetaData.courseName,
+              this.pageMetaData.courseAlias,
               "lec_names",
               lectureData.short_name
           ];
 
           // if a different lecture.short_name, delete old one from page manager and set new one
-          if(lectureData.short_name !== this.pageMetaData.lecName){
+          if(lectureData.short_name !== this.pageMetaData.lectureAlias){
             var pmRefArr = pageManagerRefArray.slice(0, -1);
-            pmRefArr.push(this.pageMetaData.lecName);
+            pmRefArr.push(this.pageMetaData.lectureAlias);
             firebase.database().ref('/' + pmRefArr.join('/')).remove();
           }          
 
@@ -286,11 +291,22 @@
                 exists: true
           };
 
+          var homefeedData = {
+              creation_time: new Date().toISOString(),
+              data: lectureHeadDetails,
+              initiator: creatorUserID,
+              semester_alias: semesterAlias,
+              type: "lecture_created",
+              lecture_created: true
+          }
+          var homefeedID = firebase.database().ref("/homefeeds").push().key;
+
           var updates = {};
           updates['/lectures/full_details/' + lectureID] = lectureData;
           updates['/lectures/head_details/' + lectureID] = lectureHeadDetails;
-          updates['/courses/lecs_head_details/' + this.pageMetaData.courseName + '/' + lectureID] = lectureHeadDetails;
+          updates['/courses/lecs_head_details/' + courseID + '/' + lectureID] = lectureHeadDetails;
           updates['/' + pageManagerRefArray.join('/')] = pageManagerData;
+          updates['homefeeds/'+groupID+'/'+homefeedID] = homefeedData;          
           firebase.database().ref().update(updates);
         }
         this.switchToNote();
