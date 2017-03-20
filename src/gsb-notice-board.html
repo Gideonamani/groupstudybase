@@ -1,10 +1,13 @@
 <link rel="import" href="../bower_components/polymer/polymer.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
+<link rel="import" href="../bower_components/polymerfire/firebase-query.html">
 <link rel="import" href="../bower_components/app-route/app-route.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/app-route/app-location.html">
+<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
 <link rel="import" href="gsb-footer.html">
+<link rel="import" href="gsb-icons.html">
 <link rel="import" href="shared-styles.html">
 <link rel="import" href="login-to-view.html">
 
@@ -14,6 +17,12 @@
       :host {
         display: block;
       }
+      .transparent.page-container {
+        padding: 2px 2px;
+        border: none;
+        background: transparent;
+        box-shadow: none;
+      }
       .notice-item {
         border-top: solid #E0E0E0 2px;
         border-bottom: solid #E0E0E0 2px;
@@ -21,24 +30,138 @@
         margin-bottom: 4px;  
       }
       .notice-input {
-        margin: 5px 0;
+        margin: 5px 1px;
+        background: #FAFAFA;
+        border: solid #BDBDBD 1px;
+        padding: 4px 0;
       }
       .notice-input textarea{
         width: 100%;
         height: 60px;
         box-sizing: border-box;
         resize: vertical;
-        border-radius: 5px;
+        border-radius: 2px;
+        font-size: 1.1rem;
+        font-family: sans-serif;
+
       }
       .notice-input h4{
-        margin: 0;
+        margin: 2px 0 5px;
+        padding: 0 2px;
       }
       .notice-input #notice-input-actions{
         text-align: right;
       }
+
+      .feed-item {
+        background: #fefefe;
+        /*display: none;*/
+				/* height: 100px; */
+				border: solid #e4e4e4 2px;
+        box-shadow: #E0E0E0 0px 0px 1px 1px;
+				padding: 2px 0;
+				box-sizing: border-box;
+				/* background-color: #ECEFF1; */
+				margin-bottom: 15px;
+      }
+			.head-content {
+				position: relative;
+				padding: 0 4px;			
+			}
+			.initiator {
+				position: absolute;
+				height: 50px;
+				width: 50px;
+				display: inline-block;
+				background: gray;
+				border-radius: 5px;
+			}
+      .initiation-desc {
+				width: 100%;
+        min-height: 50px;
+				display: inline-block;
+        font-size: 1.25rem;
+        margin-bottom: 5px;
+      }
+      .initiation-desc p {
+				margin: 5px 0px 15px;
+      }
+      .initiator-ribbon {
+        width: 100%;
+        height: 40px;
+        margin-bottom: 5px;
+      }
+      .initiator-ribbon p {
+        width: calc(100% - 51px);
+        float: left;
+        line-height: 40px;
+        margin: 0;
+        /* padding: 0 5px; */
+        color: gray;
+        text-align: right;
+      }
+      paper-icon-button.page-link {
+        float: right;
+        color: gray;
+        background: #E0E0E0;
+        border-radius: 50%;        
+      }
+      paper-icon-button.page-link:hover{
+        box-shadow: #9E9E9E 0px 0px 1px 1px;        
+      }
+      .initiator-ribbon span.name {
+        font-style: italic;
+        font-size: 1.1rem;        
+      }
+      .avatar {
+        display: inline-block;
+        margin: 0 5px;
+        height: 40px;
+        width: 40px;
+        clear: both;
+        border-radius: 5px;
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-blend-mode: color;
+        background-color: rgba(158, 158, 158, 0.4);        
+      }
+      .rich-link {
+				padding: 5px;
+        background: #FAFAFA;
+				margin: 2px 4px;
+				border: solid gainsboro 1px;
+				border-radius: 5px;
+      }
+      .feed-meta {
+				margin: 0 4px;
+				height: 20px;
+				border-top: solid #9E9E9E 2px;
+				/* background: chartreuse; */
+      }
+      .feed-meta .timestamp {
+      }
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #EEE;
+      }      
     </style>
     
     <firebase-auth id="fireAuth" user={{user}}></firebase-auth>
+
+    <firebase-query
+        id="noticeBoardQuery"
+        disabled="true"
+        path=""
+        data="{{noticeBoardItems}}">
+    </firebase-query>    
 
     <app-location route="{{route}}"></app-location>
     <app-route route="{{route}}" pattern="/notice-board/:group" data="{{groupData}}" tail="{{groupTail}}">
@@ -56,37 +179,59 @@
                   fallback-selection="list" attr-for-selected="key">
         
         
-        
-        
-        <div class="page-container" key="list" name="listfgfg">
-          <h2> The best football team in the world </h2>
+        <div class="page-container transparent" key="list">
           <div class="notice-input">
             <h4> Write a notice </h4>
-            <textarea></textarea>
+            <textarea id="noticeTextarea"></textarea>
             <div id="notice-input-actions">
-              <paper-button raised> Submit </paper-button>
+              <paper-button id="submitNoticeBtn"
+                            raised on-tap="checkData" disabled> Submit </paper-button>
             </div>
           </div>
-          <div class="notice-item">
-            <p> something something something </p>
-            <paper-button raised> 
-              <a href="/notice-board/[[groupData.group]]/[[semData.semester]]/notice/n[[notice.key]]">
-                View the notice
-              </a>
-            </paper-button>
-          </div>
-          <div class="notice-item">
-            <p> Another something... </p>
-            <paper-button raised> 
-              <a href="/notice-board/[[groupData.group]]/[[semData.semester]]/notice/n[[notice.key]]">
-                View the notice
-              </a>
-            </paper-button>
+
+          <template is="dom-repeat" sort="sortFunction" items="[[noticeBoardItems]]">
+            <!--<div class="notice-item">
+              <p> [[item.text]] </p>
+              <paper-button raised> 
+                <a href="/notice-board/[[groupData.group]]/[[semData.semester]]/notice/n[[item.$key]]">
+                  View the notice
+                </a>
+              </paper-button>
+            </div>-->
+            <div class="feed-item">
+              <div class="head-content">
+                <div class="initiation-desc">
+                  <p style="margin: 5px 0px;"> 
+                    [[item.text]] 
+                    <a href="/notice-board/[[groupData.group]]/[[semData.semester]]/notice/n[[item.id]]">
+                      <paper-icon-button icon="gsb-icons:forward"
+                                         class="page-link"></paper-icon-button>
+                    </a>
+                  </p>
+                </div>
+              </div>
+              <!--<div class="rich-link">
+                 NOTICE Page </a>
+              </div>-->
+              <div class="initiator-ribbon">
+                <p> Written by: <span class="name"> [[_calcName(item.initiator)]] </span></p>
+                <div class="avatar" style="background-image: url([[_calcImageUrl(item.initiator)]])"> </div>
+              </div>
+              <div class="feed-meta">
+                <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                  <h6 style="margin: 2px 0; display: inline-block;"> [[item.last_edit_time]] </h6>
+                </div>
+              </div>
+            </div>         
+          </template>
+
+          <div class="bottom-div" id="redInfoDiv" hidden>
+            <p> [[redMessage]] </p>
           </div>
         </div>
 
-        <div class="page-container" key="notice" name="notice">
-          <h2> Poetry in motion tra lalala </h2>
+        <div class="page-container" key="notice">
+          <h2> [[singleNoticeData]] </h2>
         </div>
 
       </iron-pages>
@@ -98,13 +243,178 @@
   <script>
     Polymer({
       is: 'gsb-notice-board',
-      observers: ['shout(selec)'],
-      shout: function(selec){
-        console.log("The selected page is:", this.$$("#NBIPages").selected);
-        var selectedNoticePage = this.$$("#NBIPages").selected;
-        if(selectedNoticePage === "notice" ){
-          console.log("Look up for", this.noticeTail.path.slice(2,-1));
+      properties:{
+        user: {
+          type: Object
+        },
+        redMessage: {
+          type: String
+        },
+        groupID: {
+          type: String
+        },
+        semesterID: {
+          type: String
+        },
+        singleNoticeData: {
+          type: String
+        },
+      },
+      observers: [
+        'activateRequests(user, selec)',
+        'displaySingleNotice(noticeTail, semesterID)'
+        ],
+      activateRequests: function(user, selec){
+        if(user){
+          this.confirmUrlData();
         }
+      },
+      confirmUrlData: function () {
+        //if the group alias exists and user is group memebervar that = this;
+        var that = this;
+        // Check if the alias exists if yes retrieve the group id
+        var groupAlias = this.groupData.group;
+        var groupAliasRef = firebase.database().ref("aliases/groups/" + groupAlias);
+        groupAliasRef.once('value', function (snap) {
+          var retrievedData = snap.val();
+          if (retrievedData) {
+            var groupID = retrievedData.id;
+            if (groupID) {
+              that.checkIfSemesterExists(groupID);
+              that.groupID = groupID;
+            }
+          } else {
+            that.redMessage = "Such a group does not exist!";
+          }
+        });
+      },
+      checkIfSemesterExists: function(groupID){
+        var that = this;
+        var semesterAlias = this.semData.semester;
+        var pageManagerSemRef = firebase.database().ref("page_manager/" + groupID + "/sem_names/" + semesterAlias);
+        pageManagerSemRef.once('value', function(snap){
+          var retrievedData = snap.val();
+          if(retrievedData){
+            var semesterID = retrievedData.id;
+            if(semesterID){
+              that.getNoticeBoardData(semesterID);
+              that.semesterID = semesterID;
+              that.$$("#submitNoticeBtn").disabled = false;
+            }else{
+              that.redMessage = "This semester doesn't exist.";
+            }
+          }else {
+            that.redMessage = "This semester doesn't exist.";
+          }
+        })
+      },
+      getNoticeBoardData: function(noticeBoardID){
+        //check to see which page we are on
+        var selectedNoticePage = this.$$("#NBIPages").selected;
+
+        //if the page that we're on is a list
+        // then enable the query component and allow users to push data to the notice thread
+        if(selectedNoticePage === "list" ){
+          this.$$("#noticeBoardQuery").disabled = false;
+          this.$$("#noticeBoardQuery").path = "/notice_boards/semesters/"+noticeBoardID;
+        }
+        //if page is a notice post page
+        //the look up the notice using the id from the url and display it
+        else if (selectedNoticePage === "notice" ){
+          var singleNoticeID = this.noticeTail.path.slice(2);
+          var singleNoticeRef = firebase.database().ref("/notice_boards/semesters/"+noticeBoardID+"/"+singleNoticeID);
+        } 
+        
+        //if we don't have a semester nor a group then we don't do nothing.
+        else {
+
+        }
+      },
+      checkData: function(){
+        var noticeText = this.$$("#noticeTextarea").value;
+        trimmedNoticeText = noticeText.trim();
+        if (this.user &&  trimmedNoticeText !== ""){
+          this.saveToDB(trimmedNoticeText);
+        }
+      },
+      saveToDB: function(trimmedNoticeText){
+        var creatorUserID = this.user.uid;
+        var groupID = this.groupID;
+        var semesterID = this.semesterID;
+        var semesterAlias = this.semData.semester;
+        var noticeData = {
+          text: trimmedNoticeText,
+          initiator: creatorUserID,
+        };
+
+        var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
+        var nowTime = new Date().toISOString();
+        noticeData.creation_time = nowTime;
+        noticeData.last_edit_time = nowTime;
+        noticeData.creation_time_fs = firebaseServerTime;
+        noticeData.last_edit_time_fs = firebaseServerTime;
+
+        var updates = {};
+        var creatorUserID = this.user.uid;
+        var semesterID = this.semesterID;
+
+        var pushKey = firebase.database().ref("/notice_boards").push().key;
+        noticeData.id = pushKey;
+
+        var homefeedData = {
+          type: "notice_created",
+          notice_created: true,
+          initiator: creatorUserID,
+          data: noticeData,
+          semester_alias: semesterAlias,
+          semester_id: semesterID
+        };
+        var feedID = firebase.database().ref("/homefeeds").push().key;        
+
+        updates['/homefeeds/' + groupID + "/" + feedID] = homefeedData ;
+        updates["/notice_boards/semesters/"+semesterID+"/"+pushKey] = noticeData;
+        updates["/notice_boards/single_notices/"+pushKey] = noticeData;
+
+        firebase.database().ref().update(updates);
+
+        //clear the textarea
+        this.$$("#noticeTextarea").value = "";
+      },
+      displaySingleNotice: function(noticeTail){
+        var that = this;
+        if( noticeTail.path && this.semesterID ){
+          var noticeBoardID = this.semesterID;
+          var noticeKey = this.noticeTail.path.slice(2);
+          var singleNoticeRef = firebase.database().ref("/notice_boards/semesters/"+noticeBoardID+"/"+noticeKey);
+          singleNoticeRef.once('value', function(snap){
+            if(snap.val()){
+              that.singleNoticeData = snap.val().text;
+            }
+          });
+        }
+      },
+      _calcImageUrl: function(userID){
+        var imageRef = firebase.database().ref("users/"+userID+"/picture");
+        var imageUrl;
+        imageRef.once('value', function(snap){
+          imageUrl = snap.val();
+        });
+        return imageUrl;
+      },
+      _calcName: function(userID){
+        var nameRef = firebase.database().ref("users/"+userID+"/given_name");
+        var name;
+        nameRef.once('value', function(snap){
+          name = snap.val();
+        });
+        return name;
+      },
+      sortFunction: function(a, b){
+        if (a.$key < b.$key)
+          return 1;
+        if (a.$key > b.$key)
+          return -1;
+        return 0;
       }
     });
   </script>
