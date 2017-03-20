@@ -85,9 +85,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       messagingSenderId= "YOURMSID">
     </firebase-app>
 
-    <firebase-auth id="fireAuth" user={{user}} ></firebase-auth>
+    <firebase-auth status-known="{{authStatus}}" id="fireAuth" user={{user}} ></firebase-auth>
 
-    <iron-ajax auto url="/src/jsons/user-lastGrSem.json" last-response="{{GrSem}}"></iron-ajax>
+    <!--<iron-ajax auto url="/src/jsons/user-lastGrSem.json" last-response="{{GrSem}}"></iron-ajax>-->
 
     <app-location route="{{route}}"></app-location>
     <app-route
@@ -109,12 +109,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <iron-selector id="mainIS" hidden$="[[!user]]" selected="[[page]]" attr-for-selected="name" class="drawer-list" role="navigation" fallback-selection="home">
           <!--<a name="home" href="/home"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>-->
           <a name="home" href="/home/main" on-tap="cd"> <iron-icon icon="gsb-icons:home"></iron-icon> Home </a>
-          <a name="feedback" href="/feedback" on-tap="cd"> <iron-icon icon="gsb-icons:notifications"></iron-icon> Feedback </a>
-          <a name="profile" href="/profile" on-tap="cd"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>
-          <a name="courses" href="/courses/{{GrSem.groupName}}/{{GrSem.semesterName}}/course_list" on-tap="cd"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Courses </a>
-          <a name="notice-board" href="/notice-board/{{GrSem.groupName}}/{{GrSem.semesterName}}" on-tap="cd"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notice Board </a>
-          <a name="timetable" href="/timetable/{{GrSem.groupName}}/{{GrSem.semesterName}}" on-tap="cd"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
-          <a name="deadlines" href="/deadlines/{{GrSem.groupName}}/{{GrSem.semesterName}}" on-tap="cd"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
+          <!--<a name="feedback" href="/feedback" on-tap="cd"> <iron-icon icon="gsb-icons:notifications"></iron-icon> Feedback </a>
+          <a name="profile" href="/profile" on-tap="cd"> <iron-icon icon="gsb-icons:person-pin"></iron-icon> Profile </a>-->
+          <a name="courses" href="/courses/{{GrSem.groupAlias}}/{{GrSem.semesterAlias}}/course_list" on-tap="cd"> <iron-icon icon="gsb-icons:library-books"></iron-icon> Courses </a>
+          <a name="notice-board" href="/notice-board/{{GrSem.groupAlias}}/{{GrSem.semesterAlias}}/list" on-tap="cd"> <iron-icon icon="gsb-icons:feedback"></iron-icon> Notice Board </a>
+          <a name="timetable" href="/timetable/{{GrSem.groupAlias}}/{{GrSem.semesterAlias}}" on-tap="cd"> <iron-icon icon="gsb-icons:date-range"></iron-icon> Timetable </a>
+          <a name="deadlines" href="/deadlines/{{GrSem.groupAlias}}/{{GrSem.semesterAlias}}/list" on-tap="cd"> <iron-icon icon="gsb-icons:timelapse"></iron-icon> Deadlines </a>
           <a name="info" href="/info"> <iron-icon icon="gsb-icons:info-outline" on-tap="cd"></iron-icon> Info </a>
         </iron-selector>
       </app-drawer>
@@ -142,15 +142,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             attr-for-selected="name"
             fallback-selection="view404"
             role="main">
-          <gsb-home name="home"></gsb-home>
-          <gsb-feedback name="feedback"></gsb-feedback>
-          <gsb-profile name="profile"></gsb-profile>
-          <gsb-courses name="courses" toolbar-options="{{toolbarOptions}}"></gsb-courses>
-          <gsb-notice-board name="notice-board"></gsb-notice-board>
-          <gsb-timetable name="timetable"></gsb-timetable>
-          <gsb-deadlines name="deadlines"></gsb-deadlines>
-          <gsb-info name="info"></gsb-info>
-          <gsb-view404 name="view404"></gsb-view404>
+          <gsb-home name="home" grsem="{{GrSem}}" user="{{user}}"></gsb-home>
+          <gsb-feedback name="feedback" user="{{user}}"></gsb-feedback>
+          <gsb-profile name="profile" user="{{user}}"></gsb-profile>
+          <gsb-courses name="courses" toolbar-options="{{toolbarOptions}}" user="{{user}}"></gsb-courses>
+          <gsb-notice-board name="notice-board" user="{{user}}"></gsb-notice-board>
+          <gsb-timetable name="timetable" user="{{user}}"></gsb-timetable>
+          <gsb-deadlines name="deadlines" user="{{user}}"></gsb-deadlines>
+          <gsb-info name="info" user="{{user}}"></gsb-info>
+          <gsb-view404 name="view404" user="{{user}}"></gsb-view404>
         </iron-pages>
 
       </app-header-layout>   
@@ -169,7 +169,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         },
         user: {
           type: Object,
-          observer: 'userReady'
         },
         toolbarOptions: {
           type: Object,
@@ -196,7 +195,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
       observers: [
         '_routePageChanged(pageData.page)',
-        'performToolbarAction(toolbarActions)'
+        'performToolbarAction(toolbarActions)',
+        'userChecker(user)',
+        'userChecker(authStatus)'
       ],
 
       _routePageChanged: function(page) {
@@ -218,21 +219,36 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       _showPage404: function() {
         this.page = 'view404';
       },
+      userChecker: function(authStatus){
+        // we only want to check for userReady when the firabase auth has loadeded
+        // because it looks like initially the user variable is just null
+        if( this.authStatus ){
+          this.userReady(this.user);
+        }
+      },
+      userReady: function(user){
+        if(user){
+          //When we have a user get his last sem and group
+          //look at his localStorage and check if there is a grsem.
+          var localGrSem =  JSON.parse(localStorage.getItem('grsem'));
+          this.setGrSem(localGrSem);
 
-      userReady: function(){
-        if(this.user){
-          // //When we have a user get his last sem and group
-          // var userID = this.user.uid;
-          // var lastGrSemRef = firebase.database().ref("users_groups/"+userID+"/last_GrSem");
-          // that = this;
-          // lastGrSemRef.on('value', function(snap){
-          //   that.changeGrSem(snap.val());
-          //   // console.log(snap.val());
-          // });
+          var userID = this.user.uid;
+          var lastGrSemRef = firebase.database().ref("last_GrSem/"+userID);
+          that = this;
+          lastGrSemRef.on('value', function(snap){
+            that.setGrSem(snap.val());
+             localStorage.setItem('grsem', JSON.stringify(snap.val()));
+          });
+        }
+        else {
+          console.log("we have logged out!!!");
+          this.GrSem = undefined;
+          localStorage.removeItem('grsem');
         }
       },
 
-      changeGrSem: function(grsemVal) {
+      setGrSem: function(grsemVal) {
         //Set the GrSem data object to the database object value
         this.GrSem = grsemVal;
       },
@@ -243,7 +259,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
       performToolbarAction: function (toolbarAction) {
         if(toolbarAction != ''){
-          ghgh = this;
           this["tFn_"+toolbarAction].call();
           // console.log("this was the selected action", toolbarAction);
         }
@@ -258,10 +273,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       tFn_search: function(){
           console.log("LETS START SEARCHINGGGGG.");
       },
+      tFn_add_course: function(){
+          console.log("We are about to add a course");
+      },
       tFn_menu: function(){
-        // this.$.drawer.open();
-        console.log("Otkrivado la menyunoshka", ghgh);
-        ghgh.$.drawer.open();
+        var app = document.querySelector("gsb-app");
+        app.$.drawer.open();
       },     
 
 
