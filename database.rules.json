@@ -1,5 +1,9 @@
 {
   "rules": {
+    "version": {
+      ".read": true,
+      ".write": false
+    },
     "users": {
       "$uid" : {
         ".read": "auth.uid === $uid",
@@ -27,9 +31,35 @@
       ".write": "auth != null"
     },
     "groups": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      "$detail": {
+        "$groupID": {
+          ".read": "auth != null",
+          ".write": "root.child('groups/full_details').child($groupID).child('members').hasChild(auth.uid)"
+        }
+      }
+//       "head_details": {
+//         "$groupID": {
+//           ".read": "auth != null",
+//           ".write": "root.child('groups/full_details').child($groupID).child('members').hasChild(auth.uid)"
+//         }
+//       },
+//       "sems_head_details": {
+//         "$groupID": {
+//           ".read": "auth != null",
+//           ".write": "root.child('groups/full_details').child($groupID).child('members').hasChild(auth.uid)"
+//         }
+//       },
+//       "trial": {
+//         "$groupID": {
+//           ".read": "auth != null",
+//           ".write": "root.child('groups/full_details').child($groupID).child('members').hasChild(auth.uid)"
+//         }
+//       }
     },
+//     "groups": {
+//       ".read": "auth != null",
+//       ".write": "auth != null"
+//     },
     "aliases": {
       ".read": "auth != null",
       ".write": "auth != null"
