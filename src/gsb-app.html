@@ -24,7 +24,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
-<link rel="import" href="gsb-login.html">
+<link rel="import" href="../../bower_components/paper-toast/paper-toast.html">
+<link rel="import" href="gsb-login1.html">
 <link rel="import" href="gsb-toolbar-icons.html">
 <link rel="import" href="gsb-icons.html">
 
@@ -153,6 +154,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           <gsb-view404 name="view404" user="{{user}}"></gsb-view404>
         </iron-pages>
 
+        <paper-toast id="newSiteVersionToast" duration="6000"
+                     text="Please refresh the page to update site.">
+        </paper-toast>
       </app-header-layout>   
     </app-drawer-layout>
   </template>
@@ -220,6 +224,22 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         this.page = 'view404';
       },
       userChecker: function(authStatus){
+        // when we observe some changes here it means that firebase has initialized
+        // so we can go ahead and check for site version.
+        // look for current version in localStorage
+        // then check for recent one in database
+        // if the versions are diff prompt refresh
+        var that = this;
+        var versionInCache = localStorage.getItem('siteVersion');
+        firebase.database().ref("version").once('value').then(
+          function(snap){
+            var versionInDB = snap.val();
+            if( versionInCache !== null && versionInCache !== versionInDB ){
+              that.$.newSiteVersionToast.open();
+            }
+            localStorage.setItem('siteVersion', versionInDB);
+          }
+        )
         // we only want to check for userReady when the firabase auth has loadeded
         // because it looks like initially the user variable is just null
         if( this.authStatus ){
