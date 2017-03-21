@@ -317,12 +317,11 @@
       observers: [
         'activateRequests(user, selec)',
         'displaySingleDeadline(deadlineTail, semesterID)',
-        'retreive(user)'
         ],
       activateRequests: function(user, selec){
         if(user){
           this.confirmUrlData();
-          this.retreive;
+          this.retreive();
         }
       },
       retreive: function(){

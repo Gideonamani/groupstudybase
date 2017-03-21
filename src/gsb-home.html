@@ -10,6 +10,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <link rel="import" href="../bower_components/polymer/polymer.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
+<link rel="import" href="../bower_components/app-storage/app-indexeddb-mirror/app-indexeddb-mirror.html">
 <link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="../bower_components/app-route/app-location.html">
 <link rel="import" href="../bower_components/app-route/app-route.html">
@@ -97,7 +98,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       .initiation-desc {
 				/*background: white;*/
 				margin-left: 55px;
-				width: 100px;
+				width: 100%;
 				width: calc(100% - 55px);
         min-height: 50px;
 				display: inline-block;
@@ -138,8 +139,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         id="homefeedQuery"
         disabled="true"
         path=""
-        data="{{homefeed}}">
+        data="{{liveHomefeedItems}}">
     </firebase-query>
+
+    <app-indexeddb-mirror
+        id="iMirror"
+        key="homefeeds"
+        data="{{liveHomefeedItems}}"
+        persisted-data="{{homefeedItems}}">
+    </app-indexeddb-mirror> 
 
     <app-location route="{{route}}"></app-location>
     <app-route route="{{route}}" pattern="/home/:tabName" data="{{routeData}}">
@@ -164,7 +172,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           <div class="home-container page-container" id="loggedInDiv" hidden>
             <div id="hasLastGrSem" hidden>
 
-              <template is="dom-repeat" sort="sortFunction" items="[[homefeed]]">
+              <template is="dom-repeat" sort="sortFunction" items="[[homefeedItems]]">
 
                 <template is="dom-if" if="[[item.group_created]]">
                   <div class="feed-item">
@@ -295,7 +303,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                       </div>
                     </div>
                     <div class="rich-link">
-                      <a href="/notice-board/[[grsem.groupAlias]]/[[item.semester_alias]]/notice/n[[item.data.id]]"> DEADLINE Page </a>
+                      <a href="/deadlines/[[grsem.groupAlias]]/[[item.semester_alias]]/deadline/n[[item.data.id]]"> DEADLINE Page </a>
                     </div>
                     <div class="feed-meta">
                       <div class="timestamp" style="display: flex; justify-content: flex-end;">
@@ -312,7 +320,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
               <div class="overlay" hidden$="[[!isLoading]]" id="spinnerDiv">
                 <paper-spinner-lite alt="Loading contacts list" active id="spinner"></paper-spinner-lite>
-              </div>              
+              </div>                          
               <!--Today's Timetable Section-->
               <todays-timetable></todays-timetable>
             </div>
@@ -348,7 +356,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           type: Object,
           observer: 'grsemReady'
         },
-        homefeed: {
+        homefeedItems: {
           type: Object,
           observer: 'dataChanged'
         }
@@ -380,9 +388,19 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           this.$.hasNoLastGrSem.hidden = false;
         }
       },
+      retreive: function(){
+        var that = this;
+        var key = this.$.iMirror.key;
+        this.$.iMirror.getStoredValue(key).then(
+          function(val){
+            that.homefeedItems = val;
+        });        
+      },
       activateRequests: function(state){
         if(this.user &&  this.routeData && this.grsem){
           if ( this.routeData.tabName == "main"){
+            console.log("I got run!!!");
+           this.retreive();
            this.showHomefeed(this.grsem.groupID);
           }
         }
@@ -398,6 +416,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         imageRef.once('value', function(snap){
           imageUrl = snap.val();
         });
+        if(!imageUrl){
+          return "/images/avatar.png";
+        }
         return imageUrl;
       },
       _calcName: function(userID){
@@ -410,12 +431,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       },
       dataChanged: function(newData, oldData){
         var that = this;
-        // since we know that the homefeed data always has data
+        // since we know that the homefeedItems data always has data
         // we can use its length as an indicator
-        console.log("new data", this.$.homefeedQuery.data.length);
         if (oldData){
-          console.log("we have old data", newData);
-          // this.homefeed = newData.reverse();
+          // console.log("we have old data", newData);
+          // this.homefeedItems = newData.reverse();
           setTimeout(function(){
             that.$.spinnerDiv.classList.add("display-none");
             that.$.spinner.active = false;

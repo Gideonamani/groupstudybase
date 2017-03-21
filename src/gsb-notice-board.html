@@ -1,11 +1,13 @@
 <link rel="import" href="../bower_components/polymer/polymer.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-query.html">
+<link rel="import" href="../bower_components/app-storage/app-indexeddb-mirror/app-indexeddb-mirror.html">
 <link rel="import" href="../bower_components/app-route/app-route.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/app-route/app-location.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../bower_components/paper-spinner/paper-spinner-lite.html">
 <link rel="import" href="gsb-footer.html">
 <link rel="import" href="gsb-icons.html">
 <link rel="import" href="shared-styles.html">
@@ -16,12 +18,6 @@
     <style include="shared-styles">
       :host {
         display: block;
-      }
-      .transparent.page-container {
-        padding: 2px 2px;
-        border: none;
-        background: transparent;
-        box-shadow: none;
       }
       .notice-item {
         border-top: solid #E0E0E0 2px;
@@ -151,7 +147,10 @@
         align-items: center;
         justify-content: center;
         background: #EEE;
-      }      
+      }
+      .display-none {
+        display: none;
+      }
     </style>
     
     <firebase-auth id="fireAuth" user={{user}}></firebase-auth>
@@ -160,8 +159,15 @@
         id="noticeBoardQuery"
         disabled="true"
         path=""
-        data="{{noticeBoardItems}}">
-    </firebase-query>    
+        data="{{liveNoticeBoardItems}}">
+    </firebase-query>
+
+    <app-indexeddb-mirror
+        id="iMirror"
+        key="noticeBoard"
+        data="{{liveNoticeBoardItems}}"
+        persisted-data="{{noticeBoardItems}}">
+    </app-indexeddb-mirror>  
 
     <app-location route="{{route}}"></app-location>
     <app-route route="{{route}}" pattern="/notice-board/:group" data="{{groupData}}" tail="{{groupTail}}">
@@ -210,9 +216,6 @@
                   </p>
                 </div>
               </div>
-              <!--<div class="rich-link">
-                 NOTICE Page </a>
-              </div>-->
               <div class="initiator-ribbon">
                 <p> Written by: <span class="name"> [[_calcName(item.initiator)]] </span></p>
                 <div class="avatar" style="background-image: url([[_calcImageUrl(item.initiator)]])"> </div>
@@ -236,6 +239,9 @@
 
       </iron-pages>
 
+      <!--<div class="overlay" hidden$="[[!isLoading]]" id="spinnerDiv">
+        <paper-spinner-lite alt="Loading contacts list" active id="spinner"></paper-spinner-lite>
+      </div>   -->
       <gsb-footer></gsb-footer>
     </template>
   </template>
@@ -262,12 +268,28 @@
       },
       observers: [
         'activateRequests(user, selec)',
-        'displaySingleNotice(noticeTail, semesterID)'
+        'displaySingleNotice(noticeTail, semesterID)',
         ],
       activateRequests: function(user, selec){
         if(user){
           this.confirmUrlData();
+          this.retreive();
         }
+      },
+      retreive: function(){
+        var that = this;
+        var key = this.$.iMirror.key;
+        this.$.iMirror.getStoredValue(key).then(
+          function(val){
+            that.noticeBoardItems = val;
+        });        
+      },
+      removeSpinner: function(){
+        var that = this;
+        setTimeout(function(){
+          // that.$$("#spinnerDiv").classList.add("display-none");
+          // that.$$("#spinner").active = false;
+        }, 1500);        
       },
       confirmUrlData: function () {
         //if the group alias exists and user is group memebervar that = this;
@@ -317,18 +339,19 @@
         if(selectedNoticePage === "list" ){
           this.$$("#noticeBoardQuery").disabled = false;
           this.$$("#noticeBoardQuery").path = "/notice_boards/semesters/"+noticeBoardID;
+          this.removeSpinner();
         }
         //if page is a notice post page
         //the look up the notice using the id from the url and display it
-        else if (selectedNoticePage === "notice" ){
-          var singleNoticeID = this.noticeTail.path.slice(2);
-          var singleNoticeRef = firebase.database().ref("/notice_boards/semesters/"+noticeBoardID+"/"+singleNoticeID);
-        } 
+        // else if (selectedNoticePage === "notice" ){
+        //   var singleNoticeID = this.noticeTail.path.slice(2);
+        //   var singleNoticeRef = firebase.database().ref("/notice_boards/semesters/"+noticeBoardID+"/"+singleNoticeID);
+        // } 
         
-        //if we don't have a semester nor a group then we don't do nothing.
-        else {
+        // //if we don't have a semester nor a group then we don't do nothing.
+        // else {
 
-        }
+        // }
       },
       checkData: function(){
         var noticeText = this.$$("#noticeTextarea").value;
@@ -389,6 +412,7 @@
           singleNoticeRef.once('value', function(snap){
             if(snap.val()){
               that.singleNoticeData = snap.val().text;
+              that.removeSpinner();
             }
           });
         }
@@ -399,6 +423,9 @@
         imageRef.once('value', function(snap){
           imageUrl = snap.val();
         });
+        if(!imageUrl){
+          return "/images/avatar.png";
+        }
         return imageUrl;
       },
       _calcName: function(userID){
