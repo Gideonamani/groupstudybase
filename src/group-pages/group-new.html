@@ -147,6 +147,9 @@
             "name" : "",
             "alias" : "",
             "creation_time" : "",
+            "last_edit_time" : "",
+            "creation_time_fs" : "",
+            "last_edit_time_fs" : "",
             "logo" : "",
             "cover_photo" : "",
             "description": "",
@@ -232,6 +235,9 @@
           "name" : "",
           "alias" : "",
           "creation_time" : "",
+          "last_edit_time" : "",
+          "creation_time_fs" : "",
+          "last_edit_time_fs" : "",
           "logo" : "",
           "cover_photo" : "",
           "description": "",
@@ -245,13 +251,21 @@
         var creatorUserID = this.user.uid;
         var groupData = this.groupDetails;
         var groupID = firebase.database().ref("/groups").push().key;
+
+        var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
         var nowTime = new Date().toISOString();
+        groupData.creation_time = nowTime;
+        groupData.last_edit_time = nowTime;
+        groupData.creation_time_fs = firebaseServerTime;
+        groupData.last_edit_time_fs = firebaseServerTime;
+
         groupData.creation_time = nowTime;
         var groupHeadDetails = {
           name: groupData.name,
           alias: groupData.alias,
           logo: groupData.logo,
-          creation_time: groupData.creation_time
+          creation_time: groupData.creation_time,
+          creation_time_fs: groupData.creation_time_fs
         }
 
         var memberObj = {};
@@ -262,8 +276,9 @@
 
         //put in some data in the homefeed notifying a new group creation.
         var homefeedData = {
-          type: "group_creation",
-          group_creation: true,
+          type: "group_created",
+          group_created: true,
+          initiator: creatorUserID,
           data: groupHeadDetails
         };
         var feedID = firebase.database().ref("/homefeeds").push().key;

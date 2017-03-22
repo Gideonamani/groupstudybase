@@ -16,30 +16,6 @@
        :host([active]) {
         display: block;
       }
-      .members-input-div paper-button {
-        background: #fdfdfd;
-      }
-      .members-input-div, .members-input-div .input-div {
-        background: lightgray;
-      }
-      .members-input-div input {
-        width: calc(100% - 50px);
-      }
-      div#redInfoDiv p {
-        background: red;
-        color: white;
-        font-size: 1.15rem;
-        text-align: center;
-        padding: 10px 0;        
-      }
-      div#successMessageDiv p {
-        background: limegreen;
-        color: white;
-        font-size: 1.15rem;
-        text-align: center;
-        padding: 10px 0;  
-        
-      }
     </style>
 
     <div class="page-container">
@@ -120,6 +96,9 @@
         <div class="submit-div" id="successMessageDiv" hidden>
           <p> The new group changes have successfully been saved. </p>
         </div>
+        <div class="submit-div" id="successActionsDiv" hidden>
+          <paper-button raised on-tap="checkData"> <a href="/home/groups/group/[[newGroupAlias]]"> Go to Group </a> </paper-button>
+        </div>
       </form>
     </div>
   </template>
@@ -144,6 +123,10 @@
           value: null
         },
         redMessage: {
+          type: String,
+          value: null
+        },
+        newGroupAlias: {
           type: String,
           value: null
         },
@@ -172,15 +155,17 @@
       ],
       activateRequests: function(state){
         if(this.active){
-          document.title = "Create a new group"
+          document.title = "Create a new group";
         }
         if( this.active && this.user ){
           this.confirmUrlData();
-          this.redMessage = "Getting the group data..."
+          this.redMessage = "Getting the group data...";
         }else{
           this.$.submitDataDiv.hidden = true;
+          this.$.successMessageDiv.hidden = true;
+          this.$.successActionsDiv.hidden = true;
           this.$.redInfoDiv.hidden = false;
-          this.redMessage = "You're not logged in. Please log in to continue."
+          this.redMessage = "You're not logged in. Please log in to continue.";
         }
       },
       confirmUrlData: function(){
@@ -199,7 +184,7 @@
           }else {
             that.redMessage = "Such a group does not exist!";
           }
-        })
+        });
       },
       getGroupData: function(groupID){
         var that = this;
@@ -288,9 +273,15 @@
         //put members usergroups this groupID in some kind of FOR_LOOP;
         this.pushGroupIdToMembers(groupID, groupHeadDetails);
 
+        //set the newGroupAlias
+        this.newGroupAlias = groupData.alias;
+
         //clean the form sheet
         this.clearForm();
-        this.$.successMessageDiv.hidden = false;
+        this.$.successActionsDiv.hidden = false;
+        var sDiv = this.$.successMessageDiv;
+        sDiv.hidden = false;
+        setTimeout(function(){sDiv.hidden = true;}, 1200);
       },
       pushGroupIdToMembers: function(groupID, groupHeadDetails){
         var memberInputs = this.$$("#form1").querySelectorAll("input.members");
