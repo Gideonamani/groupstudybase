@@ -1,0 +1,28 @@
+<link rel="import" href="../../bower_components/polymer/polymer.html">
+
+<script>
+
+  // A function to fetch user names
+  function _calcName(userID) {
+  var nameRef = firebase.database().ref("users/"+userID+"/given_name");
+  var name;
+  nameRef.once('value', function(snap){
+      name = snap.val();
+  });
+  return name;
+  };
+
+
+// A function to fetch user profile pics urls
+  function _calcImageUrl(userID) {
+    var imageRef = firebase.database().ref("users/"+userID+"/picture");
+    var imageUrl;
+    imageRef.once('value', function(snap){
+      imageUrl = snap.val();
+    });
+    return imageUrl;
+  }
+
+
+
+</script>

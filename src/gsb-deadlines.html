@@ -1,11 +1,12 @@
 <link rel="import" href="../bower_components/polymer/polymer.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-query.html">
-<link rel="import" href="../bower_components/app-storage/app-indexeddb-mirror/app-indexeddb-mirror.html">
 <link rel="import" href="../bower_components/app-route/app-route.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/app-route/app-location.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="scripts/idb-keyval.html">
+<link rel="import" href="scripts/shared-scripts.html">
 <link rel="import" href="shared-styles.html">
 <link rel="import" href="gsb-footer.html">
 <link rel="import" href="login-to-view.html">
@@ -130,17 +131,26 @@
         font-size: 1.1rem;        
       }
       .avatar {
+        position: absolute;
         display: inline-block;
         margin: 0 5px;
         height: 40px;
         width: 40px;
         clear: both;
         border-radius: 5px;
-        background-image: url(/images/avatar.png);
         background-repeat: no-repeat;
         background-size: cover;
         background-blend-mode: color;
         background-color: rgba(158, 158, 158, 0.4);        
+      }
+      iron-icon.avatar-icon {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        color: darkgray;
+        background: lightgray;
+        border-radius: 4px;
+        margin: 0px 5px;
       }
       .rich-link {
 				padding: 5px;
@@ -155,7 +165,19 @@
 				border-top: solid #9E9E9E 2px;
 				/* background: chartreuse; */
       }
-      .feed-meta .timestamp {
+      .bottom-info-div {
+        min-height: 40px;
+        background: #E0E0E0;
+        text-align: center;
+        font-size: 1.15rem;
+        line-height: 40px;
+        border: solid gray 1px;
+        border-radius: 5px;
+      }
+      .bottom-info-div p {
+        margin: 0;  
+        margin-right: 10px;
+        display: inline-block;      
       }
       .overlay {
         position: fixed;
@@ -173,20 +195,6 @@
 
     <firebase-auth id="fireAuth" user={{user}}></firebase-auth> 
 
-
-    <firebase-query
-        id="deadlineThreadQuery"
-        disabled="true"
-        path=""
-        data="{{liveDeadlineItems}}">
-    </firebase-query>
-
-    <app-indexeddb-mirror
-        id="iMirror"
-        key="deadlines"
-        data="{{liveDeadlineItems}}"
-        persisted-data="{{deadlineItems}}">
-    </app-indexeddb-mirror>    
 
     <app-location route="{{route}}"></app-location>
     <app-route route="{{route}}" pattern="/deadlines/:group" data="{{groupData}}" tail="{{groupTail}}">
@@ -235,14 +243,6 @@
           </div>
 
           <template is="dom-repeat" sort="sortFunction" items="{{deadlineItems}}" as="item">
-            <!--<div class="deadline-item">
-              <p> [[item.text]] </p>
-              <paper-button raised> 
-                <a href="/deadlines/[[groupData.group]]/[[semData.semester]]/deadline/d[[item.$key]]">
-                  View the deadline
-                </a>
-              </paper-button>
-            </div>-->
 
             <div class="feed-item">
               <div class="head-content">
@@ -266,6 +266,7 @@
               </div>
               <div class="initiator-ribbon">
                 <p> Written by: <span class="name"> [[_calcName(item.initiator)]] </span></p>
+                <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                 <div class="avatar" style="background-image: url([[_calcImageUrl(item.initiator)]])"> </div>
               </div>
               <div class="feed-meta">
@@ -276,11 +277,16 @@
             </div>   
           </template>
 
-          </div>
-
           <div class="bottom-div" id="redInfoDiv" hidden>
             <p> [[redMessage]] </p>
           </div>
+
+
+          <div class="bottom-info-div" id="offlineNotice">
+            <p style="margin-right: 10px"> No Connection </p> <iron-icon icon="gsb-icons:cloud-off"></iron-icon>
+          </div>
+
+
         </div>
 
         <div class="page-container" key="deadline">
@@ -326,11 +332,30 @@
       },
       retreive: function(){
         var that = this;
-        var key = this.$.iMirror.key;
-        this.$.iMirror.getStoredValue(key).then(
+        idbKeyval.get('deadlines').then(
           function(val){
             that.deadlineItems = val;
-        });        
+        });       
+      },
+      syncToIndexedDB: function(deadlineThreadID){
+        var that = this;
+        var deadlinesRef = firebase.database().ref("/deadlines/semesters/"+deadlineThreadID);
+        deadlinesRef.on('value', function(snap){
+          var receivedData = snap.val();
+          var deadlinesArray = [];
+          for (key in receivedData) {
+            var o = receivedData[key];
+            o['$key'] = key;
+            deadlinesArray.push(o);
+          }
+
+          that.deadlineItems = deadlinesArray;
+          idbKeyval.set('deadlines', deadlinesArray)
+            .then(function() {console.log('Deadline Items successfully cached!')})
+            .catch(function(err) {console.log('Error Occured in Caching Deadline Items', err)});
+        });
+        // this.removeSpinner();
+       
       },
       confirmUrlData: function () {
         //if the group alias exists and user is group memebervar that = this;
@@ -363,6 +388,7 @@
               that.getDeadlineThreadData(semesterID);
               that.semesterID = semesterID;
               that.$$("#submitDeadlineBtn").disabled = false;
+              that.$$("#offlineNotice").hidden = true;
             }else{
               that.redMessage = "This semester doesn't exist.";
             }
@@ -378,8 +404,7 @@
         //if the page that we're on is a list
         // then enable the query component and allow users to push data to the deadline thread
         if(selectedDeadlinePage === "list" ){
-          this.$$("#deadlineThreadQuery").disabled = false;
-          this.$$("#deadlineThreadQuery").path = "/deadlines/semesters/"+deadlineThreadID;
+          this.syncToIndexedDB(deadlineThreadID);
         }
         //if page is a deadline post page
         //the look up the deadline using the id from the url and display it
@@ -458,24 +483,11 @@
           });
         }
       },
-      _calcImageUrl: function(userID){
-        var imageRef = firebase.database().ref("users/"+userID+"/picture");
-        var imageUrl;
-        imageRef.once('value', function(snap){
-          imageUrl = snap.val();
-        });
-        if(!imageUrl){
-          return "/images/avatar.png";
-        }
-        return imageUrl;
+      _calcImageUrl: function(uid){
+        return _calcImageUrl(uid);
       },
-      _calcName: function(userID){
-        var nameRef = firebase.database().ref("users/"+userID+"/given_name");
-        var name;
-        nameRef.once('value', function(snap){
-          name = snap.val();
-        });
-        return name;
+      _calcName: function(uid){
+        return _calcName(uid);
       },
       sortFunction: function(a, b){
         if (a.$key < b.$key)

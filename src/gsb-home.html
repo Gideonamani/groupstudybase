@@ -19,6 +19,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="helper-components/todays-timetable.html">
 <link rel="import" href="scripts/idb-keyval.html">
+<link rel="import" href="scripts/shared-scripts.html">
 <link rel="import" href="gsb-icons.html">
 <link rel="import" href="gsb-footer.html">
 <link rel="import" href="group-pages.html">
@@ -100,7 +101,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         background-blend-mode: soft-light;        
 				border-radius: 5px;
 			}
-      iron-icon.avatar {
+      iron-icon.avatar-icon {
         position: absolute;
         width: 50px;
         height: 50px;
@@ -183,7 +184,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <template is="dom-if" if="[[item.group_created]]">
                   <div class="feed-item">
                     <div class="head-content">
-                      <iron-icon class="avatar" icon="gsb-icons:person"></iron-icon>
+                      <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
                         <p style="margin: 5px 0px;"> GROUP [[item.data.name]] WAS CREATED!!!!. </p>
@@ -203,7 +204,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <template is="dom-if" if="[[item.semester_created]]">
                   <div class="feed-item">
                     <div class="head-content">
-                      <iron-icon class="avatar" icon="gsb-icons:person"></iron-icon>
+                      <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
                         <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] created a semester named [[item.data.name]]. </p>
@@ -224,7 +225,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <template is="dom-if" if="[[item.course_created]]">
                   <div class="feed-item">
                     <div class="head-content">
-                      <iron-icon class="avatar" icon="gsb-icons:person"></iron-icon>
+                      <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
                         <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] created a COURSE named [[item.data.name]]. </p>
@@ -244,7 +245,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <template is="dom-if" if="[[item.lecture_created]]">
                   <div class="feed-item">
                     <div class="head-content">
-                      <iron-icon class="avatar" icon="gsb-icons:person"></iron-icon>
+                      <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
                         <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] wrote up a LECTURE named [[item.data.main_heading]]. </p>
@@ -264,7 +265,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <template is="dom-if" if="[[item.lecture_edited]]">
                   <div class="feed-item">
                     <div class="head-content">
-                      <iron-icon class="avatar" icon="gsb-icons:person"></iron-icon>
+                      <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
                         <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] EDITED the LECTURE named [[item.data.main_heading]]. </p>
@@ -285,7 +286,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <template is="dom-if" if="[[item.notice_created]]">
                   <div class="feed-item">
                     <div class="head-content">
-                      <iron-icon class="avatar" icon="gsb-icons:person"></iron-icon>
+                      <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])">
                       </div>
                       <div class="initiation-desc">
@@ -307,7 +308,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <template is="dom-if" if="[[item.deadline_created]]">
                   <div class="feed-item">
                     <div class="head-content">
-                      <iron-icon class="avatar" icon="gsb-icons:person"></iron-icon>
+                      <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
                         <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] has created a DEADLINE. </p>
@@ -426,21 +427,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         var homefeedPath = "/homefeeds/"+groupID;
         this.$.homefeedQuery.path = homefeedPath;
       },
-      _calcImageUrl: function(userID){
-        var imageRef = firebase.database().ref("users/"+userID+"/picture");
-        var imageUrl;
-        imageRef.once('value', function(snap){
-          imageUrl = snap.val();
-        });
-        return imageUrl;
+      _calcImageUrl: function(uid){
+        return _calcImageUrl(uid);
       },
-      _calcName: function(userID){
-        var nameRef = firebase.database().ref("users/"+userID+"/given_name");
-        var name;
-        nameRef.once('value', function(snap){
-          name = snap.val();
-        });
-        return name;
+      _calcName: function(uid){
+        return _calcName(uid);
       },
       syncToIndexedDB: function(newData, oldData){
         var that = this;

@@ -1,13 +1,15 @@
 <link rel="import" href="../bower_components/polymer/polymer.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-query.html">
-<link rel="import" href="../bower_components/app-storage/app-indexeddb-mirror/app-indexeddb-mirror.html">
 <link rel="import" href="../bower_components/app-route/app-route.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
+<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../bower_components/app-route/app-location.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner-lite.html">
+<link rel="import" href="scripts/idb-keyval.html">
+<link rel="import" href="scripts/shared-scripts.html">
 <link rel="import" href="gsb-footer.html">
 <link rel="import" href="gsb-icons.html">
 <link rel="import" href="shared-styles.html">
@@ -110,6 +112,7 @@
         font-size: 1.1rem;        
       }
       .avatar {
+        position: absolute;
         display: inline-block;
         margin: 0 5px;
         height: 40px;
@@ -120,6 +123,15 @@
         background-size: cover;
         background-blend-mode: color;
         background-color: rgba(158, 158, 158, 0.4);        
+      }
+      iron-icon.avatar-icon {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        color: darkgray;
+        background: lightgray;
+        border-radius: 4px;
+        margin: 0px 5px;
       }
       .rich-link {
 				padding: 5px;
@@ -134,7 +146,19 @@
 				border-top: solid #9E9E9E 2px;
 				/* background: chartreuse; */
       }
-      .feed-meta .timestamp {
+      .bottom-info-div {
+        min-height: 40px;
+        background: #E0E0E0;
+        text-align: center;
+        font-size: 1.15rem;
+        line-height: 40px;
+        border: solid gray 1px;
+        border-radius: 5px;
+      }
+      .bottom-info-div p {
+        margin: 0;  
+        margin-right: 10px;
+        display: inline-block;      
       }
       .overlay {
         position: fixed;
@@ -153,21 +177,8 @@
       }
     </style>
     
-    <firebase-auth id="fireAuth" user={{user}}></firebase-auth>
+    <firebase-auth id="fireAuth" user="{{user}}" online="{{firebaseOnline}}"></firebase-auth>
 
-    <firebase-query
-        id="noticeBoardQuery"
-        disabled="true"
-        path=""
-        data="{{liveNoticeBoardItems}}">
-    </firebase-query>
-
-    <app-indexeddb-mirror
-        id="iMirror"
-        key="noticeBoard"
-        data="{{liveNoticeBoardItems}}"
-        persisted-data="{{noticeBoardItems}}">
-    </app-indexeddb-mirror>  
 
     <app-location route="{{route}}"></app-location>
     <app-route route="{{route}}" pattern="/notice-board/:group" data="{{groupData}}" tail="{{groupTail}}">
@@ -196,14 +207,7 @@
           </div>
 
           <template is="dom-repeat" sort="sortFunction" items="[[noticeBoardItems]]">
-            <!--<div class="notice-item">
-              <p> [[item.text]] </p>
-              <paper-button raised> 
-                <a href="/notice-board/[[groupData.group]]/[[semData.semester]]/notice/n[[item.$key]]">
-                  View the notice
-                </a>
-              </paper-button>
-            </div>-->
+
             <div class="feed-item">
               <div class="head-content">
                 <div class="initiation-desc">
@@ -218,6 +222,7 @@
               </div>
               <div class="initiator-ribbon">
                 <p> Written by: <span class="name"> [[_calcName(item.initiator)]] </span></p>
+                <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                 <div class="avatar" style="background-image: url([[_calcImageUrl(item.initiator)]])"> </div>
               </div>
               <div class="feed-meta">
@@ -228,9 +233,15 @@
             </div>         
           </template>
 
-          <div class="bottom-div" id="redInfoDiv" hidden>
+          <div class="bottom-info-div" id="redInfoDiv" hidden>
             <p> [[redMessage]] </p>
           </div>
+
+
+          <div class="bottom-info-div" id="offlineNotice">
+            <p style="margin-right: 10px"> No Connection </p> <iron-icon icon="gsb-icons:cloud-off"></iron-icon>
+          </div>
+ 
         </div>
 
         <div class="page-container" key="notice">
@@ -278,11 +289,29 @@
       },
       retreive: function(){
         var that = this;
-        var key = this.$.iMirror.key;
-        this.$.iMirror.getStoredValue(key).then(
+        idbKeyval.get('notices').then(
           function(val){
             that.noticeBoardItems = val;
-        });        
+        });       
+      },
+      syncToIndexedDB: function(noticeBoardID){
+        var that = this;
+        var noticesRef = firebase.database().ref("/notice_boards/semesters/"+noticeBoardID);
+        noticesRef.on('value', function(snap){
+          var receivedData = snap.val();
+          var noticesArray = [];
+          for (key in receivedData) {
+            var o = receivedData[key];
+            o['$key'] = key;
+            noticesArray.push(o);
+          }
+
+          that.noticeBoardItems = noticesArray;
+          idbKeyval.set('notices', noticesArray)
+            .then(function() {console.log('Notice Board Items successfully cached!')})
+            .catch(function(err) {console.log('Error Occured in Caching Notice Board Items', err)});
+        });
+        this.removeSpinner();
       },
       removeSpinner: function(){
         var that = this;
@@ -322,6 +351,7 @@
               that.getNoticeBoardData(semesterID);
               that.semesterID = semesterID;
               that.$$("#submitNoticeBtn").disabled = false;
+              that.$$("#offlineNotice").hidden = true;
             }else{
               that.redMessage = "This semester doesn't exist.";
             }
@@ -337,9 +367,7 @@
         //if the page that we're on is a list
         // then enable the query component and allow users to push data to the notice thread
         if(selectedNoticePage === "list" ){
-          this.$$("#noticeBoardQuery").disabled = false;
-          this.$$("#noticeBoardQuery").path = "/notice_boards/semesters/"+noticeBoardID;
-          this.removeSpinner();
+          this.syncToIndexedDB(noticeBoardID);
         }
         //if page is a notice post page
         //the look up the notice using the id from the url and display it
@@ -417,24 +445,11 @@
           });
         }
       },
-      _calcImageUrl: function(userID){
-        var imageRef = firebase.database().ref("users/"+userID+"/picture");
-        var imageUrl;
-        imageRef.once('value', function(snap){
-          imageUrl = snap.val();
-        });
-        if(!imageUrl){
-          return "/images/avatar.png";
-        }
-        return imageUrl;
+      _calcImageUrl: function(uid){
+        return _calcImageUrl(uid);
       },
-      _calcName: function(userID){
-        var nameRef = firebase.database().ref("users/"+userID+"/given_name");
-        var name;
-        nameRef.once('value', function(snap){
-          name = snap.val();
-        });
-        return name;
+      _calcName: function(uid){
+        return _calcName(uid);
       },
       sortFunction: function(a, b){
         if (a.$key < b.$key)
