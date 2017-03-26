@@ -281,7 +281,6 @@
           initiator: creatorUserID,
           data: groupHeadDetails
         };
-        var feedID = firebase.database().ref("/homefeeds").push().key;
 
         var aliasData = {
             "id": groupID,
@@ -291,7 +290,7 @@
         var updates = {};
         updates['/groups/full_details/' + groupID] = groupData;
         updates['/groups/head_details/' + groupID] = groupHeadDetails;
-        updates['/homefeeds/' + groupID + "/" + feedID] = homefeedData ;
+        updates['/homefeeds/' + groupID + "/" + groupID] = homefeedData ;
         updates['/aliases/groups/' + groupData.alias] = aliasData ;
         updates['/users_groups/'+ creatorUserID + "/is_member_of/" + groupID] = true;
         updates['/users_groups/'+ creatorUserID + "/group_list/" + groupID] = groupHeadDetails;

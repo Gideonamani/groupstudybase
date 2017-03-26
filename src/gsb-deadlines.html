@@ -458,10 +458,9 @@
           data: deadlineData,
           semester_alias: semesterAlias,
           semester_id: semesterID
-        };
-        var feedID = firebase.database().ref("/homefeeds").push().key;        
+        };    
 
-        updates['/homefeeds/' + groupID + "/" + feedID] = homefeedData ;
+        updates['/homefeeds/' + groupID + "/" + pushKey] = homefeedData ;
         updates["/deadlines/semesters/"+semesterID+"/"+pushKey] = deadlineData;
         updates["/deadlines/single_deadlines/"+pushKey] = deadlineData;
 

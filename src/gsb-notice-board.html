@@ -529,9 +529,8 @@
           semester_alias: semesterAlias,
           semester_id: semesterID
         };
-        var feedID = firebase.database().ref("/homefeeds").push().key;
 
-        updates['/homefeeds/' + groupID + "/" + feedID] = homefeedData ;
+        updates['/homefeeds/' + groupID + "/" + pushKey] = homefeedData ;
         updates["/notice_boards/semesters/"+semesterID+"/"+pushKey] = noticeData;
         updates["/notice_boards/single_notices/"+pushKey] = noticeData;
 

@@ -100,6 +100,7 @@
         color: white;
         padding: 10px 2px;
         font-size: 1.15rem;
+        text-align: center;
       }
       div#goToNewCoursePage {
         background: #ccffee;
@@ -132,7 +133,8 @@
             </label>
           </div>
           <div class="input-div">
-              <paper-textarea label="Course Description"></paper-textarea>
+              <paper-textarea label="Course Description" 
+                        value="{{courseDetails.description}}"></paper-textarea>
           </div>
         </div>
 
@@ -148,7 +150,8 @@
               <div class="input-div">
                 <label>
                   <h5 class="input-label"> Title </h5>
-                  <input class="paper-like" placeholder="Title">
+                  <input class="paper-like" placeholder="Title"
+                        value="{{item.title::input}}">
                 </label>
               </div>
               <div class="input-div">
@@ -286,8 +289,10 @@
             "overview" : "",
             "group_id": "",
             "sem_id": "",
-            "date_creation": "",
-            "date_last_edit": "",
+            "creation_time" : "",
+            "last_edit_time" : "",
+            "creation_time_fs" : "",
+            "last_edit_time_fs" : "",
           }
         },
         sorryMessage: {
@@ -302,7 +307,7 @@
       observers: [
         'activatePage(active)',
         'activatePage(user)',
-      ],      
+      ],
       activatePage: function(active){
         if( this.active && this.user ){
           this.confirmUrlPathData();
@@ -318,7 +323,7 @@
       confirmUrlPathData: function(){
         var that = this;
         var groupAlias = this.group;
-        var semName = this.semester;
+        var semesterAlias = this.semester;
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
         groupAliasRef.once('value', function(snap){
           var retrivedData = snap.val();
@@ -328,7 +333,7 @@
             if(groupID){
               that.groupID = groupID;
               //look up the semester info
-              var semRefPath = "page_manager/"+groupID+"/sem_names/"+semName;
+              var semRefPath = "page_manager/"+groupID+"/sem_names/"+semesterAlias;
               var semRef = firebase.database().ref(semRefPath);
               semRef.once('value', function(snap){
                 var retrivedSemData = snap.val();
@@ -374,9 +379,21 @@
         }
       },
       saveDataToDB: function(){
-        this.courseDetails.alias = this.courseDetails.name.replace(/ /g, "_");
-        console.log( this.courseDetails );
+         this.courseDetails.alias = this.courseDetails.name.replace(/ /g, "_");
          var courseData = this.courseDetails;
+         var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
+         var nowTime = new Date().toISOString();
+         courseData.creation_time = nowTime;
+         courseData.last_edit_time = nowTime;
+         courseData.creation_time_fs = firebaseServerTime;
+         courseData.last_edit_time_fs = firebaseServerTime;
+
+        // TODO: Set the appropriate fields of course data to head data;
+        var courseHeadData = courseData;
+        //  var courseHeadData = {
+
+        //  }
+
          var creatorUserID = this.user.uid;
          var groupID = this.groupID;
          var semesterID = this.semesterID;
@@ -395,10 +412,10 @@
         var homefeedData = {
           type: "course_created",
           course_created: true,
-          data: courseData,
+          data: courseHeadData,
+          semester_alias: semesterAlias,
           initiator: creatorUserID
         };
-        var homefeedID = firebase.database().ref("/homefeeds").push().key;
         //send to
         // 1) semester course_head_details
         // 2) course head_details
@@ -406,11 +423,11 @@
         // 4) page_manager
         // 5) home page
         var updates = {};
-        updates["/semesters/courses_head_details/"+semesterID+"/"+courseID] = courseData;
+        updates["/semesters/courses_head_details/"+semesterID+"/"+courseID] = courseHeadData;
         updates["/courses/full_details/"+courseID] = courseData;
-        updates["/courses/head_details/"+courseID] = courseData;
+        updates["/courses/head_details/"+courseID] = courseHeadData;
         updates[ pageManagerPath ] = pageManagerData;
-        updates["/homefeeds/"+groupID+"/"+homefeedID] = homefeedData;
+        updates["/homefeeds/"+groupID+"/"+courseID] = homefeedData;
 
 
         firebase.database().ref().update(updates);
@@ -444,8 +461,10 @@
           "overview" : "",
           "group_id": "",
           "sem_id": "",
-          "date_creation": "",
-          "date_last_edit": "",
+          "creation_time": "",
+          "last_edit_time": "",
+          "creation_time_fs" : "",
+          "last_edit_time_fs" : "",
         };
         // this.$.form.reset();
         this.$.form.classList.remove("form-feedback-ui");

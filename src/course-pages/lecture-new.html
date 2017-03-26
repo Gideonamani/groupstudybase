@@ -449,6 +449,9 @@
                 "topics": lectureData.topics,
                 "keywords": lectureData.keywords,
                 "creation_time": lectureData.creation_time,
+                "creation_time_fs": lectureData.creation_time_fs,
+                "last_edit_time": lectureData.last_edit_time,
+                "last_edit_time_fs": lectureData.last_edit_time_fs,
             }
 
             var pageManagerRefArray = [
@@ -469,15 +472,14 @@
                 semester_alias : semesterAlias,
                 data : lectureHeadDetails,
                 lecture_created : true,
-                type : "lecture_Created"
+                type : "lecture_created"
             };
-            var homefeedID = firebase.database().ref("/homefeeds").push().key;
 
             var updates = {}
             updates['lectures/full_details/'+lectureID] = lectureData;
             updates['lectures/head_details/'+lectureID] = lectureHeadDetails;
             updates['courses/lecs_head_details/'+courseID+'/'+lectureID] = lectureHeadDetails;
-            updates['homefeeds/'+groupID+'/'+homefeedID] = homefeedData;
+            updates['homefeeds/'+groupID+'/'+lectureID] = homefeedData;
             updates[pageManagerRefPath] = pageManagerData;
             firebase.database().ref().update(updates);
 

@@ -79,7 +79,7 @@
         <p> [[redMessage]] </p>
       </div>
       <div class="bottom-div" id="successMessageDiv" hidden>
-        <p> The new group changes have successfully been saved. </p>
+        <p> The new semester has successfully been created. </p>
       </div>
     </div>
 
@@ -120,6 +120,9 @@
             "notice_board": "",
             "google_calendar_id": "",
             "creation_time" : "",
+            "last_edit_time" : "",
+            "creation_time_fs" : "",
+            "last_edit_time_fs" : "",
           }
         },
         loading: {
@@ -209,15 +212,20 @@
         }
       },
       saveDataToDB: function () {
-        console.log(this.semesterDetails);
+        // console.log(this.semesterDetails);
 
         var semesterData = this.semesterDetails;
         var creatorUserID = this.user.uid;
         var groupID = this.groupID;
         var semesterID = firebase.database().ref("/semesters").push().key;
         var semesterAlias = semesterData.alias;
+        
+        var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
         var nowTime = new Date().toISOString();
         semesterData.creation_time = nowTime;
+        semesterData.last_edit_time = nowTime;
+        semesterData.creation_time_fs = firebaseServerTime;
+        semesterData.last_edit_time_fs = firebaseServerTime;
 
         var semesterHeadDetails = {
           name: semesterData.name,
@@ -239,7 +247,6 @@
           initiator: creatorUserID,
           data: semesterHeadDetails
         };
-        var feedID = firebase.database().ref("/homefeeds").push().key;
 
         var page_managerData = {
           "id": semesterID,
@@ -251,7 +258,7 @@
         updates['/semesters/head_details/' + semesterID] = semesterHeadDetails;
         //semesterData is so small, so just save as is to the group
         updates['/groups/sems_head_details/'+ groupID + "/" + semesterID] = semesterData;
-        updates['/homefeeds/' + groupID + "/" + feedID] = homefeedData ;
+        updates['/homefeeds/' + groupID + "/" + semesterID] = homefeedData ;
         updates['/page_manager/'+groupID+ '/sem_names/' + semesterAlias] = page_managerData;
 
         firebase.database().ref().update(updates);
@@ -292,6 +299,9 @@
           "notice_board": "",
           "google_calendar_id": "",
           "creation_time" : "",
+          "last_edit_time" : "",
+          "creation_time_fs" : "",
+          "last_edit_time_fs" : "",
         }
       }
     });
