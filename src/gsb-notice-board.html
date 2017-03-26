@@ -7,6 +7,7 @@
 <link rel="import" href="../bower_components/app-route/app-location.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../../bower_components/paper-toast/paper-toast.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner-lite.html">
 <link rel="import" href="scripts/idb-keyval.html">
 <link rel="import" href="scripts/shared-scripts.html">
@@ -42,6 +43,14 @@
         font-size: 1.1rem;
         font-family: sans-serif;
 
+      }
+      .notice-input.edit {
+        border: none;
+      }
+      .notice-input.edit paper-button {
+        float: right;
+        margin-bottom: 10px;
+        background: #E0E0E0;        
       }
       .notice-input h4{
         margin: 2px 0 5px;
@@ -148,6 +157,33 @@
     font-weight: 400;
     padding: 0 5px;
     cursor: pointer;
+      }
+      #deleteConfirmation {
+    background: #F44336;
+    color: #EEEEEE;
+    font-size: 1.05rem;
+    padding: 10px 0;
+    flex-direction: column;
+    align-items: center;        
+      }
+      .actions paper-button {
+        padding: 0;       
+      }
+      .actions paper-button a {
+        color: #eeeeee;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        padding: 10px;   
+      }
+      .actions paper-button p {
+        color: #eeeeee;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        display: inline-block;
+        text-align: center;
+        padding: 10px;   
       }
       .more-options-list li:hover {
         background: #EEEEEE;
@@ -318,8 +354,14 @@
                   
                     <div class="more-options-list">
                       <ul>
-                        <li on-tap="editNotice"> <iron-icon icon="gsb-icons:edit"></iron-icon> Edit </li>
-                        <li on-tap="deleteNotice"> <iron-icon icon="gsb-icons:delete"></iron-icon> Delete </li>
+                        <li on-tap="editNotice" hidden="[[_calcHidden(singleNoticeData.initiator)]]"> 
+                          <iron-icon icon="gsb-icons:edit"></iron-icon> 
+                          Edit 
+                        </li>
+                        <li on-tap="deleteNotice" hidden="[[_calcHidden(singleNoticeData.initiator)]]"> 
+                          <iron-icon icon="gsb-icons:delete"></iron-icon> 
+                          Delete 
+                        </li>
                         <li on-tap="flagNotice"> <iron-icon icon="gsb-icons:flag"></iron-icon> Flag </li>
                       </ul>
                     </div>
@@ -331,9 +373,17 @@
               <div class="feed-item">
                 <div class="head-content">
                   <div class="initiation-desc">
-                    <p style="margin: 5px 0px;"> 
+                    <p style="margin: 5px 0px;" id="noticeParagraph"> 
                       [[singleNoticeData.text]] 
                     </p>
+                    <div  class="notice-input edit" id="editNoticeDiv" hidden>
+                      <textarea id="editTextarea" value="[[singleNoticeData.text]] "> </textarea>
+                      <paper-button raised on-tap="saveEditedItem">
+                        <!--<a href="/notice-board/[[groupData.group]]/[[semData.semester]]/notice/n[[singleNoticeData.id]]">-->
+                          SUBMIT
+                        <!--</a>-->
+                      </paper-button>
+                    </div>
                   </div>
                 </div>
                 <div class="initiator-ribbon">
@@ -346,7 +396,18 @@
                     <h6 style="margin: 2px 0; display: inline-block;"> [[singleNoticeData.last_edit_time]] </h6>
                   </div>
                 </div>
-              </div> 
+              </div>
+              <div id="deleteConfirmation" hidden>
+                <p> Are you sure you want to delete this? </p>
+                <div class="actions">
+                  <paper-button raised on-tap="proceedDelete">
+                    <a href="/notice-board/[[groupData.group]]/[[semData.semester]]/list">
+                     YES 
+                    </a>
+                  </paper-button>
+                  <paper-button raised on-tap="cancelDelete"> <p>NO</p> </paper-button>
+                </div>
+              </div>
             </div>
             <div></div>
           </div>
@@ -354,7 +415,7 @@
 
           </div>
 
-
+          <paper-toast id="flagToast" duration="3000" text="Thank you. We'll act on it soon."></paper-toast>
         </div>
 
       </iron-pages>
@@ -567,20 +628,122 @@
         return 0;
       },
       editNotice: function(){
-        //edit in 1) single notice
+        // hide the notice paragraph 
+        // show the notice text area
+        if(!this.$$("#noticeParagraph").hidden){
+          this.$$("#noticeParagraph").hidden = true;
+          this.$$("#editNoticeDiv").hidden = false;
+        }else{
+          this.$$("#noticeParagraph").hidden = false;
+          this.$$("#editNoticeDiv").hidden = true;
+        }
+      },
+      saveEditedItem: function(){
+        //save in 1) single notice
         //        2) notices bucket
         //        3) homefeed
-        // var itemKey = this.singleNoticeData.id;
-        // console.log("Edit the", itemKey);
+        var oldSingleNoticeData = this.singleNoticeData;
+        var noticeKey = oldSingleNoticeData.id;
+        var editedText = this.$$("#editTextarea").value;
+        var trimmedEditedText = editedText.trim();
+
+        if( this.user.uid == oldSingleNoticeData.initiator ){
+          var creatorUserID = this.user.uid;
+          var groupID = this.groupID;
+          var semesterID = this.semesterID;
+          var semesterAlias = this.semData.semester;
+          var noticeData = {
+            text: trimmedEditedText,
+            initiator: creatorUserID,
+          };
+
+          var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
+          var nowTime = new Date().toISOString();
+          noticeData.creation_time = oldSingleNoticeData.creation_time;
+          noticeData.creation_time_fs = oldSingleNoticeData.creation_time_fs;
+          noticeData.last_edit_time = nowTime;
+          noticeData.last_edit_time_fs = firebaseServerTime;
+
+          noticeData.id = noticeKey;
+
+          var updates = {};
+          var creatorUserID = this.user.uid;
+          var semesterID = this.semesterID;
+
+          var homefeedData = {
+            type: "notice_created",
+            notice_created: true,
+            initiator: creatorUserID,
+            data: noticeData,
+            semester_alias: semesterAlias,
+            semester_id: semesterID
+          };
+
+          updates['/homefeeds/' + groupID + "/" + noticeKey] = homefeedData ;
+          updates["/notice_boards/semesters/"+semesterID+"/"+noticeKey] = noticeData;
+          updates["/notice_boards/single_notices/"+noticeKey] = noticeData;
+
+          firebase.database().ref().update(updates);
+
+          //show further navigation options
+          this.$$("#noticeParagraph").hidden = false;
+          this.$$("#editNoticeDiv").hidden = true;
+        }
+        var that = this;
+        var singleNoticeRef = firebase.database().ref("/notice_boards/semesters/"+semesterID+"/"+noticeKey);
+        singleNoticeRef.once('value', function(snap){
+          if(snap.val()){
+            that.singleNoticeData = snap.val();
+            that.removeSpinner();
+          }
+        });
       },
       deleteNotice: function(){
-        console.log("Delete");
+        if(this.$$("#deleteConfirmation").hidden){
+          this.$$("#deleteConfirmation").hidden = false;
+          this.$$("#deleteConfirmation").style.display = "flex";
+        }else{
+          this.$$("#deleteConfirmation").hidden = true;
+          this.$$("#deleteConfirmation").style.display = "none";
+        }
       },
       flagNotice: function(){
-        console.log("Flag Me!");
         // push to flag bucket for now.
+        var flagData = {
+          content_type: "notice",
+          content_key: this.singleNoticeData.id,
+          user: this.user.uid,
+          time: firebase.database.ServerValue.TIMESTAMP
+        };
+
+        var flagKey = firebase.database().ref("flags").push().key;
+        var updates = {};
+        updates["/flags/"+flagKey] = flagData;
+
+        firebase.database().ref().update(updates);
         // show a toast that the flag has been successfully sent
+        this.$$("#flagToast").open();
       },
+      _calcHidden: function(initiatorUID){
+        return !(this.user.uid == initiatorUID);
+      },
+      proceedDelete: function(){
+        var noticeKey = this.singleNoticeData.id;
+        var creatorUserID = this.user.uid;
+        var groupID = this.groupID;
+        var semesterID = this.semesterID;
+        var updates = {};
+
+        updates['/homefeeds/' + groupID + "/" + noticeKey] = null ;
+        updates["/notice_boards/semesters/"+semesterID+"/"+noticeKey] = null;
+        updates["/notice_boards/single_notices/"+noticeKey] = null;
+
+        firebase.database().ref().update(updates);
+      },
+      cancelDelete: function(){
+        this.$$("#deleteConfirmation").hidden = true;
+        this.$$("#deleteConfirmation").style.display = "none";
+      }
     });
   </script>
 </dom-module>
