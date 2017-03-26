@@ -42,9 +42,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         line-height: 3.5em;
       }
       .welcome-home-page {
-        background: linear-gradient(151deg, aquamarine 0%, #80DEEA 50%, turquoise 100%);
+        background: linear-gradient(151deg, turquoise 0%, #80DEEA 40%, aquamarine 90%, #daf2da 100%);
         padding: 10px 0;
-        min-height: 500px;
+        height: calc(100vh - 206px);
+        min-height: 250px;
         margin-bottom: -10px;
       }
       .welcome-heading {
@@ -406,18 +407,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           this.$.hasNoLastGrSem.hidden = false;
         }
       },
-      retreive: function(){
+      retrieve: function(){
         var that = this;
-        idbKeyval.get('homefeeds').then(
-          function(val){
-            that.homefeedItems = val;
-            that.removeSpinner();
+        var groupID = this.grsem.groupID;
+        var userID = this.user.uid;
+        var indexedDBKey = "homefeeds/"+userID+"/"+groupID;
+        _retrieve({
+          "el": that,
+          "key": indexedDBKey,
+          "set": "homefeedItems"
         });
       },
       activateRequests: function(state){
         if(this.user &&  this.routeData && this.grsem){
           if ( this.routeData.tabName == "main"){
-           this.retreive();
+           this.retrieve();
            this.showHomefeed(this.grsem.groupID);
           }
         }
@@ -438,6 +442,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         var grsem = this.grsem;
         if(grsem){
           var groupID = this.grsem.groupID;
+          var userID = this.user.uid;
         }
         if (oldData && groupID){
           var hfRef = firebase.database().ref("/homefeeds/"+groupID);
@@ -450,8 +455,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
               homefeedArray.push(o);
             }
 
+            var indexedDBKey = "homefeeds/"+userID+"/"+groupID;
             that.homefeedItems = homefeedArray;
-            idbKeyval.set('homefeeds', homefeedArray)
+            idbKeyval.set(indexedDBKey, homefeedArray)
               .then(function(){console.log('Homefeed Items successfully cached!')})
               .catch(function(err) {console.log('Error Occured in Caching Homefeed Items', err)});
           });
