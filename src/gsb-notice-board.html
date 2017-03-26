@@ -107,6 +107,70 @@
       paper-icon-button.page-link:hover{
         box-shadow: #9E9E9E 0px 0px 1px 1px;        
       }
+      paper-icon-button.more-vert-icon {
+        float: right;
+        color: gray;
+        height: 40px;
+        width: 38px;
+        border-radius: 5px;      
+      }
+      paper-icon-button.more-vert-icon:hover{
+        background-color: #EEEEEE;        
+      }
+      .more-options-set:hover  .more-options-list{
+        display: inherit;        
+      }
+      .more-options-set {
+        display: inline-block;
+        position: relative;
+        float: right;
+      }
+      .more-options-list {
+        display: none;
+    position: absolute;
+    top: 40px;
+    right: 0;
+    background: white;
+    border-radius: 5px;
+    padding: 5px 0;
+    z-index: 1;
+      }
+      .more-options-list ul {
+        margin: 0;
+        padding: 0;
+      }
+      .more-options-list li {
+    width: 80px;
+    line-height: 35px;
+    margin: 0;
+    list-style-type: none;
+    font-size: 1.1rem;
+    font-weight: 400;
+    padding: 0 5px;
+    cursor: pointer;
+      }
+      .more-options-list li:hover {
+        background: #EEEEEE;
+      }
+      .more-options-list li iron-icon{
+        width: 20px;
+        height: 20px;
+        color: #424242;
+      }
+      .main-content-heading {
+        border-bottom: solid gray 2px;
+      }
+      .main-content-heading  h2 {
+        margin-bottom: 6px;
+      }
+      .main-content-text  .feed-item{
+        background: inherit; 
+        border: none; 
+        box-shadow: none;        
+      }
+      .main-content-text  .feed-item .initiation-desc {
+        min-height: 110px;      
+      }
       .initiator-ribbon span.name {
         font-style: italic;
         font-size: 1.1rem;        
@@ -245,7 +309,52 @@
         </div>
 
         <div class="page-container" key="notice">
-          <h2> [[singleNoticeData]] </h2>
+          <div class="main-content">
+            <div class="main-content-heading">
+              <h2> Notice: 
+                 <div class="more-options-set"> 
+                  
+                    <paper-icon-button class="more-vert-icon" icon="gsb-icons:more-vert"></paper-icon-button>
+                  
+                    <div class="more-options-list">
+                      <ul>
+                        <li on-tap="editNotice"> <iron-icon icon="gsb-icons:edit"></iron-icon> Edit </li>
+                        <li on-tap="deleteNotice"> <iron-icon icon="gsb-icons:delete"></iron-icon> Delete </li>
+                        <li on-tap="flagNotice"> <iron-icon icon="gsb-icons:flag"></iron-icon> Flag </li>
+                      </ul>
+                    </div>
+
+                  </div>
+              </h2>
+            </div>
+            <div class="main-content-text">
+              <div class="feed-item">
+                <div class="head-content">
+                  <div class="initiation-desc">
+                    <p style="margin: 5px 0px;"> 
+                      [[singleNoticeData.text]] 
+                    </p>
+                  </div>
+                </div>
+                <div class="initiator-ribbon">
+                  <p> Written by: <span class="name"> [[_calcName(singleNoticeData.initiator)]] </span></p>
+                  <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
+                  <div class="avatar" style="background-image: url([[_calcImageUrl(singleNoticeData.initiator)]])"> </div>
+                </div>
+                <div class="feed-meta">
+                  <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                    <h6 style="margin: 2px 0; display: inline-block;"> [[singleNoticeData.last_edit_time]] </h6>
+                  </div>
+                </div>
+              </div> 
+            </div>
+            <div></div>
+          </div>
+          <div class="comments">
+
+          </div>
+
+
         </div>
 
       </iron-pages>
@@ -274,7 +383,7 @@
           type: String
         },
         singleNoticeData: {
-          type: String
+          type: Object,
         },
       },
       observers: [
@@ -420,7 +529,7 @@
           semester_alias: semesterAlias,
           semester_id: semesterID
         };
-        var feedID = firebase.database().ref("/homefeeds").push().key;        
+        var feedID = firebase.database().ref("/homefeeds").push().key;
 
         updates['/homefeeds/' + groupID + "/" + feedID] = homefeedData ;
         updates["/notice_boards/semesters/"+semesterID+"/"+pushKey] = noticeData;
@@ -439,7 +548,7 @@
           var singleNoticeRef = firebase.database().ref("/notice_boards/semesters/"+noticeBoardID+"/"+noticeKey);
           singleNoticeRef.once('value', function(snap){
             if(snap.val()){
-              that.singleNoticeData = snap.val().text;
+              that.singleNoticeData = snap.val();
               that.removeSpinner();
             }
           });
@@ -457,7 +566,22 @@
         if (a.$key > b.$key)
           return -1;
         return 0;
-      }
+      },
+      editNotice: function(){
+        //edit in 1) single notice
+        //        2) notices bucket
+        //        3) homefeed
+        // var itemKey = this.singleNoticeData.id;
+        // console.log("Edit the", itemKey);
+      },
+      deleteNotice: function(){
+        console.log("Delete");
+      },
+      flagNotice: function(){
+        console.log("Flag Me!");
+        // push to flag bucket for now.
+        // show a toast that the flag has been successfully sent
+      },
     });
   </script>
 </dom-module>
