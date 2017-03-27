@@ -215,18 +215,18 @@
         text-decoration: none;
         padding: 0 4px;
       }
-      .lecture-comments>div>div{
+      .lecture-comments .comment-item{
           border-bottom: solid #E0E0E0 1px;
       }
-      .lecture-comments>div>div img {
+      .lecture-comments img.comment-avatar {
           max-width: 100%;
           border-radius: 10%;
-          height: 60px;
-          width: 60px;
+          height: 50px;
+          width: 50px;
           margin: 1px 0; 
           float: left;
       }
-      .lecture-comments>div>div .timestamp {
+      .lecture-comments .timestamp {
           clear: both;
           width: 100%;
           margin: 0;
@@ -235,14 +235,36 @@
           margin: 0 2px;
           text-align: right;
       }
-      .lecture-comments>div>div>div {
+      .lecture-comments .comment-main {
+        display: flex;    
+        justify-content: space-between;
+        margin: 5px 0;
+      }
+      /*.lecture-comments>div>div>div {
         box-sizing: border-box;
         margin: 10px 0;
         margin-left: 80px;
+      }*/
+      .lecture-comments .comment-body {
+        width: calc(100% - 120px);
       }
-      .lecture-comments div div div textarea {
+      .lecture-comments .comment-body p {
+        margin: 0;
+      }
+      .comment-input {
+        padding-bottom: 25px;
+        position: relative;
+        width: calc(100% - 60px);
+        margin-top: -4px;        
+      }
+      .comment-input .buttons-div {
+        position: absolute; 
+        right: 0;
+      }
+      .lecture-comments textarea {
         height: 60px;
-      }           
+        resize: vertical
+      }
     </style>
   </template>
 </dom-module>
