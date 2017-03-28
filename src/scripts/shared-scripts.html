@@ -3,7 +3,7 @@
 <script>
 
   // A function to fetch user names
-  function _calcName(userID) {
+  function __calcName(userID) {
   var nameRef = firebase.database().ref("users/"+userID+"/given_name");
   var name;
   nameRef.once('value', function(snap){
@@ -14,7 +14,7 @@
 
 
 // A function to fetch user profile pics urls
-  function _calcImageUrl(userID) {
+  function __calcImageUrl(userID) {
     var imageRef = firebase.database().ref("users/"+userID+"/picture");
     var imageUrl;
     imageRef.once('value', function(snap){
@@ -25,23 +25,68 @@
 
 
 // A function to retreive data from the indexedDB
-  function _retrieve(retrieveOptions) {
+  function __retrieve(retrieveOptions) {
     // the retrieveMetaData object looks like
     // {
     //   "el": "",
     //   "key": "",
     //   "set": "", //the property you want to set
     // }
-    var element = retrieveOptions.el;
+    var polymerComponent = retrieveOptions.el;
     var indexedDBKey = retrieveOptions.key;
     var propertyToBeSet = retrieveOptions.set;
 
     idbKeyval.get(indexedDBKey).then(
       function(val){
-        element[propertyToBeSet] = val;
-        element.removeSpinner();
+        polymerComponent[propertyToBeSet] = val;
+        __removeSpinner(polymerComponent);
     });
   }
 
+
+// A function to retreive review a spinner on a page view
+  function __removeSpinner(polymerComponent) {
+    if(polymerComponent.$$("#spinnerDiv")){
+      setTimeout(function(){
+        polymerComponent.$$("#spinnerDiv").style.display = "none";
+        polymerComponent.$$("#spinner").active = false;
+      }, 1500);
+    }
+  }
+
+// A function to sort the array of firebase data in a array
+// No need to sort it by ascending since it is so by default.
+  function __sortByKeyDesc(a, b) {
+    if (a.$key < b.$key)
+      return 1;
+    if (a.$key > b.$key)
+      return -1;
+    return 0;
+  }
+
+// 
+function __toggleHidden(options){
+// { 
+//  condition: Boolean,
+//  elementStates: [{
+//        element : 
+//        boolean :
+// }]
+//  
+  if(options.condition){
+    elementStates.forEach(function (eState){
+      eState.element.hidden = eState.boolean;
+    });
+  }else {
+    elementStates.forEach(function (eState){
+      eState.element.hidden = !eState.boolean;
+    });
+  }
+}
+
+
+function __soNso(){
+
+}
 
 </script>

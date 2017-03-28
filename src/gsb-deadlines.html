@@ -1,6 +1,7 @@
 <link rel="import" href="../bower_components/polymer/polymer.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-auth.html">
 <link rel="import" href="../bower_components/polymerfire/firebase-query.html">
+<link rel="import" href="../bower_components/paper-spinner/paper-spinner-lite.html">
 <link rel="import" href="../bower_components/app-route/app-route.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/app-route/app-location.html">
@@ -296,6 +297,9 @@
       </iron-pages>
     </template>
 
+    <div class="overlay" hidden$="[[!isLoading]]" id="spinnerDiv">
+      <paper-spinner-lite alt="Loading contacts list" active id="spinner"></paper-spinner-lite>
+    </div> 
     <gsb-footer></gsb-footer>
           
   </template>
@@ -327,15 +331,20 @@
       activateRequests: function(user, selec){
         if(user){
           this.confirmUrlData();
-          this.retreive();
+          this.retrieve();
         }
       },
-      retreive: function(){
+      retrieve: function(){
         var that = this;
-        idbKeyval.get('deadlines').then(
-          function(val){
-            that.deadlineItems = val;
-        });       
+        var groupAlias = this.groupData.group;
+        var semesterAlias = this.semData.semester;
+        var userID = this.user.uid;
+        var indexedDBKey = "deadlines/"+userID+"/"+groupAlias+"/"+semesterAlias;
+        __retrieve({
+          "el": that,
+          "key": indexedDBKey,
+          "set": "deadlineItems"
+        });     
       },
       syncToIndexedDB: function(deadlineThreadID){
         var that = this;
@@ -354,7 +363,7 @@
             .then(function() {console.log('Deadline Items successfully cached!')})
             .catch(function(err) {console.log('Error Occured in Caching Deadline Items', err)});
         });
-        // this.removeSpinner();
+        __removeSpinner(this);
        
       },
       confirmUrlData: function () {
@@ -483,17 +492,13 @@
         }
       },
       _calcImageUrl: function(uid){
-        return _calcImageUrl(uid);
+        return __calcImageUrl(uid);
       },
       _calcName: function(uid){
-        return _calcName(uid);
+        return __calcName(uid);
       },
       sortFunction: function(a, b){
-        if (a.$key < b.$key)
-          return 1;
-        if (a.$key > b.$key)
-          return -1;
-        return 0;
+        return __sortByKeyDesc(a, b);
       }
     });
   </script>

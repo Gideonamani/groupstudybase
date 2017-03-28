@@ -267,21 +267,6 @@
         margin-right: 10px;
         display: inline-block;      
       }
-      .overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: #EEE;
-      }
-      .display-none {
-        display: none;
-      }
     </style>
     
     <firebase-auth id="fireAuth" user="{{user}}" online="{{firebaseOnline}}"></firebase-auth>
@@ -418,7 +403,7 @@
                      YES 
                     </a>
                   </paper-button>
-                  <paper-button raised on-tap="cancelDelete"> <p>NO</p> </paper-button>
+                  <paper-button raised on-tap="hideDeleteConfDiv"> <p>NO</p> </paper-button>
                 </div>
               </div>
             </div>
@@ -509,9 +494,9 @@
 
       </iron-pages>
 
-      <!--<div class="overlay" hidden$="[[!isLoading]]" id="spinnerDiv">
+      <div class="overlay" hidden$="[[!isLoading]]" id="spinnerDiv">
         <paper-spinner-lite alt="Loading contacts list" active id="spinner"></paper-spinner-lite>
-      </div>   -->
+      </div>   
       <gsb-footer></gsb-footer>
     </template>
   </template>
@@ -548,10 +533,15 @@
       },
       retreive: function(){
         var that = this;
-        idbKeyval.get('notices').then(
-          function(val){
-            that.noticeBoardItems = val;
-        });       
+        var groupAlias = this.groupData.group;
+        var semesterAlias = this.semData.semester;
+        var userID = this.user.uid;
+        var indexedDBKey = "notices/"+userID+"/"+groupAlias+"/"+semesterAlias;
+        __retrieve({
+          "el": that,
+          "key": indexedDBKey,
+          "set": "noticeBoardItems"
+        });
       },
       syncToIndexedDB: function(noticeBoardID){
         var that = this;
@@ -570,14 +560,7 @@
             .then(function() {console.log('Notice Board Items successfully cached!')})
             .catch(function(err) {console.log('Error Occured in Caching Notice Board Items', err)});
         });
-        this.removeSpinner();
-      },
-      removeSpinner: function(){
-        var that = this;
-        setTimeout(function(){
-          // that.$$("#spinnerDiv").classList.add("display-none");
-          // that.$$("#spinner").active = false;
-        }, 1500);        
+        __removeSpinner(this);
       },
       confirmUrlData: function () {
         //if the group alias exists and user is group memebervar that = this;
@@ -700,26 +683,22 @@
             if(snap.val()){
               that.singleNoticeData = snap.val();
               that.fetchCommentThread();
-              that.removeSpinner();
+              __removeSpinner(that);
             }
           });
         }
       },
       _calcImageUrl: function(uid){
-        return _calcImageUrl(uid);
+        return __calcImageUrl(uid);
       },
       _calcName: function(uid){
-        return _calcName(uid);
+        return __calcName(uid);
       },
       _calcTime : function(last_edit_time_fs){
         return new Date(last_edit_time_fs).toLocaleDateString();
       },
       sortFunction: function(a, b){
-        if (a.$key < b.$key)
-          return 1;
-        if (a.$key > b.$key)
-          return -1;
-        return 0;
+        return __sortByKeyDesc(a, b);
       },
       editNotice: function(){
         // hide the notice paragraph 
@@ -788,7 +767,6 @@
         singleNoticeRef.once('value', function(snap){
           if(snap.val()){
             that.singleNoticeData = snap.val();
-            that.removeSpinner();
           }
         });
       },
@@ -833,8 +811,9 @@
         updates["/notice_boards/single_notices/"+noticeKey] = null;
 
         firebase.database().ref().update(updates);
+        this.hideDeleteConfDiv();
       },
-      cancelDelete: function(){
+      hideDeleteConfDiv: function(){
         this.$$("#deleteConfirmation").hidden = true;
         this.$$("#deleteConfirmation").style.display = "none";
       },
