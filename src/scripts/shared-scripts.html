@@ -32,6 +32,7 @@
     //   "key": "",
     //   "set": "", //the property you want to set
     // }
+    // document.body.style.overflow = 'hidden';
     var polymerComponent = retrieveOptions.el;
     var indexedDBKey = retrieveOptions.key;
     var propertyToBeSet = retrieveOptions.set;
@@ -52,6 +53,7 @@
         polymerComponent.$$("#spinner").active = false;
       }, 1500);
     }
+    // document.body.style.overflow = 'visible';
   }
 
 // A function to sort the array of firebase data in a array
@@ -87,6 +89,13 @@ function __toggleHidden(options){
 
 function __soNso(){
 
+}
+
+
+function __escapeChars(string){
+  var s = encodeURIComponent(string.replace(/ /g, "_"));
+  s = s.replace(/\./g, '%2E');
+  return s;
 }
 
 </script>

@@ -5,6 +5,7 @@
 <link rel="import" href="../../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animated-pages.html">
 <link rel="import" href="../login-to-view.html">
+<link rel="import" href="../scripts/shared-scripts.html">
 <link rel="import" href="../gsb-footer.html">
 <link rel="import" href="../gsb-icons.html">
 <link rel="import" href="lecnote-styles.html">
@@ -427,6 +428,8 @@
             var lectureID = firebase.database().ref().push().key;
 
             var lectureData = lectureDetails;
+            lectureData.short_name = __escapeChars(lectureData.short_name);
+
             var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
             var nowTime = new Date().toISOString();
             lectureData.creation_time = nowTime;
