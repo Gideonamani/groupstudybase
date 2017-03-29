@@ -325,14 +325,18 @@
         },
       },
       observers: [
-        'activateRequests(user, selec)',
+        'activateRequests(user, selec, route)',
         'displaySingleDeadline(deadlineTail, semesterID)',
         ],
-      activateRequests: function(user, selec){
-        if(user){
+      activateRequests: function(user, selec, route){
+        var semesterAliasChanged = !(this.semesterAlias == this.semData.semester);
+        var groupAliasChanged = !(this.groupAlias == this.groupData.group);
+        if(user && (semesterAliasChanged || groupAliasChanged) ){
           this.confirmUrlData();
-          this.retrieve();
+          this.retreive();
         }
+        this.semesterAlias = this.semData.semester;
+        this.groupAlias = this.groupData.group;
       },
       retrieve: function(){
         var that = this;

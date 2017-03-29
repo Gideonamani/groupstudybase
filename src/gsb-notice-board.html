@@ -522,14 +522,18 @@
         },
       },
       observers: [
-        'activateRequests(user, selec)',
+        'activateRequests(user, selec, route)',
         'displaySingleNotice(noticeTail, semesterID)',
         ],
-      activateRequests: function(user, selec){
-        if(user){
+      activateRequests: function(user, selec, route){
+        var semesterAliasChanged = !(this.semesterAlias == this.semData.semester);
+        var groupAliasChanged = !(this.groupAlias == this.groupData.group);
+        if(user && (semesterAliasChanged || groupAliasChanged) ){
           this.confirmUrlData();
           this.retreive();
         }
+        this.semesterAlias = this.semData.semester;
+        this.groupAlias = this.groupData.group;
       },
       retreive: function(){
         var that = this;
@@ -578,6 +582,8 @@
             }
           } else {
             that.redMessage = "Such a group does not exist!";
+            that.$$("#redInfoDiv").hidden = false;
+            that.$$("#offlineNotice").hidden = true;
           }
         });
       },
@@ -597,9 +603,13 @@
               that.$$("#offlineNotice").hidden = true;
             }else{
               that.redMessage = "This semester doesn't exist.";
+              that.$$("#redInfoDiv").hidden = false;
+              that.$$("#offlineNotice").hidden = true;
             }
           }else {
             that.redMessage = "This semester doesn't exist.";
+            that.$$("#redInfoDiv").hidden = false;
+            that.$$("#offlineNotice").hidden = true;
           }
         })
       },
