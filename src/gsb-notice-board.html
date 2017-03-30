@@ -530,12 +530,12 @@
         var groupAliasChanged = !(this.groupAlias == this.groupData.group);
         if(user && (semesterAliasChanged || groupAliasChanged) ){
           this.confirmUrlData();
-          this.retreive();
+          this.retrieve();
         }
         this.semesterAlias = this.semData.semester;
         this.groupAlias = this.groupData.group;
       },
-      retreive: function(){
+      retrieve: function(){
         var that = this;
         var groupAlias = this.groupData.group;
         var semesterAlias = this.semData.semester;
@@ -560,7 +560,11 @@
           }
 
           that.noticeBoardItems = noticesArray;
-          idbKeyval.set('notices', noticesArray)
+          var groupAlias = that.groupData.group;
+          var semesterAlias = that.semData.semester;
+          var userID = that.user.uid;
+          var indexedDBKey = "notices/"+userID+"/"+groupAlias+"/"+semesterAlias;
+          idbKeyval.set(indexedDBKey, noticesArray)
             .then(function() {console.log('Notice Board Items successfully cached!')})
             .catch(function(err) {console.log('Error Occured in Caching Notice Board Items', err)});
         });

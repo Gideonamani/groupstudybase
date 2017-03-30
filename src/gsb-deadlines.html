@@ -249,7 +249,7 @@
               <div class="head-content">
                 <div class="initiation-desc">
                   <p style="margin: 5px 0px;"> 
-                    [[item.text]] 
+                    [[item.text]]
                   </p>
                   <p style="margin: 5px 0px;"> 
                     [[item.date]] 
@@ -333,7 +333,7 @@
         var groupAliasChanged = !(this.groupAlias == this.groupData.group);
         if(user && (semesterAliasChanged || groupAliasChanged) ){
           this.confirmUrlData();
-          this.retreive();
+          this.retrieve();
         }
         this.semesterAlias = this.semData.semester;
         this.groupAlias = this.groupData.group;
@@ -363,7 +363,11 @@
           }
 
           that.deadlineItems = deadlinesArray;
-          idbKeyval.set('deadlines', deadlinesArray)
+          var groupAlias = that.groupData.group;
+          var semesterAlias = that.semData.semester;
+          var userID = that.user.uid;
+          var indexedDBKey = "deadlines/"+userID+"/"+groupAlias+"/"+semesterAlias;
+          idbKeyval.set(indexedDBKey, deadlinesArray)
             .then(function() {console.log('Deadline Items successfully cached!')})
             .catch(function(err) {console.log('Error Occured in Caching Deadline Items', err)});
         });
