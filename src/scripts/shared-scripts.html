@@ -1,4 +1,5 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="idb-keyval.html">
 
 <script>
 
@@ -19,6 +20,7 @@
     var imageUrl;
     imageRef.once('value', function(snap){
       imageUrl = snap.val();
+      fetchImageAndSaveToIDB( imageUrl, userID );
     });
     return imageUrl;
   }
@@ -66,15 +68,15 @@
     return 0;
   }
 
-// 
+
 function __toggleHidden(options){
 // { 
 //  condition: Boolean,
 //  elementStates: [{
 //        element : 
 //        boolean :
-// }]
-//  
+//    }]
+//  }  
   if(options.condition){
     elementStates.forEach(function (eState){
       eState.element.hidden = eState.boolean;
@@ -87,15 +89,82 @@ function __toggleHidden(options){
 }
 
 
-function __soNso(){
-
-}
-
-
 function __escapeChars(string){
   var s = encodeURIComponent(string.replace(/ /g, "_"));
   s = s.replace(/\./g, '%2E');
   return s;
+}
+
+function downloadFile(url){
+  var a = document.createElement('a');
+  a.href = url;
+  var arr = url.split("/");
+  var filename = arr[arr.length - 1]
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);  
+}
+
+function fetchImageAndSaveToIDB (url, uid){
+  var xhr = new XMLHttpRequest(), blob;
+
+  xhr.open("GET", url, true);
+  // Set the responseType to blob
+  xhr.responseType = "blob";
+
+  xhr.addEventListener("load", function () {
+      if (xhr.status === 200) {
+          console.log("Image downloaded");
+          
+          // File as response
+          blob = xhr.response;
+          idbKeyval.set('profile_photos/'+uid, blob)
+            .then(function() {console.log('Profile Photo cached!')})
+            .catch(function(err) {console.log('Error Occured in Caching Profile Photo', err)});
+      }
+  }, false);
+
+  // Send XHR
+  xhr.send();
+}
+
+function retreiveProfilePhotoFromIDB (uid, el, attr){
+  idbKeyval.get('profile_photos/'+uid).then(
+    function(blob){
+      if(blob){
+        // Read content from the Blob 
+        var reader = new FileReader();
+        reader.addEventListener("loadend", function() {
+          // reader.result contains the contents of blob as a typed array
+          var imageDataURL = reader.result;
+          // console.log("Blob:", blob);
+          // console.log("ImageDataURL:", imageDataURL);
+          // el.setAttribute("src", imageDataURL);
+              console.log(el.style.backgroundImage);
+          setTimeout(function(){
+            if (attr == 'src'){
+              // only set the background dataURL if no string has been recieved from Firebase
+              if( el.src == ""){
+                el.src = imageDataURL;
+              }
+            }else{
+              // only set the background dataURL if no string has been recieved from Firebase
+              if( el.style.backgroundImage == 'url("")'){
+                el.style.backgroundImage = 'url('+imageDataURL+')';
+              }
+            }
+          }, 1000);
+
+        });
+        reader.readAsDataURL(blob);
+      }
+    });
+}
+
+
+function __soNso(){
+
 }
 
 </script>

@@ -243,40 +243,43 @@
             </form>
           </div>
 
-          <template is="dom-repeat" sort="sortFunction" items="{{deadlineItems}}" as="item">
+          <div id="templateContainer">
+            <template id="badDiv" is="dom-repeat" sort="sortFunction" items="{{deadlineItems}}" as="item">
 
-            <div class="feed-item">
-              <div class="head-content">
-                <div class="initiation-desc">
-                  <p style="margin: 5px 0px;"> 
-                    [[item.text]]
-                  </p>
-                  <p style="margin: 5px 0px;"> 
-                    [[item.date]] 
-                  </p>
-                  <p style="margin: 5px 0px;"> 
-                    Critical Level:  [[item.level]] 
-                  </p>
-                  <p style="margin: 5px 0px;">
-                    <a href="/deadlines/[[groupData.group]]/[[semData.semester]]/deadline/d[[item.id]]">
-                      <paper-icon-button icon="gsb-icons:forward"
-                                         class="page-link"></paper-icon-button>
-                    </a>
-                  </p>
+              <div class="feed-item">
+                <div class="head-content">
+                  <div class="initiation-desc">
+                    <p style="margin: 5px 0px;"> 
+                      [[item.text]] 
+                    </p>
+                    <p style="margin: 5px 0px;"> 
+                      [[item.date]] 
+                    </p>
+                    <p style="margin: 5px 0px;"> 
+                      Critical Level:  [[item.level]] 
+                    </p>
+                    <p style="margin: 5px 0px;">
+                      <a href="/deadlines/[[groupData.group]]/[[semData.semester]]/deadline/d[[item.id]]">
+                        <paper-icon-button icon="gsb-icons:forward"
+                                          class="page-link"></paper-icon-button>
+                      </a>
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div class="initiator-ribbon">
-                <p> Written by: <span class="name"> [[_calcName(item.initiator)]] </span></p>
-                <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
-                <div class="avatar" style="background-image: url([[_calcImageUrl(item.initiator)]])"> </div>
-              </div>
-              <div class="feed-meta">
-                <div class="timestamp" style="display: flex; justify-content: flex-end;">
-                  <h6 style="margin: 2px 0; display: inline-block;"> [[item.last_edit_time]] </h6>
+                <div class="initiator-ribbon">
+                  <p> Written by: <span class="name"> [[_calcName(item.initiator)]] </span></p>
+                  <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
+                  <div dir="[[item.initiator]]"
+                  data-avatarbg="[[item.initiator]]" class="avatar" style="background-image: url([[_calcImageUrl(item.initiator)]])"> </div>
                 </div>
-              </div>
-            </div>   
-          </template>
+                <div class="feed-meta">
+                  <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                    <h6 style="margin: 2px 0; display: inline-block;"> [[item.last_edit_time]] </h6>
+                  </div>
+                </div>
+              </div>   
+            </template>
+          </div>
 
           <div class="bottom-div" id="redInfoDiv" hidden>
             <p> [[redMessage]] </p>
@@ -334,6 +337,13 @@
         if(user && (semesterAliasChanged || groupAliasChanged) ){
           this.confirmUrlData();
           this.retrieve();
+
+          var j =  this.$$("#badDiv");
+          var that = this;
+          j.addEventListener('dom-change', function(el){
+            that.getDataURLS(el.target.parentElement);
+          })
+
         }
         this.semesterAlias = this.semData.semester;
         this.groupAlias = this.groupData.group;
@@ -507,6 +517,13 @@
       },
       sortFunction: function(a, b){
         return __sortByKeyDesc(a, b);
+      },
+      getDataURLS: function(el){
+        var elArray = el.querySelectorAll("div.avatar[dir]");
+        elArray.forEach(function(el){
+          var uid = el.dir;
+          retreiveProfilePhotoFromIDB(uid, el);
+        })
       }
     });
   </script>
