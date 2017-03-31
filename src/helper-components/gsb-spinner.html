@@ -1,0 +1,53 @@
+<link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/paper-spinner/paper-spinner-lite.html"> 
+<link rel="import" href="../shared-styles.html">   
+    
+<dom-module id="gsb-spinner">
+  <template>
+	  <style include="shared-styles">
+    </style>
+
+    <div class="overlay" id="spinnerDiv">
+      <paper-spinner-lite alt="Loading contacts list" active id="spinner"></paper-spinner-lite>
+    </div>
+  </template> 
+
+  <script>
+    Polymer({
+      is: 'gsb-spinner',
+      properties: {
+        user: {
+          type: Object,
+          observer: 'userChanged'
+        },
+      },
+      ready: function(){
+        if(! this.user){
+          var that = this;
+          // if there is no user property then load spinner for 2 seconds
+          this.timeout = setTimeout(function(){
+            that.$.spinner.active = false;
+            that.$.spinnerDiv.style.display = "none";
+          }, 2000);
+        }
+      },
+      start: function(){
+        clearTimeout(this.timeout);
+        this.$.spinner.active = true;
+        this.$.spinnerDiv.style.display = "flex";
+      },
+      stop: function(delay){
+        // make a delay to control how long the spinner should be console
+        var dMilliseconds = Number(delay) * 1000;
+        if(!dMilliseconds){
+          dMilliseconds = 0;
+        }
+        var that = this;
+        setTimeout(function(){
+          that.$.spinner.active = false;
+          that.$.spinnerDiv.style.display = "none";
+        }, dMilliseconds);
+      },
+    });
+  </script>
+</dom-module>
