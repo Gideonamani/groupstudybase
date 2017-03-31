@@ -20,6 +20,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="helper-components/todays-timetable.html">
 <link rel="import" href="scripts/idb-keyval.html">
 <link rel="import" href="scripts/shared-scripts.html">
+<link rel="import" href="helper-components/gsb-spinner.html">
 <link rel="import" href="gsb-icons.html">
 <link rel="import" href="gsb-footer.html">
 <link rel="import" href="group-pages.html">
@@ -312,9 +313,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
               </template>
 
-              <div class="overlay" hidden$="[[!isLoading]]" id="spinnerDiv">
+              <!--<div class="overlay" hidden$="[[!isLoading]]" id="spinnerDiv">
                 <paper-spinner-lite alt="Loading contacts list" active id="spinner"></paper-spinner-lite>
-              </div>                          
+              </div>                          -->
               <!--Today's Timetable Section-->
               <todays-timetable></todays-timetable>
             </div>
@@ -322,6 +323,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
               <h1>Please create a group and semester to continue enjoying what the app has to offer..</h1>
             </div>
           </div>
+          <gsb-spinner id="page-load-spinner"></gsb-spinner>
           <gsb-footer></gsb-footer>
         </neon-animatable>
 
@@ -393,10 +395,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         });
       },
       activateRequests: function(state){
+        var grsemChange = !(this.grsem == this.oldGrSem);
         if(this.user &&  this.routeData && this.grsem){
-          if ( this.routeData.tabName == "main"){
-          //  this.retrieve();
-           this.syncToIndexedDB();
+          if ( this.routeData.tabName == "main" && grsemChange){
+            var that = this;
+            this.retrieve();
+            setTimeout(function(){
+              that.syncToIndexedDB();
+            }, 1500);
+            this.oldGrSem = this.grsem;
           }
         }
       },
@@ -427,12 +434,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             .catch(function(err) {console.log('Error Occured in Caching Homefeed Items', err)});
         });
         __removeSpinner(this);
-        // setting a time delay for retrieve because it looks like its 
-        // response range time claches with the firebase requests and
-        // the old response from cache overrides the fresh response from network.
-        setTimeout(function(){
-          that.retrieve();
-        }, 2000)
       },
       sortFunction: function(a, b){
         return __sortByKeyDesc(a, b);

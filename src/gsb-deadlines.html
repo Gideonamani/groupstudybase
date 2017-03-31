@@ -6,6 +6,7 @@
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/app-route/app-location.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="helper-components/gsb-spinner.html">
 <link rel="import" href="scripts/idb-keyval.html">
 <link rel="import" href="scripts/shared-scripts.html">
 <link rel="import" href="shared-styles.html">
@@ -300,9 +301,7 @@
       </iron-pages>
     </template>
 
-    <div class="overlay" hidden$="[[!isLoading]]" id="spinnerDiv">
-      <paper-spinner-lite alt="Loading contacts list" active id="spinner"></paper-spinner-lite>
-    </div> 
+    <gsb-spinner id="page-load-spinner"></gsb-spinner>
     <gsb-footer></gsb-footer>
           
   </template>
@@ -344,9 +343,9 @@
             that.getDataURLS(el.target.parentElement);
           })
 
+          this.semesterAlias = this.semData.semester;
+          this.groupAlias = this.groupData.group;
         }
-        this.semesterAlias = this.semData.semester;
-        this.groupAlias = this.groupData.group;
       },
       retrieve: function(){
         var that = this;
