@@ -119,6 +119,35 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         min-height: 50px;
 				display: inline-block;
       }
+      .initiation-desc p:first-child {
+        margin: 5px 42px 5px 0px;
+        color: #424242;
+      }
+      .initiation-desc p {
+        margin: 5px 42px 5px 0px;
+      }
+      .banderole {
+        display: inline-block;
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: linear-gradient(190deg, mediumaquamarine 50%, transparent 51%);
+        height: 50px;
+        width: 45px;
+        text-align: right;
+        padding-right: 2px;
+      }
+      .banderole iron-icon {
+        width: 18px;
+        height: 18px;
+        color: #212121;
+      }
+      .banderole iron-icon.yellow {
+        color: #FFEB3B;
+      }
+      .banderole iron-icon.ivory {
+        color: ivory;
+      }
       .rich-link {
 				padding: 5px;
         background: #FAFAFA;
@@ -167,7 +196,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                       <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
-                        <p style="margin: 5px 0px;"> GROUP [[item.data.name]] WAS CREATED!!!!. </p>
+                        <p> GROUP [[item.data.name]] WAS CREATED!!!!. </p>
+                      </div>
+                      <div class="banderole">
+                        <iron-icon icon="gsb-icons:fiber-new" class="ivory"></iron-icon>
+                        <iron-icon icon="gsb-icons:group"></iron-icon>
                       </div>
                     </div>
                     <div class="rich-link">
@@ -187,7 +220,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                       <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
-                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] created a semester named [[item.data.name]]. </p>
+                        <p> [[_calcName(item.initiator)]] created a semester named [[item.data.name]]. </p>
+                      </div>
+                      <div class="banderole">
+                        <iron-icon icon="gsb-icons:fiber-new" class="ivory"></iron-icon>
+                        <iron-icon icon="gsb-icons:event-note"></iron-icon>
                       </div>
                     </div>
                     <div class="rich-link">
@@ -208,7 +245,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                       <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
-                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] created a COURSE named [[item.data.name]]. </p>
+                        <p> [[_calcName(item.initiator)]] created a COURSE named [[item.data.name]]. </p>
+                      </div>
+                      <div class="banderole">
+                        <iron-icon icon="gsb-icons:fiber-new" class="ivory"></iron-icon>
+                        <iron-icon icon="gsb-icons:library-books"></iron-icon>
                       </div>
                     </div>
                     <div class="rich-link">
@@ -228,7 +269,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                       <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
-                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] wrote up a LECTURE named [[item.data.main_heading]]. </p>
+                        <p> [[_calcName(item.initiator)]] wrote up a LECTURE named [[item.data.main_heading]]. </p>
+                      </div>
+                      <div class="banderole">
+                        <iron-icon icon="gsb-icons:fiber-new" class="ivory"></iron-icon>
+                        <iron-icon icon="gsb-icons:description"></iron-icon>
                       </div>
                     </div>
                     <div class="rich-link">
@@ -248,8 +293,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                       <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
-                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] EDITED the LECTURE named [[item.data.main_heading]]. </p>
-                        <p style="margin: 5px 0px;"> Edits were made to: [[item.edit_message]]. </p>
+                        <p> [[_calcName(item.initiator)]] EDITED the LECTURE named [[item.data.main_heading]]. </p>
+                        <p> Edits were made to: [[item.edit_message]]. </p>
+                      </div>
+                      <div class="banderole">
+                        <iron-icon icon="gsb-icons:edit"></iron-icon>
+                        <iron-icon icon="gsb-icons:description"></iron-icon>
                       </div>
                     </div>
                     <div class="rich-link">
@@ -270,8 +319,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])">
                       </div>
                       <div class="initiation-desc">
-                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] created a NOTICE. </p>
-                        <p style="margin: 5px 0px;"> [[item.data.text]] </p>
+                        <p> [[_calcName(item.initiator)]] created a NOTICE. </p>
+                        <p> [[item.data.text]] </p>
+                      </div>
+                      <div class="banderole">
+                        <iron-icon icon="gsb-icons:new-releases" class="yellow"></iron-icon>
+                        <iron-icon icon="gsb-icons:announcement"></iron-icon>
                       </div>
                     </div>
                     <div class="rich-link">
@@ -291,10 +344,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                       <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                       <div class="initiator" style="background-image: url([[_calcImageUrl(item.initiator)]])"></div>
                       <div class="initiation-desc">
-                        <p style="margin: 5px 0px;"> [[_calcName(item.initiator)]] has created a DEADLINE. </p>
-                        <p style="margin: 5px 0px;"> CRITICAL LEVEL: [[item.data.level]] </p>
+                        <p> [[_calcName(item.initiator)]] has created a DEADLINE. </p>
+                        <p> CRITICAL LEVEL: [[item.data.level]] </p>
                         <p style="margin: 5px 0px;"> [[item.data.text]] </p>
                         <p style="margin: 5px 0px;"> [[item.data.date]] </p>
+                      </div>
+                      <div class="banderole">
+                        <iron-icon icon="gsb-icons:new-releases" class="yellow"></iron-icon>
+                        <iron-icon icon="gsb-icons:timelapse"></iron-icon>
                       </div>
                     </div>
                     <div class="rich-link">
