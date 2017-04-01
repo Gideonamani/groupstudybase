@@ -520,7 +520,7 @@
       getDataURLS: function(el){
         var elArray = el.querySelectorAll("div.avatar[dir]");
         elArray.forEach(function(el){
-          var uid = el.dir;
+          var uid = el.getAttribute("dir");
           retreiveProfilePhotoFromIDB(uid, el);
         })
       }
