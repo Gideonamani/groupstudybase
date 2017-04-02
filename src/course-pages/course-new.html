@@ -288,7 +288,7 @@
             ],
             "overview" : "",
             "group_id": "",
-            "sem_id": "",
+            "semester_id": "",
             "creation_time" : "",
             "last_edit_time" : "",
             "creation_time_fs" : "",
@@ -302,25 +302,43 @@
         },
         newCoursePage: {
           type: String
-        }
+        },
+        route: {
+          type: String
+        },
       },
       observers: [
-        'activatePage(active)',
-        'activatePage(user)',
+        'activatePage( user, route, active )',
       ],
-      activatePage: function(active){
-        if( this.active && this.user ){
-          this.confirmUrlPathData();
-          // this.changeToolbarIcon();
+      activatePage: function( user, route, active ){
+        if (user && route ){
+          var routePath = this.route.path || "";
+          var pathArray = routePath.split("/");
+          var lastW = pathArray[pathArray.length - 1];
+
+          if( this.active && this.user && (lastW == "new_course")){
+            this.changeToolbarIcon(this.group, this.semester);
+
+            // confirm url data only if there is a new session or group and sem aliases changeToolbarIcon
+            var semesterAliasChanged = !(this.oldSemesterAlias == this.semester);
+            var groupAliasChanged = !(this.oldGroupAlias == this.group);
+            if( semesterAliasChanged || groupAliasChanged ){
+              this.confirmUrlPathData();
+              this.oldGroupAlias = this.group;
+              this.oldSemesterAlias = this.semester;
+              console.log("This semester got changed!!");
+            }
+          }
         }
       },
-      changeToolbarIcon: function(){
-        this.set('toolbarOptions.rightIcons', [{ icon: 'gsb-icons:close', action: 'delete' }]);
-        this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:search', action: 'search' }]);
+      changeToolbarIcon: function(groupAlias, semesterAlias){
+        this.set('toolbarOptions.rightIcons', [{ icon: '' }]);
+        this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:arrow-back', action: 'back', 
+                                                    href: '/courses/'+groupAlias+'/'+semesterAlias+'/course_list'}]);
         this.notifyPath('toolbarOptions.rightIcons');
         this.notifyPath('toolbarOptions.leftIcons');
       },
-      confirmUrlPathData: function(){
+      confirmUrlPathData: function(groupAlias, semesterAlias){
         var that = this;
         var groupAlias = this.group;
         var semesterAlias = this.semester;
@@ -388,16 +406,19 @@
          courseData.creation_time_fs = firebaseServerTime;
          courseData.last_edit_time_fs = firebaseServerTime;
 
+         var creatorUserID = this.user.uid;
+         var groupID = this.groupID;
+         var semesterID = this.semesterID;
+         var semesterAlias = this.semester;
+
+         courseData.group_id = groupID;
+         courseData.semester_id = semesterID;
+
         // TODO: Set the appropriate fields of course data to head data;
         var courseHeadData = courseData;
         //  var courseHeadData = {
 
         //  }
-
-         var creatorUserID = this.user.uid;
-         var groupID = this.groupID;
-         var semesterID = this.semesterID;
-         var semesterAlias = this.semester;
 
          var courseID = firebase.database().ref("/courses").push().key;
 
@@ -460,7 +481,7 @@
           ],
           "overview" : "",
           "group_id": "",
-          "sem_id": "",
+          "semester_id": "",
           "creation_time": "",
           "last_edit_time": "",
           "creation_time_fs" : "",

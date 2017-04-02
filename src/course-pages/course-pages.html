@@ -59,7 +59,7 @@
                 tail="{{courseNameTail}}"></app-route>
 
 
-      <ul>
+      <!--<ul>
         <li><a href="/courses/834/Semester9/course_list"> Course List </a></li>
         <li><a href="/courses/834/Semester9/new_course"> Course New </a></li>
         <li><a href="/courses/834/Semester9/course_page/Aviation%20English"> Course Page </a></li>
@@ -68,39 +68,49 @@
         <li><a href="/courses/834/Semester9/c/Aviation%20English/new_lecture"> Lecture New </a></li>
         <li><a href="/courses/834/Semester9/c/Aviation%20English/l/Lecture № 12"> Lecture Page </a></li>
         <li><a href="/courses/834/Semester9/c/Aviation%20English/edit_lecture/dfdfs"> Lecture Edit </a></li>
-      </ul>
+      </ul>-->
                 
       <course-list id="courseList" active="{{courseListActive}}" user=[[user]]
+                route="[[route]]"
                 group="[[grNameData.groupName]]"
                 semester="[[semNameData.semName]]"
-                loading="{{isLoading}}" toolbar-options="{{toolbarOptions}}"></course-list>
+                loading="{{isLoading}}"
+                toolbar-options="{{toolbarOptions}}"></course-list>
                 
       <course-page id="coursePage" active="{{coursePageActive}}" user=[[user]]
+                route="[[route]]"
                 group="[[grNameData.groupName]]"
                 semester="[[semNameData.semName]]"
                 course="[[coursePageData.courseName]]"
+                toolbar-options="{{toolbarOptions}}"
                 loading="{{isLoading}}"></course-page>
                 
       <course-new id="courseNew" active="{{courseNewActive}}" user=[[user]]
+                route="[[route]]"
                 group="[[grNameData.groupName]]"
                 semester="[[semNameData.semName]]"
+                toolbar-options="{{toolbarOptions}}"
                 loading="{{isLoading}}"></course-new>
                 
       <course-edit id="courseEdit" active="{{courseEditActive}}" user=[[user]]
+                route="[[route]]"
                 group="[[grNameData.groupName]]"
                 semester="[[semNameData.semName]]"
                 course="[[courseEditData.course]]"
+                toolbar-options="{{toolbarOptions}}"
                 loading="{{isLoading}}"></course-edit>
 
       <lecture-pages active="{{lecturesActive}}" user=[[user]]
+                route="[[route]]"
                 course-name-tail="[[courseNameTail]]"
                 group-name-data="[[grNameData]]"
                 sem-name-data="[[semNameData]]"
+                toolbar-options="{{toolbarOptions}}"
                 course-name-data="[[courseNameData]]"></lecture-pages>
 
-      <div class="overlay" hidden$="[[!isLoading]]">
+      <!--<div class="overlay" hidden$="[[!isLoading]]">
         <paper-spinner active="[[isLoading]]"></paper-spinner>
-      </div>
+      </div>-->
   </template>
 
   <script>

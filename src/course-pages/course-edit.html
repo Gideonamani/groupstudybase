@@ -213,17 +213,18 @@
             <p> [[sorryMessage]] </p>
           </div>
           <div class="submit-btn-div" id="goToNewCoursePage" hidden>
-            <paper-button raised on-tap="clearForm"> 
+            <paper-button raised on-tap="clearForm" hidden> 
               Create another course page 
             </paper-button>
             <paper-button raised><a href="/courses/[[group]]/[[semester]]/course_page/[[newCoursePage]]"> 
-              Go to the created course page 
+              Go to the edited course page 
             </a></paper-button>
           </div>
         </div>
       </form>
     </div>
 
+    <gsb-spinner id="page-load-spinner"></gsb-spinner>
     <gsb-footer></gsb-footer>
 
   </template>
@@ -273,28 +274,51 @@
         },
         sorryMessage: {
           type: String,
-          value: " ",
+          value: " Cannot connect to the database. ",
           notify: true
         },
         newCoursePage: {
           type: String
-        }
+        },
+        route: {
+          type: String
+        },
       },
       observers: [
-        'activatePage(active)',
-        'activatePage(user)',
+        'activatePage( user, route, active )',
       ],
-      activatePage: function(active){
-        if( this.active && this.user ){
-          this.confirmUrlPathData();
-          // this.changeToolbarIcon();
+      activatePage: function( user, route, active ){
+        if (user && route ){
+          var routePath = this.route.path || "";
+          var pathArray = routePath.split("/");
+          var lastW = pathArray[pathArray.length - 2];
+
+          if( this.active && this.user && (lastW == "edit_course")){
+            this.changeToolbarIcon(this.group, this.semester, this.course);
+
+            // confirm url data only if there is a new session or group and sem aliases changeToolbarIcon
+            var groupAliasChanged = !(this.oldGroupAlias == this.group);
+            var semesterAliasChanged = !(this.oldSemesterAlias == this.semester);
+            var courseAliasChanged = !(this.oldCourseAlias == this.course);
+            if( semesterAliasChanged || groupAliasChanged || courseAliasChanged ){
+              this.confirmUrlPathData();
+              this.oldGroupAlias = this.group;
+              this.oldSemesterAlias = this.semester;
+              this.oldCourseAlias = this.course;
+
+              this.$$("#page-load-spinner").start();
+              this.$$("#page-load-spinner").stop(20);
+              console.log("This group or semester or course got changed!!");
+            }
+          }
         }
       },
-      changeToolbarIcon: function(){
-        this.set('toolbarOptions.rightIcons', [{ icon: 'gsb-icons:close', action: 'delete' }]);
-        this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:search', action: 'search' }]);
+      changeToolbarIcon: function(groupAlias, semesterAlias, courseAlias){
+        this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:arrow-back', action: 'back', 
+                                                href: '/courses/'+groupAlias+'/'+semesterAlias+'/course_page/'+courseAlias}]);
+        this.notifyPath('toolbarOptions.leftIcons'); 
+        this.set('toolbarOptions.rightIcons', [{ icon: '' }]);
         this.notifyPath('toolbarOptions.rightIcons');
-        this.notifyPath('toolbarOptions.leftIcons');
       },
       confirmUrlPathData: function(){
         var that = this;
@@ -323,16 +347,20 @@
                     that.getCourseData(courseID);
                   }else{
                     that.updateUI("This course has no recognized ID");
+                    that.$$("#page-load-spinner").stop();
                   }
                 }else{
                   that.updateUI("There is either no such semester or course in page manager.");
+                  that.$$("#page-load-spinner").stop();
                 }
               });
             }else{
               that.updateUI("This group has no recognized ID");
+              that.$$("#page-load-spinner").stop();
             }
           }else{
             that.updateUI("There's no such group");
+            that.$$("#page-load-spinner").stop();
           }
         });
       },
@@ -341,6 +369,7 @@
         var courseRef = firebase.database().ref("courses/full_details/"+courseID);
         courseRef.once('value', function(snap){
           that.courseDetails = snap.val();
+          that.$$("#page-load-spinner").stop();
         });
       },
       updateUI: function(sorryMsg){
@@ -366,6 +395,11 @@
       saveDataToDB: function(){
         this.courseDetails.alias = this.courseDetails.name.replace(/ /g, "_");
          var courseData = this.courseDetails;
+         var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
+         var nowTime = new Date().toISOString();
+         courseData.last_edit_time = nowTime;
+         courseData.last_edit_time_fs = firebaseServerTime;
+
          var creatorUserID = this.user.uid;
          var groupID = this.groupID;
          var semesterID = this.semesterID;
@@ -375,11 +409,6 @@
 
          var pageManagerPath = ["/page_manager",groupID, "sem_names",
                             semesterAlias,  "course_names", courseData.alias].join("/");
-
-        var pageManagerData = {
-          exists: true,
-          id: courseID
-        };
 
         var homefeedData = {
           type: "course_edited",
@@ -400,14 +429,16 @@
         updates["/semesters/courses_head_details/"+semesterID+"/"+courseID] = courseData;
         updates["/courses/full_details/"+courseID] = courseData;
         updates["/courses/head_details/"+courseID] = courseData;
-        updates[ pageManagerPath ] = pageManagerData;
+        updates[ pageManagerPath +"/exists" ] = true;
+        updates[ pageManagerPath +"/id" ] = courseID;
         updates["/homefeeds/"+groupID+"/"+homefeedID] = homefeedData;
 
 
         firebase.database().ref().update(updates);
         // show a button to go the newly formed course page
         this.newCoursePage = this.courseDetails.alias
-        this.$.goToNewCoursePage.classList.add("flex");
+        // this.$.goToNewCoursePage.classList.add("flex");
+        this.$.saveDataDiv.hidden = true;
         this.$.goToNewCoursePage.hidden = false;
       },
       clearForm: function(){
@@ -434,7 +465,7 @@
           ],
           "overview" : "",
           "group_id": "",
-          "sem_id": "",
+          "semester_id": "",
           "creation_time": "",
           "last_edit_time": "",
         };

@@ -1,5 +1,7 @@
 <link rel="import" href="../../bower_components/polymer/polymer.html">
+<link rel="import" href="../../bower_components/paper-toolbar/paper-toolbar.html">
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
+<!--<link rel="import" href="../helper-components/gsb-spinner.html">-->
 <link rel="import" href="../shared-styles.html">
 <link rel="import" href="../gsb-footer.html">
 <link rel="import" href="../gsb-toolbar-icons.html">
@@ -85,9 +87,6 @@
         margin: 2px 0;
         font-size: 1.125rem;
       }
-      paper-button a {
-        color: black;
-      }
       div#sorryMessageDiv p {
         background: red;
         color: white;
@@ -135,9 +134,9 @@
 
     <paper-toolbar class="tall" 
                    style="background-image: url([[courseDetails.cover_photo]]);">
-      <a href="/courses/[[group]]/[[semester]]/course_list">
+      <!--<a href="/courses/[[group]]/[[semester]]/course_list">
         <paper-icon-button icon="gsb-icons:arrow-back" title="Back to Groups"></paper-icon-button>
-      </a>
+      </a>-->
       <span class="title"></span>
       <a href="/courses/[[group]]/[[semester]]/edit_course/[[courseDetails.alias]]">
         <paper-icon-button icon="gsb-icons:edit"></paper-icon-button>
@@ -199,7 +198,11 @@
 
       <div class="btn-to-course-list-div" id="goToLectureListDiv" hidden
            style="border-top: solid 2px #4CAF50; padding: 6px 2px 4px;">
-        <paper-button raised style="margin: 0;width: 100%;background: #CFD8DC;"> Go to Lecture List </paper-button>
+        <paper-button raised class="slim stretch">
+          <a href="/courses/[[group]]/[[semester]]/c/[[courseDetails.alias]]/lecture_list">
+            Go to Lecture List 
+          </a>
+        </paper-button>
       </div>
 
       <div class="submit-btn-div" id="sorryMessageDiv">
@@ -208,6 +211,7 @@
     </div>
     
 
+    <gsb-spinner id="page-load-spinner"></gsb-spinner>
     <gsb-footer></gsb-footer>
         
   </template>
@@ -242,28 +246,48 @@
         },
         sorryMessage: {
           type: String,
-          value: " ",
+          value: "Cannot connect to the database. ",
           notify: true
+        },
+        route: {
+          type: String
         },
       },
       observers: [
-        'changeToolbarIcon(active)',
-        'activatePage(active)',
-        'activatePage(user)'
-      ],      
-      changeToolbarIcon: function(active){
-        if(this.active){
-        //   this.confirmUrlPathData()
-          // this.set('toolbarOptions.rightIcons', [{ icon: 'gsb-icons:close', action: 'delete' }]);
-          // this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:search', action: 'search' }]);
-          // this.notifyPath('toolbarOptions.rightIcons');
-          // this.notifyPath('toolbarOptions.leftIcons');
+        'activatePage( user, route, active )',
+      ],
+      activatePage: function( user, route, active ){
+        if (user && route ){
+          var routePath = this.route.path || "";
+          var pathArray = routePath.split("/");
+          var lastW = pathArray[pathArray.length - 2];
+
+          if( this.active && this.user && (lastW == "course_page")){
+            this.changeToolbarIcon(this.group, this.semester);
+
+            // confirm url data only if there is a new session or group and sem aliases changeToolbarIcon
+            var groupAliasChanged = !(this.oldGroupAlias == this.group);
+            var semesterAliasChanged = !(this.oldSemesterAlias == this.semester);
+            var courseAliasChanged = !(this.oldCourseAlias == this.course);
+            if( semesterAliasChanged || groupAliasChanged || courseAliasChanged ){
+              this.confirmUrlPathData();
+              this.oldGroupAlias = this.group;
+              this.oldSemesterAlias = this.semester;
+              this.oldCourseAlias = this.course;
+
+              this.$$("#page-load-spinner").start();
+              this.$$("#page-load-spinner").stop(12);
+              console.log("This group or semester or course got changed!!");
+            }
+          }
         }
       },
-      activatePage: function(active){
-        if( this.active && this.user ){
-          this.confirmUrlPathData();
-        }
+      changeToolbarIcon: function(groupAlias, semesterAlias){
+        this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:arrow-back', action: 'back', 
+                                                    href: '/courses/'+groupAlias+'/'+semesterAlias+'/course_list'}]);
+        this.notifyPath('toolbarOptions.leftIcons'); 
+        this.set('toolbarOptions.rightIcons', [{ icon: '' }]);
+        this.notifyPath('toolbarOptions.rightIcons');
       },
       confirmUrlPathData: function(){
         var that = this;
@@ -292,16 +316,20 @@
                     that.getCourseData(courseID);
                   }else{
                     that.updateUI("This course has no recognized ID");
+                    that.$$("#page-load-spinner").stop();
                   }
                 }else{
                   that.updateUI("There is either no such semester or course in page manager.");
+                  that.$$("#page-load-spinner").stop();
                 }
               });
             }else{
               that.updateUI("This group has no recognized ID");
+              that.$$("#page-load-spinner").stop();
             }
           }else{
             that.updateUI("There's no such group");
+            that.$$("#page-load-spinner").stop();
           }
         });
       },
@@ -318,6 +346,7 @@
         var courseRef = firebase.database().ref("courses/full_details/"+courseID);
         courseRef.once('value', function(snap){
           that.courseDetails = snap.val();
+          that.$$("#page-load-spinner").stop(1);
         });
       }
     });

@@ -3,8 +3,8 @@
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../../bower_components/app-route/app-location.html">
 <link rel="import" href="../../bower_components/polymerfire/firebase-query.html">
+<link rel="import" href="../helper-components/gsb-spinner.html">
 <link rel="import" href="../shared-styles.html">
-<link rel="import" href="../login-to-view.html">
 <link rel="import" href="../gsb-toolbar-icons.html">
 
 <dom-module id="course-list">
@@ -139,6 +139,7 @@
           display: -webkit-box;
           display: -ms-flexbox;
           display: flex;
+          justify-content: space-between;
           padding: 8px;
           box-sizing: border-box;
       }
@@ -157,59 +158,35 @@
     </firebase-query>
 
     <div class="element-container">
-      <div class="mdc-card demo-card demo-card--with-avatar">
-        <section class="mdc-card__primary">
-          <div class="demo-card__avatar"></div>
-          <h2 class="mdc-card__title">Title</h2>
-          <h3 class="mdc-card__subtitle">Subhead</h3>
-        </section>
-        <section class="mdc-card__primary">
-          <div class="demo-card__avatar"></div>
-          <h2 class="mdc-card__title">Another Title</h2>
-          <h3 class="mdc-card__subtitle">Another Subhead</h3>
-        </section>
-        <section class="mdc-card__media demo-card__16-9-media">
-          <h1 class="mdc-card__maintitle">Course Name</h1>
-        </section>
-        <section class="mdc-card__supporting-text">
-          Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor.
-        </section>
-        <section class="mdc-card__actions">
-          <paper-button ><a href="/courses/834/Sem%20W09/s/English/lecture_list">Go to Lectures</a></paper-button>
-          <paper-button >Action 2</paper-button>
-        </section>
-      </div>
-
       <template is="dom-repeat" items="{{coursesHeadDetails}}">
         <div class="mdc-card demo-card demo-card--with-avatar">
 
-
+          <!--course instructors-->
           <template is="dom-repeat" items="[[item.instructors]]">
             <section class="mdc-card__primary">
-              <div class="demo-card__avatar" style="background-image: url([[item.photo]]);"></div>
+              <div class="demo-card__avatar" style="background-image: url([[item.photo_url]]);"></div>
               <h2 class="mdc-card__title"> <span class="bold-title"> [[item.title]] </span> [[item.name]]</h2>
               <h3 class="mdc-card__subtitle"> Office: [[item.office]]</h3>
               <h3 class="mdc-card__subtitle"> Role: [[item.role]] </h3>
             </section>
           </template>
 
-
-
           <section class="mdc-card__media demo-card__16-9-media">
             <h1 class="mdc-card__maintitle">[[item.name]]</h1>
           </section>
           <section class="mdc-card__supporting-text">
-            <p> [[item.little_desc]] </p>
+            <p> [[item.description]] </p>
           </section>
           <section class="mdc-card__actions">
-            <paper-button >Action 1</paper-button>
-            <paper-button >Action 2</paper-button>
+            <paper-button raised><a href="/courses/[[group]]/[[semester]]/course_page/[[item.alias]]"> Course Page </a></paper-button>
+            <paper-button raised><a href="/courses/[[group]]/[[semester]]/c/[[item.alias]]/lecture_list"> Lecture List </a></paper-button>
           </section>
         </div>
       </template>
     
     </div>
 
+    <gsb-spinner id="page-load-spinner"></gsb-spinner>
     <gsb-footer></gsb-footer>
         
   </template>
@@ -218,6 +195,9 @@
     Polymer({
       is: 'course-list',
       properties: {
+        user: {
+          type: Object
+        },
         active: {
           type: Boolean,
           value: false,
@@ -239,20 +219,45 @@
         semester: {
           type: String
         },
+        route: {
+          type: String
+        },
       },
       observers: [
-        'changeToolbarIcon(active)'
-      ],      
-      changeToolbarIcon: function(active){
-        if(this.active){
-          this.confirmUrlPathData()
-          this.set('toolbarOptions.rightIcons', [{ icon: 'gsb-icons:close', action: 'delete' }]);
-          this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:search', action: 'search' }]);
-          this.notifyPath('toolbarOptions.rightIcons');
-          this.notifyPath('toolbarOptions.leftIcons');
+        'activatePage(active, route)',
+      ],
+      activatePage: function(active, route){
+        var routePath = route.path || "";
+        var pathArray = routePath.split("/");
+        var lastW = pathArray[pathArray.length - 1];
+
+        var groupAlias = this.group;
+        var semesterAlias =  this.semester;
+        if(this.active && (lastW == "course_list") ){
+          this.changeToolbarIcon(groupAlias, semesterAlias);
+          // confirm url data only if there is a new session or group and sem aliases changeToolbarIcon
+            var semesterAliasChanged = !(this.oldSemesterAlias == semesterAlias);
+            var groupAliasChanged = !(this.oldGroupAlias == groupAlias);
+            if( semesterAliasChanged || groupAliasChanged ){
+              this.confirmUrlPathData();
+              this.oldGroupAlias = groupAlias;
+              this.oldSemesterAlias = semesterAlias;
+
+              this.$$("#page-load-spinner").start();
+              this.$$("#page-load-spinner").stop(2.5);
+              console.log("This semester for course list got changed!!");
+            }
         }
       },
-      // getGroupSemIDs: function(){
+      changeToolbarIcon: function(groupAlias, semesterAlias){
+        this.set('toolbarOptions.leftIcons', [{ icon: 'gsb-icons:menu', action: 'menu' }]);
+        this.notifyPath('toolbarOptions.leftIcons'); 
+        
+        this.set('toolbarOptions.rightIcons', [{ icon: 'gsb-icons:add-circle', 
+                                                action: 'add_course',
+                                                href: '/courses/'+groupAlias+'/'+semesterAlias+'/new_course' }]);
+        this.notifyPath('toolbarOptions.rightIcons');
+      },
       confirmUrlPathData: function(){
         var that = this;
         var groupAlias = this.group;
@@ -261,18 +266,21 @@
         // Get the group id from the DB using the alias
         var groupAliasRef = firebase.database().ref("aliases/groups/"+groupAlias);
         groupAliasRef.once('value', function(snap){
-          var groupID = snap.val().ID;
-          if (groupID){
-            // Get the semester id from the page manager
-            var refArray = ["page_manager", groupID, "sem_names", semName, "id"];
-            var refString = refArray.join("/");
-            var semNameRef = firebase.database().ref(refString);
-            semNameRef.once('value', function(snap){
-              var semID = snap.val();
-              if (semID){
-                that.showCourseHeadDetails(semID);
-              }
-            });
+          var retrievedData = snap.val();
+          if (retrievedData){
+            var groupID = retrievedData.id;
+            if (groupID){
+              // Get the semester id from the page manager
+              var refArray = ["page_manager", groupID, "sem_names", semName, "id"];
+              var refString = refArray.join("/");
+              var semNameRef = firebase.database().ref(refString);
+              semNameRef.once('value', function(snap){
+                var semID = snap.val();
+                if (semID){
+                  that.showCourseHeadDetails(semID);
+                }
+              });
+            }
           }
         });
       },
