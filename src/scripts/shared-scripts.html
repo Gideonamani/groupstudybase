@@ -15,7 +15,7 @@
 
 
 // A function to fetch user profile pics urls
-  function __calcImageUrl(userID) {
+  function __calcAvatarURL(userID) {
     var imageRef = firebase.database().ref("users/"+userID+"/picture");
     var imageUrl;
     imageRef.once('value', function(snap){
@@ -39,6 +39,8 @@
     var indexedDBKey = retrieveOptions.key;
     var propertyToBeSet = retrieveOptions.set;
 
+    __startSpinner(polymerComponent);
+
     idbKeyval.get(indexedDBKey).then(
       function(val){
         polymerComponent[propertyToBeSet] = val;
@@ -47,16 +49,30 @@
   }
 
 
-// A function to retreive review a spinner on a page view
+// A function to remove the page load spinner on a page view
   function __removeSpinner(polymerComponent) {
-    if(polymerComponent.$$("#spinnerDiv")){
-      setTimeout(function(){
-        polymerComponent.$$("#spinnerDiv").style.display = "none";
-        polymerComponent.$$("#spinner").active = false;
-      }, 1500);
-    }
+    // if(polymerComponent.$$("#spinnerDiv")){
+    //   setTimeout(function(){
+    //     polymerComponent.$$("#spinnerDiv").style.display = "none";
+    //     polymerComponent.$$("#spinner").active = false;
+    //   }, 1500);
+    // }
     // document.body.style.overflow = 'visible';
+    var spinner = polymerComponent.$$("#page-load-spinner");
+    if(spinner){
+      spinner.stop(2.5);
+    }
   }
+
+
+// A function to remove the page load spinner on a page view
+  function __startSpinner(polymerComponent) {
+    var spinner = polymerComponent.$$("#page-load-spinner");
+    if(spinner){
+      spinner.start();
+    }
+  }
+
 
 // A function to sort the array of firebase data in a array
 // No need to sort it by ascending since it is so by default.
@@ -107,32 +123,55 @@ function downloadFile(url){
 }
 
 function fetchImageAndSaveToIDB (url, uid){
-  var xhr = new XMLHttpRequest(), blob;
-
-  xhr.open("GET", url, true);
-  // Set the responseType to blob
-  xhr.responseType = "blob";
-
-  xhr.addEventListener("load", function () {
-      if (xhr.status === 200) {
-          console.log("Image downloaded");
-          
-          // File as response
-          blob = xhr.response;
-          idbKeyval.set('profile_photos/'+uid, blob)
-            .then(function() {console.log('Profile Photo cached!')})
-            .catch(function(err) {console.log('Error Occured in Caching Profile Photo', err)});
+  // only send out the url the url if the image
+  // is not in the indexedDB yet
+  idbKeyval.get('profile_photos/'+uid)
+    .then(
+      function(photData){
+        var photData = photData || {};
+        if( !(url==photData.url) ){
+          fetchImageAndSave (url, uid);
+        }
       }
-  }, false);
+    )
+    .catch()
 
-  // Send XHR
-  xhr.send();
+  function fetchImageAndSave (url, uid) {
+    var xhr = new XMLHttpRequest(), blob;
+
+    xhr.open("GET", url, true);
+
+    // xhr.setRequestHeader("Content-Type", "xhr");
+    // Set the responseType to blob
+    xhr.responseType = "blob";
+
+    xhr.addEventListener("load", function () {
+        if (xhr.status === 200) {
+            console.log("Image downloaded");
+            
+            // File as response
+            blob = xhr.response;
+
+            var photoData = {
+              file: blob,
+              url: url
+            };
+
+            idbKeyval.set('profile_photos/'+uid, photoData)
+              .then(function() {console.log('Profile Photo cached!')})
+              .catch(function(err) {console.log('Error Occured in Caching Profile Photo', err)});
+        }
+    }, false);
+
+    // Send XHR
+    xhr.send();
+  }
 }
 
 function retreiveProfilePhotoFromIDB (uid, el, attr){
   idbKeyval.get('profile_photos/'+uid).then(
-    function(blob){
-      if(blob){
+    function(photoData){
+      if(photoData){
         // Read content from the Blob 
         var reader = new FileReader();
         reader.addEventListener("loadend", function() {
@@ -157,9 +196,125 @@ function retreiveProfilePhotoFromIDB (uid, el, attr){
           }, 1000);
 
         });
-        reader.readAsDataURL(blob);
+        reader.readAsDataURL(photoData.file);
       }
     });
+}
+
+
+
+function __fetchCommentThread(commentThreadID, polymerComponent){
+    polymerComponent.$$("#commentsQuery").path = "/comments/"+commentThreadID;
+    polymerComponent.$$("#commentsQuery").disabled = false;
+}
+
+function __sendCmtToDB(e, f, commentID, commentThreadID, polymerComponent){
+  var creatorUserID = polymerComponent.user.uid;
+
+  if(commentID){
+    var commentTextarea = polymerComponent.$$("#edit"+commentID).querySelector("textarea");
+  }else{
+    var commentTextarea = polymerComponent.$$('#comment-textarea');
+  }
+  var commentText = commentTextarea.value;
+  if(commentText.trim() != "" && commentThreadID){
+      var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
+      var nowTime = new Date().toISOString();
+      var comment_data = {
+          "user_id": creatorUserID,
+          "text": commentText,
+          "last_edit_time" : nowTime,
+          "last_edit_time_fs" : firebaseServerTime,
+          "creation_time" : nowTime,
+          "creation_time_fs" : firebaseServerTime
+      };
+      var commentsThreadRef = firebase.database().ref("/comments/"+commentThreadID);
+      // if we have a comment id we set it or else we push to new key
+      if(commentID){
+        var updates = {};
+        var commentPath = "/comments/"+commentThreadID+"/"+commentID;
+        updates[commentPath+"/user_id"] = comment_data.user_id;
+        updates[commentPath+"/text"] = comment_data.text;
+        updates[commentPath+"/last_edit_time"] = comment_data.last_edit_time;
+        updates[commentPath+"/last_edit_time_fs"] = comment_data.last_edit_time_fs;
+        firebase.database().ref().update(updates);
+      }else{
+        commentsThreadRef.push(comment_data);
+      }
+      commentTextarea.value = "";
+  }
+}
+
+function __editComment(e, polymerComponent){
+  // hide the notice paragraph 
+  // show the notice text area
+  var commentID = e.target.closest("div.comment-item").querySelector("ul").name;
+  var commentDiv = polymerComponent.$$("#"+commentID);
+  var commentEditDiv = polymerComponent.$$("#edit"+commentID);
+  if(!commentDiv.hidden){
+    commentDiv.hidden = true;
+    commentEditDiv.hidden = false;
+  }else{
+    commentDiv.hidden = false;
+    commentEditDiv.hidden = true;
+  }
+}
+
+function __proceedEditComment(e, polymerComponent){
+  var commentID = e.target.closest("div.comment-item").querySelector("ul").name;
+  polymerComponent.sendCmtToDB(3, 4, commentID);
+
+  var commentDiv = polymerComponent.$$("#"+commentID);
+  var commentEditDiv = polymerComponent.$$("#edit"+commentID);
+  commentDiv.hidden = false;
+  commentEditDiv.hidden = true;
+}
+
+function __deleteComment(e, polymerComponent){
+  var confirmDiv = e.target.closest("div.comment-item").querySelector(".deleteConfirmation");
+  if(confirmDiv.hidden){
+    confirmDiv.hidden = false;
+  }else{
+    confirmDiv.hidden = true;
+  }
+}
+
+function __proceedDeleteComment(e, commentThreadID, polymerComponent){
+  var commentID = e.target.closest("div.comment-item").querySelector("ul").name;
+  var updates = {};
+
+  updates["/comments/"+commentThreadID+"/"+commentID] = null;
+
+  firebase.database().ref().update(updates);
+
+  polymerComponent.showToast("Comment Deleted!", 2400);
+}
+
+function __flagComment(e, commentThreadID, polymerComponent){
+  // push to flag bucket for now.
+  var commentID = e.target.closest("div.comment-item").querySelector("ul").name;
+  var flagData = {
+    content_type: "comment",
+    content_key: commentThreadID+"/"+commentID,
+    user: polymerComponent.user.uid,
+    time: firebase.database.ServerValue.TIMESTAMP
+  };
+
+  var flagKey = firebase.database().ref("flags").push().key;
+  var updates = {};
+  updates["/flags/"+flagKey] = flagData;
+
+  firebase.database().ref().update(updates);
+  // show a toast that the flag has been successfully sent
+  polymerComponent.showToast("Flag sent. We'll act on it soon.", 3000);
+}
+
+function __showToast (text, duration, polymerComponent){
+  polymerComponent.toastText = text;
+  polymerComponent.toastDuration = duration;
+  if( polymerComponent.$$("#componentToast") ){
+    polymerComponent.$$("#componentToast").open();
+  }
 }
 
 
