@@ -319,6 +319,7 @@
       observers: [
         'activateRequests(user, selec, route)',
         'displaySingleNotice(noticeTail, semesterID)',
+        'getNoticeBoardData(selec)'
         ],
       activateRequests: function(user, selec, route){
         var semesterAliasChanged = !(this.oldSemesterAlias == this.semData.semester);
@@ -395,9 +396,9 @@
           if(retrievedData){
             var semesterID = retrievedData.id;
             if(semesterID){
-              that.getNoticeBoardData(semesterID);
               that.semesterID = semesterID;
               that.userAvatarURL = that._calcAvatarURL(that.user.uid);
+              that.getNoticeBoardData(semesterID);
               that.$$("#submitNoticeBtn").disabled = false;
               that.$$("#offlineNotice").hidden = true;
             }else{
@@ -412,26 +413,16 @@
           }
         })
       },
-      getNoticeBoardData: function(noticeBoardID){
+      getNoticeBoardData: function(state){
         //check to see which page we are on
         var selectedNoticePage = this.$$("#NBIPages").selected;
 
         //if the page that we're on is a list
         // then enable the query component and allow users to push data to the notice thread
-        if(selectedNoticePage === "list" ){
+        if(selectedNoticePage === "list" && this.semesterID ){
+          var noticeBoardID = this.semesterID;
           this.syncToIndexedDB(noticeBoardID);
         }
-        //if page is a notice post page
-        //the look up the notice using the id from the url and display it
-        // else if (selectedNoticePage === "notice" ){
-        //   var singleNoticeID = this.noticeTail.path.slice(2);
-        //   var singleNoticeRef = firebase.database().ref("/notice_boards/semesters/"+noticeBoardID+"/"+singleNoticeID);
-        // } 
-        
-        // //if we don't have a semester nor a group then we don't do nothing.
-        // else {
-
-        // }
       },
       checkData: function(){
         var noticeText = this.$$("#noticeTextarea").value;
