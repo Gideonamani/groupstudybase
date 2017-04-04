@@ -181,18 +181,9 @@
             <p style="margin-right: 10px"> No Connection </p> <iron-icon icon="gsb-icons:cloud-off"></iron-icon>
           </div>
 
-
         </div>
 
 
-
-
-
-
-
-        <!--<div class="page-container" key="deadline">
-          <h2> [[singleDeadlineData]] </h2>
-        </div>-->
         <div class="page-container" key="deadline">
           <div class="main-content">
             <div class="main-content-heading">
@@ -236,13 +227,6 @@
 
 
                     <div  class="deadline-input edit" id="editDeadlineDiv" hidden>
-                      <!--Delete all this comments later-->
-
-                      <!--<textarea id="editTextarea" value="[[singleDeadlineData.text]] "> </textarea>-->
-
-                      <!--put update-->
-
-                      <!--put level-->
                       <div>
                         <textarea id="editTextarea" value="[[singleDeadlineData.text]]"></textarea>
                       </div>
@@ -379,14 +363,6 @@
 
           <paper-toast id="componentToast" duration="[[toastDuration]]" text="[[toastText]]"></paper-toast>
         </div>
-
-          
-
-
-
-
-
-
 
       </iron-pages>
     </template>
@@ -675,8 +651,6 @@
           }
         });
       },
-
-
       deleteDeadline: function(){
         if(this.$$("#deleteConfirmation").hidden){
           this.$$("#deleteConfirmation").hidden = false;
@@ -722,7 +696,6 @@
         // show a toast that the flag has been successfully sent
         this.showToast("Thank you. We'll act on it soon.", 3000);
       },
-
       _calcAvatarURL: function(uid){
         return __calcAvatarURL(uid);
       },

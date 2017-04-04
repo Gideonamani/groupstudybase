@@ -99,7 +99,7 @@
             </div>
           </div>
 
-          <template is="dom-repeat" sort="sortFunction" items="[[noticeBoardItems]]">
+          <template id="noticeBoardItemsTemplate" is="dom-repeat" sort="sortFunction" items="[[noticeBoardItems]]">
 
             <div class="feed-item">
               <div class="head-content">
@@ -475,6 +475,7 @@
       },
       displaySingleNotice: function(noticeTail){
         var that = this;
+        document.body.scrollIntoView();
         if( noticeTail.path && this.semesterID ){
           var noticeBoardID = this.semesterID;
           var noticeKey = this.noticeTail.path.slice(2);
@@ -519,8 +520,10 @@
         var noticeKey = oldSingleNoticeData.id;
         var editedText = this.$$("#editTextarea").value;
         var trimmedEditedText = editedText.trim();
-
-        if( this.user.uid == oldSingleNoticeData.initiator ){
+        if(trimmedEditedText.length < 1){
+          this.showToast("The notice is empty!");
+        }
+        if( (this.user.uid == oldSingleNoticeData.initiator) && (trimmedEditedText.length > 0) ){
           var creatorUserID = this.user.uid;
           var groupID = this.groupID;
           var semesterID = this.semesterID;
@@ -612,7 +615,7 @@
 
         firebase.database().ref().update(updates);
         this.hideDeleteConfDiv();
-        this.showToast("Notice hads been deleted!", 2800);
+        this.showToast("Notice has been deleted!", 2800);
       },
       hideDeleteConfDiv: function(){
         this.$$("#deleteConfirmation").hidden = true;
