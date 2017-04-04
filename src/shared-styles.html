@@ -75,6 +75,232 @@
         justify-content: center;
         background: #EEE;
       }
+      paper-button.slim {
+        margin: 0;
+        padding: 0;
+        background: #CFD8DC;
+      }
+      paper-button.stretch {
+        width: 100%;
+      }
+      paper-button.slim a,  paper-button.slim p{
+        color: black;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        padding: 10px;
+      }
+      .bottom-info-div#redInfoDiv {
+        background: red;
+        color: #eeeeee;
+        margin-bottom: 5px;
+      }
+
+      .feed-item {
+        background: #fefefe;
+        /*display: none;*/
+				/* height: 100px; */
+				border: solid #e4e4e4 2px;
+        box-shadow: #E0E0E0 0px 0px 1px 1px;
+				padding: 2px 0;
+				box-sizing: border-box;
+				/* background-color: #ECEFF1; */
+				margin-bottom: 15px;
+      }
+			.head-content {
+				position: relative;
+				padding: 0 4px;			
+			}
+      .initiation-desc {
+				width: 100%;
+        min-height: 50px;
+				display: inline-block;
+        font-size: 1.25rem;
+        margin-bottom: 5px;
+      }
+      .initiation-desc p {
+				margin: 5px 0px 15px;
+      }
+      .initiation-desc p.deadline-date {
+        font-weight: 600;
+        color: hotpink;
+      }
+      .initiator-ribbon {
+        width: 100%;
+        height: 40px;
+        margin-bottom: 5px;
+      }
+      .initiator-ribbon p {
+        width: calc(100% - 51px);
+        float: left;
+        line-height: 40px;
+        margin: 0;
+        /* padding: 0 5px; */
+        color: gray;
+        text-align: right;
+      }
+      paper-icon-button.page-link {
+        float: right;
+        color: gray;
+        background: #E0E0E0;
+        border-radius: 50%;        
+      }
+      paper-icon-button.page-link:hover{
+        box-shadow: #9E9E9E 0px 0px 1px 1px;        
+      }
+      paper-icon-button.more-vert-icon {
+        float: right;
+        color: gray;
+        height: 40px;
+        width: 38px;
+        border-radius: 5px;      
+      }
+      paper-icon-button.more-vert-icon:hover{
+        background-color: #EEEEEE;        
+      }
+      .more-options-set:hover  .more-options-list{
+        display: inherit;        
+      }
+      .more-options-set {
+        display: inline-block;
+        position: relative;
+        float: right;
+      }
+      .more-options-list {
+        display: none;
+        position: absolute;
+        top: 40px;
+        right: 0;
+        background: white;
+        border-radius: 5px;
+        padding: 5px 0;
+        z-index: 1;
+      }
+      .more-options-list ul {
+        margin: 0;
+        padding: 0;
+      }
+      .more-options-list li {
+        width: 80px;
+        line-height: 35px;
+        margin: 0;
+        list-style-type: none;
+        font-size: 1.1rem;
+        font-weight: 400;
+        padding: 0 5px;
+        cursor: pointer;
+      }
+      #deleteConfirmation {
+        background: #F44336;
+        color: #EEEEEE;
+        font-size: 1.05rem;
+        padding: 10px 0;
+        flex-direction: column;
+        align-items: center;        
+      }
+      .deleteConfirmation {
+        background-color: #F44336;
+        padding: 2px 4px;
+        color: white;
+        border-radius: 2px;        
+      }
+      .delete-actions paper-button {
+        padding: 0;       
+      }
+      .delete-actions paper-button a {
+        color: #eeeeee;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        padding: 10px;   
+      }
+      .delete-actions paper-button p {
+        color: #eeeeee;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        display: inline-block;
+        text-align: center;
+        padding: 10px;   
+      }
+      .more-options-list li:hover {
+        background: #EEEEEE;
+      }
+      .more-options-list li iron-icon{
+        width: 20px;
+        height: 20px;
+        color: #424242;
+      }
+      .main-content-heading {
+        border-bottom: solid gray 2px;
+      }
+      .main-content-heading  h2 {
+        margin-bottom: 6px;
+        padding: 0 4px;
+      }
+      .main-content-text  .feed-item{
+        background: inherit; 
+        border: none; 
+        box-shadow: none;        
+      }
+      .main-content-text  .feed-item .initiation-desc {
+        min-height: 110px;      
+      }
+      .initiator-ribbon span.name {
+        font-style: italic;
+        font-size: 1.1rem;        
+      }
+      .avatar.gray {
+        position: absolute;
+        display: inline-block;
+        height: 40px;
+        width: 40px;
+        clear: both;
+        border-radius: 5px;
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-color: rgba(158, 158, 158, 0.4);        
+      }
+      .avatar.gray {
+        background-blend-mode: color;
+        margin: 0 5px;
+      }
+      iron-icon.avatar-icon {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        color: darkgray;
+        background: lightgray;
+        border-radius: 4px;
+        margin: 0px 5px;
+      }
+      .rich-link {
+				padding: 5px;
+        background: #FAFAFA;
+				margin: 2px 4px;
+				border: solid gainsboro 1px;
+				border-radius: 5px;
+      }
+      .feed-meta {
+				margin: 0 4px;
+				height: 20px;
+				border-top: solid #9E9E9E 2px;
+				/* background: chartreuse; */
+      }
+      .bottom-info-div {
+        min-height: 40px;
+        background: #E0E0E0;
+        text-align: center;
+        font-size: 1.15rem;
+        line-height: 40px;
+        border: solid gray 1px;
+        border-radius: 5px;
+      }
+      .bottom-info-div p {
+        margin: 0;  
+        margin-right: 10px;
+        display: inline-block;      
+      }      
     </style>
   </template>
 </dom-module>
