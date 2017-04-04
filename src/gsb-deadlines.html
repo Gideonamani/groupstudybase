@@ -6,16 +6,21 @@
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/app-route/app-location.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
+<link rel="import" href="../bower_components/paper-toast/paper-toast.html">
 <link rel="import" href="helper-components/gsb-spinner.html">
 <link rel="import" href="scripts/idb-keyval.html">
 <link rel="import" href="scripts/shared-scripts.html">
+<link rel="import" href="course-pages/lecnote-styles.html">
 <link rel="import" href="shared-styles.html">
 <link rel="import" href="gsb-footer.html">
+<link rel="import" href="gsb-icons.html">
 <link rel="import" href="login-to-view.html">
 
 <dom-module id="gsb-deadlines">
   <template>
-    <style include="shared-styles">
+    <style include="shared-styles lecnote-styles">
       :host {
         display: block;
       }
@@ -72,131 +77,16 @@
         clear: both;
       }
 
-      .feed-item {
-        background: #fefefe;
-        /*display: none;*/
-				/* height: 100px; */
-				border: solid #e4e4e4 2px;
-        box-shadow: #E0E0E0 0px 0px 1px 1px;
-				padding: 2px 0;
-				box-sizing: border-box;
-				/* background-color: #ECEFF1; */
-				margin-bottom: 15px;
-      }
-			.head-content {
-				position: relative;
-				padding: 0 4px;			
-			}
-			.initiator {
-				position: absolute;
-				height: 50px;
-				width: 50px;
-				display: inline-block;
-				background: gray;
-				border-radius: 5px;
-			}
-      .initiation-desc {
-				width: 100%;
-        min-height: 50px;
-				display: inline-block;
-        font-size: 1.25rem;
-        margin-bottom: 5px;
-      }
-      .initiation-desc p {
-				margin: 5px 0px 15px;
-      }
-      .initiator-ribbon {
-        width: 100%;
-        height: 40px;
-        margin-bottom: 5px;
-      }
-      .initiator-ribbon p {
-        width: calc(100% - 51px);
-        float: left;
-        line-height: 40px;
-        margin: 0;
-        /* padding: 0 5px; */
-        color: gray;
-        text-align: right;
-      }
-      paper-icon-button.page-link {
-        float: right;
-        color: gray;
-        background: #E0E0E0;
-        border-radius: 50%;        
-      }
-      paper-icon-button.page-link:hover{
-        box-shadow: #9E9E9E 0px 0px 1px 1px;        
-      }
-      .initiator-ribbon span.name {
-        font-style: italic;
-        font-size: 1.1rem;        
-      }
-      .avatar {
-        position: absolute;
-        display: inline-block;
-        margin: 0 5px;
-        height: 40px;
-        width: 40px;
-        clear: both;
-        border-radius: 5px;
-        background-repeat: no-repeat;
-        background-size: cover;
-        background-blend-mode: color;
-        background-color: rgba(158, 158, 158, 0.4);        
-      }
-      iron-icon.avatar-icon {
-        position: absolute;
-        width: 40px;
-        height: 40px;
-        color: darkgray;
-        background: lightgray;
-        border-radius: 4px;
-        margin: 0px 5px;
-      }
-      .rich-link {
-				padding: 5px;
-        background: #FAFAFA;
-				margin: 2px 4px;
-				border: solid gainsboro 1px;
-				border-radius: 5px;
-      }
-      .feed-meta {
-				margin: 0 4px;
-				height: 20px;
-				border-top: solid #9E9E9E 2px;
-				/* background: chartreuse; */
-      }
-      .bottom-info-div {
-        min-height: 40px;
-        background: #E0E0E0;
-        text-align: center;
-        font-size: 1.15rem;
-        line-height: 40px;
-        border: solid gray 1px;
-        border-radius: 5px;
-      }
-      .bottom-info-div p {
-        margin: 0;  
-        margin-right: 10px;
-        display: inline-block;      
-      }
-      .overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: #EEE;
-      } 
     </style>
 
     <firebase-auth id="fireAuth" user={{user}}></firebase-auth> 
 
+    <firebase-query
+        id="commentsQuery"
+        disabled="true"
+        path=""
+        data="{{commentsThread}}">
+    </firebase-query>
 
     <app-location route="{{route}}"></app-location>
     <app-route route="{{route}}" pattern="/deadlines/:group" data="{{groupData}}" tail="{{groupTail}}">
@@ -228,15 +118,15 @@
                 </label>
               </div>
               <div class="sec">
-              <label>
-                <p> Choose deadline critical level </p>
-                <select id="critical-level">
-                  <option value="0">Not important</option>
-                  <option value="1">Somewhat important</option>
-                  <option value="2">Important</option>
-                  <option value="3">Very Critical</option>
-                </select>
-              </label>
+                <label>
+                  <p> Choose deadline critical level </p>
+                  <select id="critical-level">
+                    <option value="0">Not important</option>
+                    <option value="1">Somewhat important</option>
+                    <option value="2">Important</option>
+                    <option value="3">Very Critical</option>
+                  </select>
+                </label>
               </div>         
               <div id="deadline-input-actions">
                 <paper-button id="submitDeadlineBtn" raised on-tap="checkData" disabled> Submit </paper-button>
@@ -245,21 +135,21 @@
           </div>
 
           <div id="templateContainer">
-            <template id="badDiv" is="dom-repeat" sort="sortFunction" items="{{deadlineItems}}" as="item">
+            <template id="deadlineItemsTemplate" is="dom-repeat" sort="sortFunction" items="{{deadlineItems}}" as="item">
 
               <div class="feed-item">
                 <div class="head-content">
                   <div class="initiation-desc">
-                    <p style="margin: 5px 0px;"> 
+                    <p> 
                       [[item.text]] 
                     </p>
-                    <p style="margin: 5px 0px;"> 
+                    <p class="deadline-date"> 
                       [[item.date]] 
                     </p>
-                    <p style="margin: 5px 0px;"> 
+                    <p> 
                       Critical Level:  [[item.level]] 
                     </p>
-                    <p style="margin: 5px 0px;">
+                    <p>
                       <a href="/deadlines/[[groupData.group]]/[[semData.semester]]/deadline/d[[item.id]]">
                         <paper-icon-button icon="gsb-icons:forward"
                                           class="page-link"></paper-icon-button>
@@ -271,7 +161,7 @@
                   <p> Written by: <span class="name"> [[_calcName(item.initiator)]] </span></p>
                   <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
                   <div dir="[[item.initiator]]"
-                  data-avatarbg="[[item.initiator]]" class="avatar" style="background-image: url([[_calcImageUrl(item.initiator)]])"> </div>
+                  data-avatarbg="[[item.initiator]]" class="avatar gray" style="background-image: url([[_calcAvatarURL(item.initiator)]])"> </div>
                 </div>
                 <div class="feed-meta">
                   <div class="timestamp" style="display: flex; justify-content: flex-end;">
@@ -294,9 +184,209 @@
 
         </div>
 
-        <div class="page-container" key="deadline">
+
+
+
+
+
+
+        <!--<div class="page-container" key="deadline">
           <h2> [[singleDeadlineData]] </h2>
+        </div>-->
+        <div class="page-container" key="deadline">
+          <div class="main-content">
+            <div class="main-content-heading">
+              <h2> Deadline: 
+                 <div class="more-options-set"> 
+                  
+                    <paper-icon-button class="more-vert-icon" icon="gsb-icons:more-vert"></paper-icon-button>
+                  
+                    <div class="more-options-list">
+                      <ul>
+                        <li on-tap="editDeadline" hidden="[[_calcHidden(singleDeadlineData.initiator)]]"> 
+                          <iron-icon icon="gsb-icons:edit"></iron-icon> 
+                          Edit 
+                        </li>
+                        <li on-tap="deleteDeadline" hidden="[[_calcHidden(singleDeadlineData.initiator)]]"> 
+                          <iron-icon icon="gsb-icons:delete"></iron-icon> 
+                          Delete 
+                        </li>
+                        <li on-tap="flagDeadline"> <iron-icon icon="gsb-icons:flag"></iron-icon> Flag </li>
+                      </ul>
+                    </div>
+
+                  </div>
+              </h2>
+            </div>
+            <div class="main-content-text">
+              <div class="feed-item">
+                <div class="head-content">
+                  <div class="initiation-desc">
+                    <div  id="deadlineParagraphsDiv">
+                      <p> 
+                        [[singleDeadlineData.text]] 
+                      </p>
+                      <p class="deadline-date"> 
+                        [[singleDeadlineData.date]] 
+                      </p>
+                      <p> 
+                        Critical Level:  [[singleDeadlineData.level]] 
+                      </p>
+                    </div>
+
+
+                    <div  class="deadline-input edit" id="editDeadlineDiv" hidden>
+                      <!--Delete all this comments later-->
+
+                      <!--<textarea id="editTextarea" value="[[singleDeadlineData.text]] "> </textarea>-->
+
+                      <!--put update-->
+
+                      <!--put level-->
+                      <div>
+                        <textarea id="editTextarea" value="[[singleDeadlineData.text]]"></textarea>
+                      </div>
+                      <div class="sec" style="background: #EEEEEE;">
+                        <label>
+                          <p> Pick the deadline date </p>
+                          <input id="edit-deadline-date" type="date" value="[[singleDeadlineData.date]]"/>
+                        </label>
+                      </div>
+                      <div class="sec">
+                        <label>
+                          <p> Choose deadline critical level </p>
+                          <select id="edit-critical-level" value="[[singleDeadlineData.level]]">
+                            <option value="0">Not important</option>
+                            <option value="1">Somewhat important</option>
+                            <option value="2">Important</option>
+                            <option value="3">Very Critical</option>
+                          </select>
+                        </label>
+                      </div> 
+
+                      <paper-button raised on-tap="saveEditedItem">
+                        <!--<a href="/deadlines/[[groupData.group]]/[[semData.semester]]/deadline/n[[singleDeadlineData.id]]">-->
+                          SUBMIT
+                        <!--</a>-->
+                      </paper-button>
+                    </div>
+                  </div>
+                </div>
+                <div class="initiator-ribbon">
+                  <p> Written by: <span class="name"> [[_calcName(singleDeadlineData.initiator)]] </span></p>
+                  <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
+                  <div class="avatar gray" style="background-image: url([[_calcAvatarURL(singleDeadlineData.initiator)]])"> </div>
+                </div>
+                <div class="feed-meta">
+                  <div class="timestamp" style="display: flex; justify-content: flex-end;">
+                    <h6 style="margin: 2px 0; display: inline-block;"> [[singleDeadlineData.last_edit_time]] </h6>
+                  </div>
+                </div>
+              </div>
+              <div id="deleteConfirmation" hidden>
+                <p> Are you sure you want to delete this? </p>
+                <div class="delete-actions">
+                  <paper-button raised on-tap="proceedDelete">
+                    <a href="/deadlines/[[groupData.group]]/[[semData.semester]]/list">
+                     YES 
+                    </a>
+                  </paper-button>
+                  <paper-button raised on-tap="hideDeleteConfDiv"> <p>NO</p> </paper-button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="lecture-comments main-sec">
+            <div id="commentsArea">
+              <h3>Comments:</h3>
+                  
+              <template is="dom-repeat" items="{{commentsThread}}">
+                <div  class="comment-item">
+                  <div id="[[item.$key]]">
+                    <div class="comment-main">
+                      
+                      <img class="comment-avatar"
+                          src="[[_calcAvatarURL(item.user_id)]]" title="[[_calcName(item.user_id)]]">
+                      
+                      <div class="comment-body">
+                          <p class="comment-text"> [[item.text]] </p>
+                      </div>
+
+                      <div class="more-options-set"> 
+                    
+                        <paper-icon-button class="more-vert-icon" icon="gsb-icons:more-vert"></paper-icon-button>
+                      
+                        <div class="more-options-list">
+                          <ul name="[[item.$key]]">
+                            <li on-tap="editComment" hidden="[[_calcHidden(singledeadlineData.initiator)]]"> 
+                              <iron-icon icon="gsb-icons:edit"></iron-icon> 
+                              Edit 
+                            </li>
+                            <li on-tap="deleteComment" hidden="[[_calcHidden(singledeadlineData.initiator)]]"> 
+                              <iron-icon icon="gsb-icons:delete"></iron-icon> 
+                              Delete 
+                            </li>
+                            <li on-tap="flagComment"> <iron-icon icon="gsb-icons:flag"></iron-icon> Flag </li>
+                          </ul>
+                        </div>
+
+                      </div>
+                    </div>
+                    <div class="deleteConfirmation" hidden> 
+                      <p style="display: inline-block;"> Are  you sure you want to delete this comment? </p>
+                      <div class="delete-actions" style="display: inline-block;">
+                        <paper-button raised on-tap="proceedDeleteComment">
+                          <p> Yes </p>
+                        </paper-button>
+                        <paper-button raised on-tap="deleteComment">
+                          <p> No </p>
+                        </paper-button>
+                      </div>
+                    </div>
+                    <div class="timestamp"><h6> [[_calcTime(item.last_edit_time)]] </h6></div>
+                  </div>
+
+                  <div id="edit[[item.$key]]" hidden>
+                    <div  class="comment-main">
+                      <img src="[[_calcAvatarURL(item.user_id)]]" class="comment-avatar">
+                      <div  class="comment-input">
+                          <textarea value="[[item.text]]"></textarea>
+                          <dv class="buttons-div">
+                            <button class="gray" on-tap="proceedEditComment">SEND COMMENT</button>
+                            <button class="gray" on-tap="editComment">Cancel</button>
+                          </dv>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </template>
+
+              <div>
+                <div  class="comment-main">
+                  <img src="[[userAvatarURL]]" class="comment-avatar">
+                  <div  class="comment-input">
+                      <textarea id="comment-textarea"></textarea>
+                        <dv class="buttons-div">
+                        <button class="gray" on-tap="sendCmtToDB">SEND COMMENT</button>
+                        </dv>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <paper-toast id="componentToast" duration="[[toastDuration]]" text="[[toastText]]"></paper-toast>
         </div>
+
+          
+
+
+
+
+
+
 
       </iron-pages>
     </template>
@@ -329,22 +419,23 @@
       observers: [
         'activateRequests(user, selec, route)',
         'displaySingleDeadline(deadlineTail, semesterID)',
+        'getDeadlineThreadData(selec)'
         ],
       activateRequests: function(user, selec, route){
-        var semesterAliasChanged = !(this.semesterAlias == this.semData.semester);
-        var groupAliasChanged = !(this.groupAlias == this.groupData.group);
+        var semesterAliasChanged = !(this.oldSemesterAlias == this.semData.semester);
+        var groupAliasChanged = !(this.oldGroupAlias == this.groupData.group);
         if(user && (semesterAliasChanged || groupAliasChanged) ){
           this.confirmUrlData();
           this.retrieve();
 
-          var j =  this.$$("#badDiv");
+          var j =  this.$$("#deadlineItemsTemplate");
           var that = this;
-          j.addEventListener('dom-change', function(el){
-            that.getDataURLS(el.target.parentElement);
+          j.addEventListener('dom-change', function(e){
+            that.getDataURLS(e.target.parentElement);
           })
 
-          this.semesterAlias = this.semData.semester;
-          this.groupAlias = this.groupData.group;
+          this.oldSemesterAlias = this.semData.semester;
+          this.oldGroupAlias = this.groupData.group;
         }
       },
       retrieve: function(){
@@ -399,6 +490,8 @@
             }
           } else {
             that.redMessage = "Such a group does not exist!";
+            that.$$("#redInfoDiv").hidden = false;
+            that.$$("#offlineNotice").hidden = true;
           }
         });
       },
@@ -411,37 +504,32 @@
           if(retrievedData){
             var semesterID = retrievedData.id;
             if(semesterID){
-              that.getDeadlineThreadData(semesterID);
               that.semesterID = semesterID;
+              that.userAvatarURL = that._calcAvatarURL(that.user.uid)
+              that.getDeadlineThreadData(semesterID);
               that.$$("#submitDeadlineBtn").disabled = false;
               that.$$("#offlineNotice").hidden = true;
             }else{
               that.redMessage = "This semester doesn't exist.";
+              that.$$("#redInfoDiv").hidden = false;
+              that.$$("#offlineNotice").hidden = true;
             }
           }else {
             that.redMessage = "This semester doesn't exist.";
+            that.$$("#redInfoDiv").hidden = false;
+            that.$$("#offlineNotice").hidden = true;
           }
         })
       },
-      getDeadlineThreadData: function(deadlineThreadID){
+      getDeadlineThreadData: function(state){
         //check to see which page we are on
         var selectedDeadlinePage = this.$$("#DIPages").selected;
 
         //if the page that we're on is a list
         // then enable the query component and allow users to push data to the deadline thread
-        if(selectedDeadlinePage === "list" ){
+        if(selectedDeadlinePage === "list" && this.semesterID ){
+          var deadlineThreadID = this.semesterID;
           this.syncToIndexedDB(deadlineThreadID);
-        }
-        //if page is a deadline post page
-        //the look up the deadline using the id from the url and display it
-        else if (selectedDeadlinePage === "deadline" ){
-          var singleDeadlineID = this.deadlineTail.path.slice(2);
-          var singleDeadlineRef = firebase.database().ref("/deadlines/semesters/"+deadlineThreadID+"/"+singleDeadlineID);
-        } 
-        
-        //if we don't have a semester nor a group then we don't do nothing.
-        else {
-
         }
       },
       checkData: function(){
@@ -497,33 +585,195 @@
       },
       displaySingleDeadline: function(deadlineTail){
         var that = this;
+        document.body.scrollIntoView();
         if( deadlineTail.path && this.semesterID ){
+          var spinner = this.$$("#page-load-spinner");
+          spinner.start();
           var deadlineThreadID = this.semesterID;
           var deadlineKey = this.deadlineTail.path.slice(2);
           var singleDeadlineRef = firebase.database().ref("/deadlines/semesters/"+deadlineThreadID+"/"+deadlineKey);
           singleDeadlineRef.once('value', function(snap){
             if(snap.val()){
-              that.singleDeadlineData = snap.val().text;
+              that.singleDeadlineData = snap.val();
+              that.fetchCommentThread();
+              spinner.stop();
             }
           });
         }
       },
-      _calcImageUrl: function(uid){
-        return __calcImageUrl(uid);
+      editDeadline: function(){
+        // hide the notice paragraph 
+        // show the notice text area
+        if(!this.$$("#deadlineParagraphsDiv").hidden){
+          this.$$("#deadlineParagraphsDiv").hidden = true;
+          this.$$("#editDeadlineDiv").hidden = false;
+        }else{
+          this.$$("#deadlineParagraphsDiv").hidden = false;
+          this.$$("#editDeadlineDiv").hidden = true;
+        }
+      },
+
+      
+      saveEditedItem: function(){
+        var oldSingleDeadlineData = this.singleDeadlineData;
+        var deadlineKey = oldSingleDeadlineData.id;
+        var editedText = this.$$("#editTextarea").value;
+        var trimmedEditedText = editedText.trim();
+        if(trimmedEditedText.length < 1){
+          this.showToast("The deadline text is empty!");
+        }
+
+        if( (this.user.uid == oldSingleDeadlineData.initiator) && (trimmedEditedText.length > 0) ){
+          var creatorUserID = this.user.uid;
+          var groupID = this.groupID;
+          var semesterID = this.semesterID;
+          var semesterAlias = this.semData.semester;
+          var deadlineData = {
+            text: trimmedEditedText,
+            date: this.$$("#edit-deadline-date").value,
+            level: this.$$("#edit-critical-level").value,
+            initiator: creatorUserID,
+          };
+
+          var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
+          var nowTime = new Date().toISOString();
+          deadlineData.creation_time = oldSingleDeadlineData.creation_time;
+          deadlineData.creation_time_fs = oldSingleDeadlineData.creation_time_fs;
+          deadlineData.last_edit_time = nowTime;
+          deadlineData.last_edit_time_fs = firebaseServerTime;
+
+          deadlineData.id = deadlineKey;
+
+          var updates = {};
+          var creatorUserID = this.user.uid;
+          var semesterID = this.semesterID;
+
+          var homefeedData = {
+            type: "deadline_created",
+            deadline_created: true,
+            initiator: creatorUserID,
+            data: deadlineData,
+            semester_alias: semesterAlias,
+            semester_id: semesterID
+          };
+
+          updates['/homefeeds/' + groupID + "/" + deadlineKey] = homefeedData ;
+          updates["/deadlines/semesters/"+semesterID+"/"+deadlineKey] = deadlineData;
+          updates["/deadlines/single_deadlines/"+deadlineKey] = deadlineData;
+
+          firebase.database().ref().update(updates);
+
+          //show further navigation options
+          this.$$("#deadlineParagraphsDiv").hidden = false;
+          this.$$("#editDeadlineDiv").hidden = true;
+        }
+        var that = this;
+        var singleDeadlineRef = firebase.database().ref("/deadlines/semesters/"+semesterID+"/"+deadlineKey);
+        singleDeadlineRef.once('value', function(snap){
+          if(snap.val()){
+            that.singleDeadlineData = snap.val();
+          }
+        });
+      },
+
+
+      deleteDeadline: function(){
+        if(this.$$("#deleteConfirmation").hidden){
+          this.$$("#deleteConfirmation").hidden = false;
+          this.$$("#deleteConfirmation").style.display = "flex";
+        }else{
+          this.$$("#deleteConfirmation").hidden = true;
+          this.$$("#deleteConfirmation").style.display = "none";
+        }
+      },
+      proceedDelete: function(){
+        var deadlineKey = this.singleDeadlineData.id;
+        var creatorUserID = this.user.uid;
+        var groupID = this.groupID;
+        var semesterID = this.semesterID;
+        var updates = {};
+
+        updates['/homefeeds/' + groupID + "/" + deadlineKey] = null ;
+        updates["/dedlines/semesters/"+semesterID+"/"+deadlineKey] = null;
+        updates["/dedlines/single_notices/"+deadlineKey] = null;
+
+        firebase.database().ref().update(updates);
+        this.hideDeleteConfDiv();
+        this.showToast("Deadline has been deleted!", 2800);
+      },
+      hideDeleteConfDiv: function(){
+        this.$$("#deleteConfirmation").hidden = true;
+        this.$$("#deleteConfirmation").style.display = "none";
+      },
+      flagDeadline: function(){
+        // push to flag bucket for now.
+        var flagData = {
+          content_type: "deadline",
+          content_key: this.singleDeadlineData.id,
+          user: this.user.uid,
+          time: firebase.database.ServerValue.TIMESTAMP
+        };
+
+        var flagKey = firebase.database().ref("flags").push().key;
+        var updates = {};
+        updates["/flags/"+flagKey] = flagData;
+
+        firebase.database().ref().update(updates);
+        // show a toast that the flag has been successfully sent
+        this.showToast("Thank you. We'll act on it soon.", 3000);
+      },
+
+      _calcAvatarURL: function(uid){
+        return __calcAvatarURL(uid);
       },
       _calcName: function(uid){
         return __calcName(uid);
+      },
+      _calcTime : function(last_edit_time_fs){
+        return new Date(last_edit_time_fs).toLocaleDateString();
+      },
+      _calcHidden: function(initiatorUID){
+        return !(this.user.uid == initiatorUID);
       },
       sortFunction: function(a, b){
         return __sortByKeyDesc(a, b);
       },
       getDataURLS: function(el){
-        var elArray = el.querySelectorAll("div.avatar[dir]");
-        elArray.forEach(function(el){
-          var uid = el.getAttribute("dir");
-          retreiveProfilePhotoFromIDB(uid, el);
-        })
-      }
+        var deadlineItemsTemplate = el;
+        var divElementArray = deadlineItemsTemplate.querySelectorAll("div.avatar[dir]");
+        divElementArray.forEach(function(divElement){
+          var uid = divElement.getAttribute("dir");
+          retreiveProfilePhotoFromIDB(uid, divElement);
+        });
+      },
+      fetchCommentThread: function(){
+        var commentThreadID = this.singleDeadlineData.id;
+        __fetchCommentThread(commentThreadID, this);
+      },
+      sendCmtToDB: function (e, f, commentID){
+        var commentThreadID = this.singleDeadlineData.id;
+        __sendCmtToDB (e, f, commentID, commentThreadID, this);
+      },
+      editComment: function(e){
+        __editComment(e, this);
+      },
+      proceedEditComment: function(e){
+         __proceedEditComment(e, this);
+      },
+      deleteComment: function(e){
+         __deleteComment(e, this);
+      },
+      proceedDeleteComment: function(e){
+        var commentThreadID = this.singleDeadlineData.id;
+         __proceedDeleteComment(e, commentThreadID, this);
+      },
+      flagComment: function(e){
+        var commentThreadID = this.singleDeadlineData.id;
+        __flagComment(e, commentThreadID, this);
+      },
+      showToast: function(text, duration){
+        __showToast (text, duration, this);
+      },
     });
   </script>
 </dom-module>
