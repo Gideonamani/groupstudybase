@@ -120,6 +120,9 @@
         <div class="submit-div" id="successMessageDiv" hidden>
           <p> The new group has successfully been created. </p>
         </div>
+        <div class="submit-div" id="successActionsDiv" hidden>
+          <paper-button raised class="slim stretch"> <a href="/home/groups/group/[[newGroupAlias]]"> Go to Group </a> </paper-button>
+        </div>
       </form>
     </div>
   </template>
@@ -163,6 +166,10 @@
           type: String,
           value: ""
         },
+        newGroupAlias: {
+          type: String,
+          value: null
+        },
       },
       observers: [
         'activateRequests(active)',
@@ -183,7 +190,6 @@
             aliasRef.once('value', function(snap){
               if(snap.val()){
                 //change the icon and notify that the alias is taken!!!
-                console.log("ALIAS TAKEN!!!");
                 that.tooltipMsg = "This alias has already been picked.";
                 aliasTooltip.show();
                 aliasInputIcon.icon = "gsb-icons:cancel";
@@ -208,6 +214,8 @@
         if(this.active){
           // this.confirmUrlData();
           document.title = "Create a new group";
+          this.$.successMessageDiv.hidden = true;
+          this.$.successActionsDiv.hidden = true;
         }
         if( this.active && this.user ){
           this.$.submitDataDiv.hidden = false;
@@ -302,6 +310,14 @@
 
         //clean the form sheet
         this.clearForm();
+        this.$$("#form1").classList.remove("form-feedback-ui");
+
+        //set the group aliast in the link
+        this.newGroupAlias = groupData.alias;
+        this.$.successActionsDiv.hidden = false;
+        var sMsgDiv = this.$.successMessageDiv;
+        sMsgDiv.hidden = false;
+        setTimeout(function(){sMsgDiv.hidden = true;}, 3200);
       },
       pushGroupIdToMembers: function(groupID, groupHeadDetails){
         var memberInputs = this.$$("#form1").querySelectorAll("input.members");

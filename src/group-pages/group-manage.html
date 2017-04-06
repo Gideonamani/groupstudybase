@@ -97,7 +97,7 @@
           <p> The new group changes have successfully been saved. </p>
         </div>
         <div class="submit-div" id="successActionsDiv" hidden>
-          <paper-button raised on-tap="checkData"> <a href="/home/groups/group/[[newGroupAlias]]"> Go to Group </a> </paper-button>
+          <paper-button raised class="slim stretch"> <a href="/home/groups/group/[[newGroupAlias]]"> Go to Group </a> </paper-button>
         </div>
       </form>
     </div>
@@ -156,14 +156,14 @@
       activateRequests: function(state){
         if(this.active){
           document.title = "Create a new group";
+          this.$.successMessageDiv.hidden = true;
+          this.$.successActionsDiv.hidden = true;
         }
         if( this.active && this.user ){
           this.confirmUrlData();
           this.redMessage = "Getting the group data...";
         }else{
           this.$.submitDataDiv.hidden = true;
-          this.$.successMessageDiv.hidden = true;
-          this.$.successActionsDiv.hidden = true;
           this.$.redInfoDiv.hidden = false;
           this.redMessage = "You're not logged in. Please log in to continue.";
         }
@@ -279,9 +279,9 @@
         //clean the form sheet
         this.clearForm();
         this.$.successActionsDiv.hidden = false;
-        var sDiv = this.$.successMessageDiv;
-        sDiv.hidden = false;
-        setTimeout(function(){sDiv.hidden = true;}, 1200);
+        var sMsgDiv = this.$.successMessageDiv;
+        sMsgDiv.hidden = false;
+        setTimeout(function(){sMsgDiv.hidden = true;}, 2200);
       },
       pushGroupIdToMembers: function(groupID, groupHeadDetails){
         var memberInputs = this.$$("#form1").querySelectorAll("input.members");
