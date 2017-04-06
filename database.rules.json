@@ -6,7 +6,7 @@
     },
     "users": {
       "$uid" : {
-        ".read": "auth.uid === $uid",
+        ".read": "auth != null",
         ".write": "auth.uid === $uid"
       }
     },
@@ -19,7 +19,7 @@
     "users_groups": {
       "$uid" : {
         ".read": "auth.uid === $uid",
-        ".write": "auth.uid === $uid"
+        ".write": "auth != null"
       }
     },
     "semesters": {
@@ -34,7 +34,8 @@
       "$detail": {
         "$groupID": {
           ".read": "auth != null",
-          ".write": "root.child('groups/full_details').child($groupID).child('members').hasChild(auth.uid)"
+          ".write": "auth != null"
+        //".validate": "root.child('groups/full_details').child($groupID).child('members').hasChild(auth.uid) || newData.hasChild('members')"
         }
       }
 //       "head_details": {
@@ -89,6 +90,10 @@
       ".write": "auth != null"
     },
     "homefeeds": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "flags": {
       ".read": "auth != null",
       ".write": "auth != null"
     }
