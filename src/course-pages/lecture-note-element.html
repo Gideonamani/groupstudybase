@@ -3,9 +3,11 @@
 <link rel="import" href="../../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../../bower_components/paper-tabs/paper-tabs.html">
+<link rel="import" href="../../bower_components/paper-toast/paper-toast.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animation.html">
 <link rel="import" href="../../bower_components/polymerfire/firebase-query.html">
 <link rel="import" href="../../bower_components/neon-animation/neon-animated-pages.html">
+<link rel="import" href="../scripts/shared-scripts.html">
 <link rel="import" href="lecnote-styles.html">
 <link rel="import" href="../gsb-icons.html">
 <link rel="import" href="../login-to-view.html">
@@ -134,20 +136,70 @@
             <div class="lecture-comments main-sec">
                 <div id="commentsArea">
                     <h3>Comments:</h3>
-                        
-
+                  
                     <template is="dom-repeat" items="{{commentsThread}}">
-                        <div>
-                            <img src="[[_calcAvatarURL(item.user_id)]]" title="[[_calcName(item.user_id)]]">
-                            <div>
+                        <div  class="comment-item">
+                        <div id="[[item.$key]]">
+                            <div class="comment-main">
+                            
+                            <img class="comment-avatar"
+                                src="[[_calcAvatarURL(item.user_id)]]" title="[[_calcName(item.user_id)]]">
+                            
+                            <div class="comment-body">
                                 <p class="comment-text"> [[item.text]] </p>
                             </div>
+
+                            <div class="more-options-set"> 
+                            
+                                <paper-icon-button class="more-vert-icon" icon="gsb-icons:more-vert"></paper-icon-button>
+                            
+                                <div class="more-options-list">
+                                <ul name="[[item.$key]]">
+                                    <li on-tap="editComment" hidden="[[_calcHidden(singleNoticeData.initiator)]]"> 
+                                    <iron-icon icon="gsb-icons:edit"></iron-icon> 
+                                    Edit 
+                                    </li>
+                                    <li on-tap="deleteComment" hidden="[[_calcHidden(singleNoticeData.initiator)]]"> 
+                                    <iron-icon icon="gsb-icons:delete"></iron-icon> 
+                                    Delete 
+                                    </li>
+                                    <li on-tap="flagComment"> <iron-icon icon="gsb-icons:flag"></iron-icon> Flag </li>
+                                </ul>
+                                </div>
+
+                            </div>
+                            </div>
+                            <div class="deleteConfirmation" hidden> 
+                            <p style="display: inline-block;"> Are  you sure you want to delete this comment? </p>
+                            <div class="delete-actions" style="display: inline-block;">
+                                <paper-button raised on-tap="proceedDeleteComment">
+                                <p> Yes </p>
+                                </paper-button>
+                                <paper-button raised on-tap="deleteComment">
+                                <p> No </p>
+                                </paper-button>
+                            </div>
+                            </div>
                             <div class="timestamp"><h6> [[_calcTime(item.last_edit_time)]] </h6></div>
+                        </div>
+
+                        <div id="edit[[item.$key]]" hidden>
+                            <div  class="comment-main">
+                            <img src="[[_calcAvatarURL(item.user_id)]]" class="comment-avatar">
+                            <div  class="comment-input">
+                                <textarea value="[[item.text]]"></textarea>
+                                <dv class="buttons-div">
+                                    <button class="gray" on-tap="proceedEditComment">SEND COMMENT</button>
+                                    <button class="gray" on-tap="editComment">Cancel</button>
+                                </dv>
+                            </div>
+                            </div>
+                        </div>
                         </div>
                     </template>
 
                     <div  class="comment-main">
-                        <img src="[[_calcAvatarURL(user.uid)]]" class="comment-avatar">
+                        <img src="[[userAvatarURL]]" class="comment-avatar">
                         <div  class="comment-input">
                             <textarea id="comment-textarea"></textarea>
                             <dv class="buttons-div">
@@ -156,7 +208,7 @@
                         </div>
                     </div>
 
-
+                    <paper-toast id="componentToast" duration="[[toastDuration]]" text="[[toastText]]"></paper-toast>
                 </div>
             </div>
         </div>		
@@ -193,16 +245,19 @@
           type: String,
           value: "note",
           notify: true
-        }
+        },
+        user: {
+          type: Object,
+        },
       },
       switchToEdit: function(){
         this.switch = "edit";
       },
       fetchCommentThread: function(){
         if(this.lecture){
+            this.userAvatarURL = this._calcAvatarURL(this.user.uid);
             var commentThreadID = this.lecture.comments_id;
-            this.$.commentsQuery.path = "/comments/"+commentThreadID;
-            this.$.commentsQuery.disabled = false;
+            __fetchCommentThread(commentThreadID, this);
         }
       },
       ready: function(){
@@ -214,45 +269,63 @@
               });
           });
       },
-      sendCmtToDB: function(){
-        var creatorUserID = this.user.uid;
-        var commentTextarea = this.$$('#comment-textarea');
-        var commentText = commentTextarea.value;
+    //   sendCmtToDB: function(){
+    //     var creatorUserID = this.user.uid;
+    //     var commentTextarea = this.$$('#comment-textarea');
+    //     var commentText = commentTextarea.value;
+    //     var commentThreadID = this.lecture.comments_id;
+    //     if(commentText.trim() != "" && commentThreadID){
+    //         //send the user name;
+    //         //send
+    //         var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
+    //         var nowTime = new Date().toISOString();
+    //         var comment_data = {
+    //             "user_id": creatorUserID,
+    //             "text": commentText,
+    //             "last_edit_time" : nowTime,
+    //             "last_edit_time_fs" : firebaseServerTime,
+    //             "creation_time" : nowTime,
+    //             "creation_time_fs" : firebaseServerTime
+    //         }
+    //         var commentsThreadRef = firebase.database().ref("/comments/"+commentThreadID);
+    //         commentsThreadRef.push(comment_data);
+    //         commentTextarea.value = "";
+    //         // console.log("This is the comment data:", comment_data, "\n", "Has been sent to the commentThreadID:", this.lecture.comments_id);
+    //     }
+    //   },
+    //   fetchCommentThread: function(){
+    //     var commentThreadID = this.lecture.comments_id;
+    //     __fetchCommentThread(commentThreadID, this);
+    //   },
+      sendCmtToDB: function (e, f, commentID){
         var commentThreadID = this.lecture.comments_id;
-        if(commentText.trim() != "" && commentThreadID){
-            //send the user name;
-            //send
-            var firebaseServerTime = firebase.database.ServerValue.TIMESTAMP;
-            var nowTime = new Date().toISOString();
-            var comment_data = {
-                "user_id": creatorUserID,
-                "text": commentText,
-                "last_edit_time" : nowTime,
-                "last_edit_time_fs" : firebaseServerTime,
-                "creation_time" : nowTime,
-                "creation_time_fs" : firebaseServerTime
-            }
-            var commentsThreadRef = firebase.database().ref("/comments/"+commentThreadID);
-            commentsThreadRef.push(comment_data);
-            commentTextarea.value = "";
-            // console.log("This is the comment data:", comment_data, "\n", "Has been sent to the commentThreadID:", this.lecture.comments_id);
-        }
+        __sendCmtToDB (e, f, commentID, commentThreadID, this);
       },
-      _calcAvatarURL : function(userID){
-        var imageRef = firebase.database().ref("users/"+userID+"/picture");
-        var imageUrl;
-        imageRef.once('value', function(snap){
-          imageUrl = snap.val();
-        });
-        return imageUrl;
+      editComment: function(e){
+        __editComment(e, this);
       },
-      _calcName : function(userID){
-        var nameRef = firebase.database().ref("users/"+userID+"/given_name");
-        var name;
-        nameRef.once('value', function(snap){
-          name = snap.val();
-        });
-        return name;
+      proceedEditComment: function(e){
+         __proceedEditComment(e, this);
+      },
+      deleteComment: function(e){
+         __deleteComment(e, this);
+      },
+      proceedDeleteComment: function(e){
+        var commentThreadID = this.lecture.comments_id;
+         __proceedDeleteComment(e, commentThreadID, this);
+      },
+      flagComment: function(e){
+        var commentThreadID = this.lecture.comments_id;
+        __flagComment(e, commentThreadID, this);
+      },
+      showToast: function(text, duration){
+        __showToast (text, duration, this);
+      },
+      _calcAvatarURL : function(uid){
+        return __calcAvatarURL(uid);
+      },
+      _calcName: function(uid){
+        return __calcName(uid);
       },
       _calcTime : function(last_edit_time_fs){
         return new Date(last_edit_time_fs).toLocaleDateString();
