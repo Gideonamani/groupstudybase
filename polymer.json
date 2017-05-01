@@ -12,13 +12,18 @@
     "src/gsb-info.html",
     "src/gsb-view404.html"
   ],
-  "sourceGlobs": [
+  "sources": [
     "src/**/*",
     "images/**/*",
     "bower.json"
   ],
-  "includeDependencies": [
+  "extraDependencies": [
     "manifest.json",
     "bower_components/webcomponentsjs/webcomponents-lite.min.js"
-  ]
+  ],
+  "builds": [{
+      "name": "default",
+      "add-service-worker": true
+    }
+  ]  
 }
