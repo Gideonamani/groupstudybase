@@ -1,0 +1,276 @@
+<link rel="import" href="../bower_components/polymer/polymer.html">
+<link rel="import" href="shared-styles.html">
+
+<dom-module id="gsb-landing-page">
+  <template>
+    <style include="shared-styles">
+      :host {
+        display: block;
+      }
+      h1,h2,h3,h4,h5,h6,p {
+          margin: 0;
+          padding: 0;
+      }
+      .container {
+
+      }
+      .main-section {
+          background-color: white;
+          width: 100%;
+          min-height: 450px;
+          max-height: 100vh;
+          /*height: 350px;
+          min-height: 100vh;
+          max-height: 350px;*/
+
+      }
+      .main-section:nth-child(1){
+          min-height: 640px;
+          max-height: 100vh;
+      }
+      .main-section:nth-child(2n) {
+          background-color: #f8f8f8;
+      }
+      .hero-heading {
+          text-align: center;
+          padding-top: calc(0.08 * 100vh);
+      }
+      .main-heading {
+          font-size: 1.6rem;
+          padding: 10px 0;
+      }
+      .main-sub-heading {
+          display: inline-block;
+          border-top: solid #e0e0e0 3px;
+          font-size: 1.4rem;
+          padding: 4px 0;
+          color: #444;
+          background: rgba(250, 250, 250, 0.5);
+      }
+      #infographic-section {
+          display: flex;
+          flex-direction: row;
+          justify-content: space-around;
+          padding-top: 20px;
+      }
+      .infographic-block {
+          padding: 20px 5px;
+          width: 400px;
+          /*background: pink;*/
+          margin: 3px 3px;
+      }
+      .infographic-block .info-image {
+          text-align: center;
+      }
+      .infographic-block .info-image img {
+          max-width: 100%;
+          height: auto;
+      }
+      .infographic-block .info-text {
+          text-align: center;
+      }
+      .info-text-heading {
+          color: #2196F3;
+          font-weight: bold;
+          font-size: 1.4rem;
+      }
+      .info-text-p {
+          padding: 5px 1px;
+          font-size: 1.1rem;
+      }
+      .sign-in-action {
+          margin-top: 20px;
+          padding: 15px;
+          text-align: center;
+      }
+      .sign-in-action button {
+          font-size: 1.2rem;
+          text-transform: uppercase;
+          color: #444;
+          background: lime;
+          padding: 10px 40px;
+          border: solid #BDBDBD 4px;
+          border-radius: 5px;
+      }
+      #short-info-section {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+      }
+      p.gsb-short-info {
+          padding: 5px 10px;
+          font-size: 2rem;
+          text-align: center;
+          text-shadow: #B2DFDB 1px 1px 1px;
+      }
+      p.gsb-short-info span.gsb-highlight {
+          color: #009688;
+      }
+      .for-the-students-section {
+          padding: 10px 0;
+          background-color: #f8f8f8;
+      }
+      .ftss-head {
+          text-align: center;
+      }
+      .ftss-head h4 {
+          font-size: 1.3rem;
+          display: inline-block;
+          padding: 5px 8px;
+          border-bottom: solid #e0e0e0 2px;
+      }
+      .ftss-points-container {
+
+      }
+      .ftss-point {
+          display: flex;
+          align-items: center;
+          margin: 10px 0;
+      }
+      .ftss-point {
+          display: flex;
+          align-items: center;
+          margin: 10px 0;
+          width: 50%;
+          min-width: 350px;
+          /* background: yellow; */
+          float: left;			
+      }
+      .ftss-point .image-container {
+          width: 100px;
+          text-align: center;
+      }
+      .ftss-point .text-container p {
+          font-size: 1.1rem;
+          font-weight: bold;
+          color: #444;
+      }
+      footer {
+          clear: both;
+          padding-top: 20px;
+      }
+      .footer-container {
+          background-color: limegreen;
+          text-align: center;
+      }
+      .footer-container .this-year {
+          font-size: 1rem;
+          padding: 5px 0;
+      }
+      .footer-container .company-name {
+          font-size: 1.4rem;
+          padding: 7px 0;
+}      
+    </style>
+
+	<div class="container">
+		<div class="main-section" style="background-image: url('../images/Hero Background Image.svg');background-repeat: no-repeat; background-position: center center;">
+			<div class="hero-heading">
+				<h1 id="gsb-heading" class="main-heading">
+					Group Study Base
+				</h1>
+				<h2 class="main-sub-heading">
+					Learn Together, In Collaboration.
+				</h2>
+			</div>
+		</div>
+		<div class="main-section">
+			<div id="infographic-section">
+				<div class="infographic-block">
+					<div class="info-image">
+						<img src="../images/Write Lecture notes and Summaries.svg">
+					</div>
+					<div class="info-text">
+						<h3 class="info-text-heading">
+							Notes &amp; Summaries
+						</h3>
+						<p class="info-text-p">
+							Create and share notes and summaries in a beautifully designed UI
+						</p>
+					</div>
+				</div>
+				<div class="infographic-block">
+					<div class="info-image">
+						<img src="../images/Share and Discuss.svg">
+					</div>
+					<div class="info-text">
+						<h3 class="info-text-heading">
+							Share &amp; Discuss
+						</h3>
+						<p class="info-text-p">
+							Create and share notes and summaries in a beautifully designed UI
+						</p>
+					</div>
+				</div>
+				<div class="infographic-block">
+					<div class="info-image">
+						<img src="../images/Offline Capabilites.svg">
+					</div>
+					<div class="info-text">
+						<h3 class="info-text-heading">
+							Offline Capabilities
+						</h3>
+						<p class="info-text-p">
+							Get access to your notes and other information even when you are offline in the countryside.
+						</p>
+					</div>
+				</div>
+			</div>
+			<div class="sign-in-action">
+				<button> Sign In / Sign Up </button>
+			</div>
+		</div>
+		<div class="main-section" id="short-info-section" style="background-image: url('../images/Logo 9e1.png');background-repeat: no-repeat; background-position: center center;background-blend-mode: hard-light;">
+			<p class="gsb-short-info">
+				<span class="gsb-highlight">GroupStudyBase</span> is an online hub for multimedia lecture notes which are created and edited by colleagues and classmates within a group plus a bunch of many more other features.
+			</p>
+		</div>
+		<div class="for-the-students-section">
+			<div class="ftss-head">
+				<h4> Made by students for the students</h4>
+			</div>
+			<div class="ftss-points-container">
+				<div class="ftss-point">
+					<div class="image-container">
+						<img src="../images/Design.svg">
+					</div>
+					<div class="text-container">
+						<p> Suggest Features </p>
+					</div>
+				</div>
+				<div class="ftss-point">
+					<div class="image-container">
+						<img src="../images/ic_bug_report.svg">
+					</div>
+					<div class="text-container">
+						<p> File a bug </p>
+					</div>
+				</div>
+				<div class="ftss-point">
+					<div class="image-container">
+						<img src="../images/Details.svg">
+					</div>
+					<div class="text-container">
+						<p> Read site Infographic </p>
+					</div>
+				</div>
+				<div class="ftss-point">
+					<div class="image-container">
+						<img src="../images/ic_contact_mail.svg">
+					</div>
+					<div class="text-container">
+						<p> Get in Touch </p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+        
+  </template>
+
+  <script>
+    Polymer({
+      is: 'gsb-landing-page',
+    });
+  </script>
+</dom-module>
