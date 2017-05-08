@@ -249,9 +249,13 @@
           <template is="dom-repeat" items="{{groupMems}}">
             <div class="solid-row flex-sb">
               <div>
-                <k-avatar data-name="[[item.given_name]] [[item.family_name]]" class="avatar"></k-avatar>
+                <!--<k-avatar data-name="[[_nameToDisplay(item.given_name, item.family_name, item.nickname)]]" class="avatar"></k-avatar>
                 <div class="member-name">
-                  <h5>[[item.given_name]] [[item.family_name]]</h5>
+                  <h5>[[_nameToDisplay(item.given_name, item.family_name, item.nickname)]]</h5>
+                </div>-->
+                <k-avatar data-name="[[_capitalize(item.nickname)]]" class="avatar"></k-avatar>
+                <div class="member-name">
+                  <h5>[[_capitalize(item.nickname)]]</h5>
                 </div>
               </div>
               <div class="avatar" style="background-image: url([[item.avatar]]); position: relative;">
@@ -390,6 +394,7 @@
                 var memData = {
                   given_name : retrievedData.given_name,
                   family_name : retrievedData.family_name,
+                  nickname : retrievedData.nickname,
                   avatar : retrievedData.picture
                 };
                 that.push('groupMems', memData );
@@ -406,6 +411,22 @@
       _calcCheckToggleBtn: function(alias, lastGrSem){
         // if this semester is the last grsem then let it be checked
          return lastGrSem.semesterAlias === alias && lastGrSem.groupAlias === this.group && lastGrSem.groupID === this.groupID;
+      },
+      _capitalize: function(string){
+        return string.charAt(0).toUpperCase() + string.substring(1);
+      },
+      _nameToDisplay: function (given_name, family_name, nickname) {
+        var fullName;
+        console.log("The nickname is ", nickname);
+        return nickname;
+        // if(given_name && family_name){
+        //   fullName = given_name + " " + family_name;
+        //   return fullName;
+        // }else {
+        //   fullName = nickname;
+        //   fullname = fullName.charAt(0).toUpperCase() + fullName.substring(1);
+        //   return fullName;
+        // }
       },
       changeLastGrSem: function(e){
         var that = this;
