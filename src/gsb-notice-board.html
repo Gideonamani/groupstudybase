@@ -114,9 +114,9 @@
                 </div>
               </div>
               <div class="initiator-ribbon">
-                <p> Written by: <span class="name"> [[_calcName(item.initiator)]] </span></p>
+                <p> Written by: <span class="name" dir="[[item.initiator]]"> </span></p>
                 <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
-                <div class="avatar gray" style="background-image: url([[_calcAvatarURL(item.initiator)]])"> </div>
+                <div class="avatar gray" dir="[[item.initiator]]"> </div>
               </div>
               <div class="feed-meta">
                 <div class="timestamp" style="display: flex; justify-content: flex-end;">
@@ -180,9 +180,9 @@
                   </div>
                 </div>
                 <div class="initiator-ribbon">
-                  <p> Written by: <span class="name"> [[_calcName(singleNoticeData.initiator)]] </span></p>
+                  <p> Written by: <span id="snName" class="name"> [[_calcName(singleNoticeData.initiator)]] </span></p>
                   <iron-icon class="avatar-icon" icon="gsb-icons:person"></iron-icon>
-                  <div class="avatar gray" style="background-image: url([[_calcAvatarURL(singleNoticeData.initiator)]])"> </div>
+                  <div id="snAvatar" class="avatar gray" style="background-image: url([[_calcAvatarURL(singleNoticeData.initiator)]])"> </div>
                 </div>
                 <div class="feed-meta">
                   <div class="timestamp" style="display: flex; justify-content: flex-end;">
@@ -209,13 +209,13 @@
             <div id="commentsArea">
               <h3>Comments:</h3>
                   
-              <template is="dom-repeat" items="{{commentsThread}}">
+              <template is="dom-repeat" items="{{commentsThread}}" id="commentsTemplate">
                 <div  class="comment-item">
                   <div id="[[item.$key]]">
                     <div class="comment-main">
                       
-                      <img class="comment-avatar"
-                          src="[[_calcAvatarURL(item.user_id)]]" title="[[_calcName(item.user_id)]]">
+                      <img class="comment-avatar cmt-a" dir="[[item.user_id]]"
+                          src="" title="[[_calcName(item.user_id)]]">
                       
                       <div class="comment-body">
                           <p class="comment-text"> [[item.text]] </p>
@@ -329,6 +329,12 @@
           this.retrieve();
           this.oldSemesterAlias = this.semData.semester;
           this.oldGroupAlias = this.groupData.group;
+
+          //set the dom-change event listener on template
+          this.$$("#noticeBoardItemsTemplate").addEventListener('dom-change', function(e){
+            var template = e.target.parentElement;
+             __calcNamesAndSources(template, "div.avatar[dir]", "span.name[dir]");
+          });
         }
       },
       retrieve: function(){
@@ -483,6 +489,13 @@
           singleNoticeRef.once('value', function(snap){
             if(snap.val()){
               that.singleNoticeData = snap.val();
+              //Display the avatar
+              var userID = snap.val().initiator;
+              var spanForName = that.$$("#snName");
+              var divForAvatar = that.$$("#snAvatar");
+              __calculateUserName(userID, spanForName);
+              __calculateAvatarURL(userID, divForAvatar);
+
               that.fetchCommentThread();
               __removeSpinner(that);
             }
@@ -624,6 +637,11 @@
       fetchCommentThread: function(){
         var commentThreadID = this.singleNoticeData.id;
         __fetchCommentThread(commentThreadID, this);
+
+        //set the dom-change event listener on template
+        this.$$("#commentsTemplate").addEventListener('dom-change', function(e){
+          __calcNamesAndSources(e.target.parentElement, "img.cmt-a", "img.cmt-a","src");
+        });
       },
       sendCmtToDB: function (e, f, commentID){
         var commentThreadID = this.singleNoticeData.id;

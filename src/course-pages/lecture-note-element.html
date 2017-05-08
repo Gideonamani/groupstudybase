@@ -137,12 +137,12 @@
                 <div id="commentsArea">
                     <h3>Comments:</h3>
                   
-                    <template is="dom-repeat" items="{{commentsThread}}">
+                    <template is="dom-repeat" items="{{commentsThread}}" id="commentsTemplate">
                         <div  class="comment-item">
                         <div id="[[item.$key]]">
                             <div class="comment-main">
                             
-                            <img class="comment-avatar"
+                            <img class="comment-avatar cmt-a"
                                 src="[[_calcAvatarURL(item.user_id)]]" title="[[_calcName(item.user_id)]]">
                             
                             <div class="comment-body">
@@ -258,6 +258,11 @@
             this.userAvatarURL = this._calcAvatarURL(this.user.uid);
             var commentThreadID = this.lecture.comments_id;
             __fetchCommentThread(commentThreadID, this);
+
+            //set the dom-change event listener on template
+            this.$$("#commentsTemplate").addEventListener('dom-change', function(e){
+            __calcNamesAndSources(e.target.parentElement, "img.cmt-a", "img.cmt-a","src");
+            });
         }
       },
       ready: function(){
