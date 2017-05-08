@@ -3,6 +3,7 @@
 <link rel="import" href="../../bower_components/polymerfire/firebase-query.html">
 <link rel="import" href="../../bower_components/paper-card/paper-card.html">
 <link rel="import" href="../../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../helper-components/gsb-spinner.html">
 <link rel="import" href="../../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../../bower_components/iron-media-query/iron-media-query.html">
 <link rel="import" href="../gsb-icons.html">
@@ -29,55 +30,111 @@
       }
       div.container {
         padding: 0 0 0 2.9%;
+        padding: 0.5rem;
+        padding-top: 0rem;
       }
-      paper-card {
+      .card-container {
+        margin-top: 1rem;
+      }
+      .card-outer-container:first {
+        margin-top: 0;
+      }
+      paper-button a, button a {
+        text-decoration: none;
+        color: #6f6f6f;
+        width: 100%;
+        text-align: center;        
+      }
+        
+      .elevation {
+        box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12), 0 3px 1px -2px rgba(0, 0, 0, 0.2);
+      }
+      .large.card-outer-container{
+        width: calc(0.33333333 * (100% - 8px));
+        min-width: 32.0%;
+        max-width: 33.33333%;
+      }
+      .medium.card-outer-container{
+        width: calc(0.5 * (100% - 4px));
+        min-width: 45%;
+        max-width: 50%;
+      }
+      .small.card-outer-container{
+        width: 100%;      
+      }
+      .card-outer-container {
         box-sizing: border-box;
-        margin: 2px;
-      }
-      paper-card.large {
-        width: 32%;
-        margin: 10px 0;
-      }
-      paper-card.medium {
-        width: 48%;
-        margin: 8px 0;
-      }
-      paper-card.small {
-        width: 96%;
-        margin: 6px 0;
-      }
-      paper-card {
-        --paper-card-header-image : {
-          height: 262px;
-        };
+        padding: 0.125rem;
+        display: inline-block;
       }
 
-      paper-card#addGroup {
-        background: #e4e4e4;
-        --paper-card-content: {
-           background: #e4e4e4
-        };        
-      }
-
-      paper-card#addGroup paper-button{
-        border: solid #a5a1a1 2.2px;
-        background-color: #15ca90;
+      .card-container {
+        box-sizing: border-box;
+        border-radius: 2px;
         width: 100%;
-        box-shadow: #7cbba6 2px 2px 1px;
       }
+      .image-head{
+        border-radius: 2px;
+        width: 100%;
+      height: calc(100vw/4);
+      /*width: 100%;
+      padding-bottom: 75%;*/
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center center;
+      }
+    
+      .title-text {
 
-      .group-title h1 {
-        text-align: center;        
       }
-      .justified {
+      .no-wrap-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .title-text h3 {
+        text-align: center;
+        margin-bottom: -0.5rem;
+      }
+      .title-text h4 {
+        font-style: italic;
+        text-align: center;
+        color: gray;
+        font-size: 1rem;
+        font-weight: 400;
+        text-transform: lowercase;
+      }
+      .action-buttons {
+        border-top: solid 1px lightgray;
         display: flex;
-        justify-content: space-between;        
+        justify-content: space-between;
+        padding: 0.5rem;
       }
-      paper-button a {
-        color: black;
-        width: 100%;
-        text-align: center;        
+      .action-buttons button {
+        text-align: center;
+        font-size: 1rem;
+        border: none;
+        border: solid 1px #f8f8f8;
+        background-color: #e8e8e8;
+        padding: 0.5rem;
+        border-radius: 0.25rem;
       }
+      h1, h2, h3, h4, h5 ,h6, p {
+        margin: 0.5rem;
+        padding: 0;
+        border: 0;
+      }
+      .action-buttons button p {
+        color: #6f6f6f;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+      }
+      .action-buttons button:active {
+        background-color: #eeeeee;
+      }
+      .action-buttons button:active {
+        outline: turquoise auto 5px;
+      }      
     </style>
     
     <firebase-query
@@ -102,39 +159,41 @@
     <div class="container">
 
       <template is="dom-repeat" items="{{groupMetaArray.arr}}">
-        <paper-card 
-          class$="{{_computedStyle(largeScreen, mediumScreen)}}"
-          image="[[item.logo]]">
-          <div class="card-content">
-            <div class="group-title">
-              <h1>[[item.name]]</h1>
-              <h3>[[item.alias]]</h3>
+
+        <div class$="{{_computedStyle(largeScreen, mediumScreen)}}" class="card-outer-container">
+          <div class="card-container elevation">
+            <div class="image-head" style="
+          background-image: url('[[item.logo]]');">
             </div>
-          </div>
-          <div class="card-actions">
-            <div class="justified">
-              <paper-button on-tap="activateCurrentSem">CURRENT SEMESTER</paper-button>
-              <paper-button><a href="/home/groups/group/[[item.alias]]">GROUP DETAILS</a></paper-button>
+            <div class="title-text">
+              <h3 class="no-wrap-text">[[item.name]]</h3>
+              <h4 class="no-wrap-text">[[item.alias]]</h4>
             </div>
+            <div class="action-buttons">
+              <button on-tap="activateCurrentSem"><p>CURRENT SEMESTER</p></button>
+              <button><p><a href="/home/groups/group/[[item.alias]]">GROUP DETAILS</a></p></button>
           </div>
-        </paper-card>
+        </div>
+
       </template>
 
-      <paper-card id="addGroup"
-        class$="{{_computedStyle(largeScreen, mediumScreen)}}"
-        image="/images/add-circle.svg">
-        <div class="card-content">
-          <div class="group-title">
-            <h1 style="font-style: italic;">New Group Name</h1>
+      <div class$="{{_computedStyle(largeScreen, mediumScreen)}}" class="card-outer-container" id="addGroup">
+        <div class="card-container elevation">
+          <div class="image-head" style="background-image: url('/images/add-circle.svg'); background-size: contain;">
+          </div>
+          <div class="title-text">
+            <h3 class="no-wrap-text" style="line-height: 2.5rem; font-style: italic;">
+              New Group Name
+            </h3>
+            <h4 class="no-wrap-text"></h4>
+          </div>
+          <div class="action-buttons" style="justify-content: center;">
+            <paper-button style="background: #e8e8e8;"><a href="/home/groups/new_group"> Create A Group </a></paper-button>
           </div>
         </div>
-        <div class="card-actions">
-          <div class="justified">
-            <paper-button><a href="/home/groups/new_group"> Create A Group </a></paper-button>
-          </div>
-        </div>
-      </paper-card>
+      </div>       
     </div>
+    <gsb-spinner></gsb-spinner>
 
   </template>
 
@@ -193,9 +252,9 @@
         }
       },
       _computedStyle: function(largeScreen, mediumScreen) {
-       if (largeScreen){return "large";}
-       else if (mediumScreen) {return "medium";}
-       else {return "small";}
+       if (largeScreen){return "large card-outer-container";}
+       else if (mediumScreen) {return "medium card-outer-container";}
+       else {return "small card-outer-container";}
       }
     });
   </script>
